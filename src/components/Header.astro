@@ -29,7 +29,9 @@ function isActive(href: string): boolean {
   class="fixed top-0 left-0 right-0 z-50 transition-all duration-300"
   data-header
 >
-  <div class="bg-neon-gradient text-bg overflow-hidden shadow-[0_10px_30px_rgba(93,242,255,0.14)]">
+  <div class="ticker-shell bg-neon-gradient text-bg overflow-hidden shadow-[0_10px_30px_rgba(93,242,255,0.14)]">
+    <div class="ticker-fade ticker-fade--left"></div>
+    <div class="ticker-fade ticker-fade--right"></div>
     <div class="relative h-7 flex items-center">
       <div class="flex shrink-0 whitespace-nowrap animate-ticker font-display tracking-widest text-xs">
         {Array.from({ length: 2 }).map(() => (
@@ -150,6 +152,25 @@ function isActive(href: string): boolean {
 </header>
 
 <style>
+  .ticker-shell {
+    position: relative;
+  }
+  .ticker-fade {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 5rem;
+    z-index: 1;
+    pointer-events: none;
+  }
+  .ticker-fade--left {
+    left: 0;
+    background: linear-gradient(90deg, rgba(8, 19, 26, 0.55), transparent);
+  }
+  .ticker-fade--right {
+    right: 0;
+    background: linear-gradient(270deg, rgba(8, 19, 26, 0.55), transparent);
+  }
   .header-shell {
     background: linear-gradient(180deg, rgba(8, 19, 26, 0.72), rgba(8, 19, 26, 0.42));
     border-bottom: 1px solid rgba(255, 255, 255, 0.05);
