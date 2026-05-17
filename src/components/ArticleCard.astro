@@ -55,7 +55,8 @@ const delay = Math.min(index * 0.08, 0.6);
         <img
           src={cover}
           alt={title}
-          loading="lazy"
+          loading={featured || index < 2 ? 'eager' : 'lazy'}
+          fetchpriority={featured || index === 0 ? 'high' : 'auto'}
           decoding="async"
           width={featured ? 1200 : 800}
           height={featured ? 750 : 500}

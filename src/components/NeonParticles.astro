@@ -4,7 +4,7 @@ interface Props {
   class?: string;
 }
 const { density = 'medium', class: className = '' } = Astro.props as Props;
-const count = density === 'low' ? 14 : density === 'high' ? 40 : 24;
+const count = density === 'low' ? 12 : density === 'high' ? 34 : 20;
 ---
 
 <canvas
@@ -36,7 +36,7 @@ const count = density === 'low' ? 14 : density === 'high' ? 40 : 24;
     const ctx = canvas.getContext('2d', { alpha: true });
     if (!ctx) return;
 
-    const colors = ['#ffc857', '#ff7b54', '#ff5c8a', '#5ff7db'];
+    const colors = ['#ffd37a', '#ff7d66', '#5df2ff'];
     let particles: Particle[] = [];
     let raf = 0;
     let running = false;
@@ -48,15 +48,15 @@ const count = density === 'low' ? 14 : density === 'high' ? 40 : 24;
 
     const isMobile = window.innerWidth < 768;
     const baseCount = parseInt(canvas.dataset.count || '24', 10);
-    const count = reduced ? Math.min(8, baseCount) : isMobile ? Math.max(10, Math.round(baseCount * 0.55)) : baseCount;
-    const frameInterval = reduced ? 1000 : 33;
+    const count = reduced ? Math.min(6, baseCount) : isMobile ? Math.max(8, Math.round(baseCount * 0.5)) : baseCount;
+    const frameInterval = reduced ? 1000 : isMobile ? 40 : 33;
 
     const build = () => {
       particles = Array.from({ length: count }, () => ({
         x: Math.random() * cssWidth,
         y: Math.random() * cssHeight,
-        vx: (Math.random() - 0.5) * 0.18,
-        vy: (Math.random() - 0.5) * 0.16 - 0.035,
+        vx: (Math.random() - 0.5) * 0.15,
+        vy: (Math.random() - 0.5) * 0.14 - 0.03,
         r: Math.random() * 1.8 + 0.8,
         color: colors[Math.floor(Math.random() * colors.length)],
         alpha: Math.random() * 0.38 + 0.18,

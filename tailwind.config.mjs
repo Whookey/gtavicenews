@@ -6,20 +6,20 @@ export default {
     extend: {
       colors: {
         bg: {
-          DEFAULT: '#120b11',
-          deep: '#080509',
-          card: '#1b1118',
+          DEFAULT: '#08131a',
+          deep: '#04090e',
+          card: '#0f1b24',
         },
         neon: {
-          yellow: '#ffc857',
-          pink: '#ff5c8a',
-          purple: '#35142e',
-          cyan: '#5ff7db',
+          yellow: '#ffd37a',
+          pink: '#ff7d66',
+          purple: '#123044',
+          cyan: '#5df2ff',
         },
         ink: {
-          DEFAULT: '#fff4ea',
-          muted: '#d2bfb6',
-          dim: '#8f7c78',
+          DEFAULT: '#f5efe6',
+          muted: '#c5d0d7',
+          dim: '#73828d',
         },
       },
       fontFamily: {
@@ -28,16 +28,16 @@ export default {
         mono: ['"IBM Plex Mono"', 'monospace'],
       },
       backgroundImage: {
-        'vice-gradient': 'linear-gradient(145deg, #10070d 0%, #25112b 24%, #4e1d47 52%, #a73c5b 78%, #ffb067 100%)',
-        'neon-gradient': 'linear-gradient(90deg, #ffc857 0%, #ff7b54 28%, #ff5c8a 70%, #5ff7db 100%)',
-        'card-gradient': 'linear-gradient(180deg, rgba(255,92,138,0.16) 0%, rgba(18,11,17,0) 100%)',
+        'vice-gradient': 'linear-gradient(145deg, #061018 0%, #102434 28%, #125667 58%, #ff7d66 84%, #ffd37a 100%)',
+        'neon-gradient': 'linear-gradient(90deg, #ffd37a 0%, #ff7d66 48%, #5df2ff 100%)',
+        'card-gradient': 'linear-gradient(180deg, rgba(255,125,102,0.16) 0%, rgba(8,19,26,0) 100%)',
         'grid-pattern':
-          "linear-gradient(rgba(255,184,107,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(255,92,138,0.06) 1px, transparent 1px)",
+          "linear-gradient(rgba(93,242,255,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(255,125,102,0.06) 1px, transparent 1px)",
       },
       boxShadow: {
-        'neon-yellow': '0 0 18px rgba(255,200,87,0.45), 0 0 36px rgba(255,176,103,0.18)',
-        'neon-pink': '0 0 18px rgba(255,92,138,0.4), 0 0 34px rgba(255,92,138,0.18)',
-        'neon-soft': '0 0 30px rgba(255,92,138,0.12)',
+        'neon-yellow': '0 0 18px rgba(255,211,122,0.42), 0 0 36px rgba(255,125,102,0.14)',
+        'neon-pink': '0 0 18px rgba(255,125,102,0.36), 0 0 34px rgba(255,125,102,0.16)',
+        'neon-soft': '0 0 30px rgba(93,242,255,0.1)',
         card: '0 14px 36px rgba(0,0,0,0.45)',
       },
       animation: {
@@ -50,8 +50,8 @@ export default {
       },
       keyframes: {
         pulseNeon: {
-          '0%, 100%': { textShadow: '0 0 8px rgba(255,200,87,0.6), 0 0 18px rgba(255,92,138,0.36)' },
-          '50%': { textShadow: '0 0 16px rgba(255,200,87,0.9), 0 0 34px rgba(255,92,138,0.62)' },
+          '0%, 100%': { textShadow: '0 0 8px rgba(255,211,122,0.55), 0 0 18px rgba(255,125,102,0.28)' },
+          '50%': { textShadow: '0 0 16px rgba(255,211,122,0.84), 0 0 34px rgba(93,242,255,0.34)' },
         },
         flicker: {
           '0%, 19.999%, 22%, 62.999%, 64%, 64.999%, 70%, 100%': { opacity: '1' },

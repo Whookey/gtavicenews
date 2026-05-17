@@ -16,14 +16,22 @@ import { SITE_URL } from '../lib/seo';
     <link rel="alternate" hreflang="es-ES" href={`${SITE_URL}/es`} />
     <link rel="alternate" hreflang="de-DE" href={`${SITE_URL}/de`} />
     <link rel="alternate" hreflang="x-default" href={`${SITE_URL}/tr`} />
-    <meta name="theme-color" content="#120b11" />
+    <meta name="theme-color" content="#08131a" />
     <meta http-equiv="refresh" content="0; url=/tr/" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
       href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap"
     />
+    <noscript>
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap"
+      />
+    </noscript>
     <script is:inline>
       (function () {
         try {
@@ -45,9 +53,9 @@ import { SITE_URL } from '../lib/seo';
         justify-content: center;
         overflow: hidden;
         background:
-          radial-gradient(circle at top, rgba(255, 184, 107, 0.18), transparent 25%),
-          linear-gradient(180deg, #120b11 0%, #080509 100%);
-        color: #fff4ea;
+          radial-gradient(circle at top, rgba(255, 211, 122, 0.18), transparent 25%),
+          linear-gradient(180deg, #08131a 0%, #04090e 100%);
+        color: #f5efe6;
         font-family: 'Space Grotesk', system-ui, sans-serif;
       }
       body::before {
@@ -55,9 +63,9 @@ import { SITE_URL } from '../lib/seo';
         position: fixed;
         inset: 0;
         background:
-          radial-gradient(circle at 50% 22%, rgba(255, 200, 87, 0.8), rgba(255, 123, 84, 0.4) 20%, rgba(255, 92, 138, 0) 30%),
-          linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(8, 5, 9, 0.72) 75%),
-          repeating-linear-gradient(0deg, rgba(255,255,255,0) 0 3px, rgba(255,255,255,0.025) 4px, rgba(255,255,255,0) 5px);
+          radial-gradient(circle at 50% 22%, rgba(255, 211, 122, 0.8), rgba(255, 125, 102, 0.38) 20%, rgba(93, 242, 255, 0) 32%),
+          linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(4, 9, 14, 0.72) 75%),
+          repeating-linear-gradient(0deg, rgba(255,255,255,0) 0 3px, rgba(255,255,255,0.02) 4px, rgba(255,255,255,0) 5px);
         pointer-events: none;
       }
       .splash {
@@ -67,10 +75,10 @@ import { SITE_URL } from '../lib/seo';
         padding: 3rem 2rem;
         text-align: center;
         border-radius: 2rem;
-        background: linear-gradient(180deg, rgba(28, 17, 24, 0.82), rgba(16, 10, 15, 0.74));
+        background: linear-gradient(180deg, rgba(12, 26, 34, 0.82), rgba(8, 19, 26, 0.74));
         border: 1px solid rgba(255, 255, 255, 0.08);
         box-shadow: 0 24px 80px rgba(0, 0, 0, 0.4);
-        backdrop-filter: blur(18px) saturate(150%);
+        backdrop-filter: blur(18px) saturate(145%);
       }
       .splash h1 {
         margin: 0;
@@ -78,15 +86,14 @@ import { SITE_URL } from '../lib/seo';
         font-size: clamp(3.5rem, 11vw, 7.25rem);
         letter-spacing: 0.12em;
         line-height: 0.95;
-        background: linear-gradient(90deg, #ffc857 0%, #ff7b54 40%, #ff5c8a 75%, #5ff7db 100%);
+        background: linear-gradient(90deg, #5df2ff 0%, #ffd37a 44%, #ff7d66 100%);
         -webkit-background-clip: text;
         background-clip: text;
         color: transparent;
-        text-shadow: 0 0 30px rgba(255, 123, 84, 0.12);
       }
       .eyebrow {
         margin: 0 0 1rem;
-        color: #5ff7db;
+        color: #5df2ff;
         font-family: 'IBM Plex Mono', monospace;
         font-size: 0.75rem;
         letter-spacing: 0.45em;
@@ -95,7 +102,7 @@ import { SITE_URL } from '../lib/seo';
       .lead {
         max-width: 34rem;
         margin: 1rem auto 1.5rem;
-        color: #d2bfb6;
+        color: #c5d0d7;
       }
       .links {
         display: flex;
@@ -109,7 +116,7 @@ import { SITE_URL } from '../lib/seo';
         gap: 0.55rem;
         padding: 0.85rem 1.25rem;
         border-radius: 999px;
-        color: #fff4ea;
+        color: #f5efe6;
         text-decoration: none;
         border: 1px solid rgba(255, 255, 255, 0.09);
         background: rgba(255, 255, 255, 0.03);
@@ -117,13 +124,13 @@ import { SITE_URL } from '../lib/seo';
       }
       .links a:hover {
         transform: translateY(-2px);
-        color: #ffc857;
-        border-color: rgba(255, 184, 107, 0.35);
-        box-shadow: 0 10px 22px rgba(255, 123, 84, 0.14);
+        color: #ffd37a;
+        border-color: rgba(93, 242, 255, 0.4);
+        box-shadow: 0 10px 22px rgba(93, 242, 255, 0.12);
       }
       .redirect {
         margin-top: 1rem;
-        color: #8f7c78;
+        color: #73828d;
         font-family: 'IBM Plex Mono', monospace;
         font-size: 0.8rem;
         letter-spacing: 0.18em;
