@@ -20,6 +20,7 @@ const subtitleLetters = tr.hero.subtitle.split('');
   <NeonParticles density="medium" class="opacity-60 md:opacity-70" />
   <div class="absolute inset-0 scanlines"></div>
   <div class="hero-haze absolute inset-x-0 bottom-0 h-[42%]"></div>
+  <div class="hero-skyline absolute inset-x-0 bottom-[10%] h-[26%] md:bottom-[12%] md:h-[30%]"></div>
   <div class="hero-sunset absolute left-1/2 top-[16%] h-[18rem] w-[18rem] -translate-x-1/2 rounded-full md:h-[24rem] md:w-[24rem] animate-sun-drift"></div>
   <div class="hero-horizon absolute inset-x-0 bottom-0 h-[30%]"></div>
   <div class="hero-palms absolute inset-x-0 bottom-0 h-[34%] opacity-80"></div>
@@ -114,6 +115,42 @@ const subtitleLetters = tr.hero.subtitle.split('');
     mix-blend-mode: screen;
     opacity: 0.9;
   }
+  .hero-skyline {
+    opacity: 0.34;
+    background:
+      linear-gradient(180deg, rgba(93, 242, 255, 0.08), rgba(255, 125, 102, 0.1)),
+      linear-gradient(0deg, rgba(4, 9, 14, 0.98), rgba(4, 9, 14, 0.98));
+    clip-path: polygon(
+      0% 100%, 0% 64%, 5% 64%, 5% 46%, 9% 46%, 9% 70%, 13% 70%, 13% 54%,
+      18% 54%, 18% 36%, 22% 36%, 22% 68%, 27% 68%, 27% 50%, 31% 50%, 31% 60%,
+      36% 60%, 36% 30%, 40% 30%, 40% 66%, 45% 66%, 45% 42%, 50% 42%, 50% 58%,
+      54% 58%, 54% 26%, 58% 26%, 58% 64%, 63% 64%, 63% 48%, 67% 48%, 67% 72%,
+      72% 72%, 72% 38%, 77% 38%, 77% 62%, 82% 62%, 82% 34%, 86% 34%, 86% 70%,
+      91% 70%, 91% 52%, 95% 52%, 95% 62%, 100% 62%, 100% 100%
+    );
+    filter: drop-shadow(0 -6px 22px rgba(93, 242, 255, 0.1));
+  }
+  .hero-skyline::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      repeating-linear-gradient(
+        90deg,
+        transparent 0 1.4rem,
+        rgba(255, 246, 226, 0.08) 1.4rem 1.5rem,
+        transparent 1.5rem 3rem
+      );
+    mix-blend-mode: screen;
+    opacity: 0.35;
+  }
+  .hero-skyline::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 -18% 0;
+    background: linear-gradient(180deg, rgba(93, 242, 255, 0.12), transparent 28%, rgba(4, 9, 14, 0.88) 78%);
+    opacity: 0.9;
+  }
   .hero-horizon {
     background:
       linear-gradient(180deg, rgba(6, 10, 14, 0) 0%, rgba(6, 12, 17, 0.42) 30%, rgba(4, 9, 14, 0.95) 100%),
@@ -178,6 +215,11 @@ const subtitleLetters = tr.hero.subtitle.split('');
     }
     .hero-palms {
       opacity: 0.55;
+    }
+    .hero-skyline {
+      opacity: 0.22;
+      height: 22%;
+      bottom: 12%;
     }
     .hero-countdown {
       padding: 0.9rem;
