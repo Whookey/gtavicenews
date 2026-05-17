@@ -1,10 +1,16 @@
 ---
 title: "GTA 6 Preis: Was wird das Spiel kosten?"
 description: "Erwarteter Preis von GTA 6 in Deutschland, Österreich und der Schweiz. Vergleich zwischen Steam, PlayStation Store und Sondereditionen."
-publishedAt: 2026-04-22
+publishedAt: "2026-04-22"
 author: "GTAViceNews Team"
 category: "news"
-tags: ["GTA 6", "Preis", "Deutschland", "Schweiz"]
+tags:
+  - "GTA 6"
+  - "Preis"
+  - "Deutschland"
+  - "Schweiz"
+featured: false
+draft: false
 locale: "de"
 slug: "gta-6-preis"
 translations:

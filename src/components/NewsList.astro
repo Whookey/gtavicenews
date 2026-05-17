@@ -15,7 +15,6 @@ interface ArticleEntry {
     cover?: string;
     featured?: boolean;
     locale: Locale;
-    slug: string;
     views?: number;
   };
 }
@@ -43,7 +42,7 @@ const sorted = [...articles].sort((a, b) => {
     <ArticleCard
       locale={locale}
       section={section}
-      slug={article.data.slug}
+      slug={article.slug}
       title={article.data.title}
       description={article.data.description}
       category={article.data.category}

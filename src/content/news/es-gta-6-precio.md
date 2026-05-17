@@ -1,10 +1,16 @@
 ---
 title: "GTA 6 Precio: ¿Cuánto Costará el Juego?"
 description: "Precio confirmado y estimado de GTA 6 en España y Latinoamérica. Comparativa entre Steam, PlayStation Store y ediciones especiales. Análisis de reservas."
-publishedAt: 2026-04-22
+publishedAt: "2026-04-22"
 author: "GTAViceNews Team"
 category: "news"
-tags: ["GTA 6", "Precio", "España", "Latinoamérica"]
+tags:
+  - "GTA 6"
+  - "Precio"
+  - "España"
+  - "Latinoamérica"
+featured: false
+draft: false
 locale: "es"
 slug: "gta-6-precio"
 translations:

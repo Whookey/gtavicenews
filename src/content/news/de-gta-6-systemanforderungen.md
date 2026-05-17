@@ -1,10 +1,16 @@
 ---
 title: "GTA 6 Systemanforderungen (PC-Prognosen)"
 description: "Geschätzte minimale und empfohlene Systemanforderungen für GTA 6 auf dem PC. CPU, GPU und RAM für 1080p, 1440p und 4K Gaming."
-publishedAt: 2026-03-18
+publishedAt: "2026-03-18"
 author: "GTAViceNews Team"
 category: "news"
-tags: ["GTA 6", "PC", "Systemanforderungen", "Hardware"]
+tags:
+  - "GTA 6"
+  - "PC"
+  - "Systemanforderungen"
+  - "Hardware"
+featured: false
+draft: false
 locale: "de"
 slug: "gta-6-systemanforderungen"
 translations:

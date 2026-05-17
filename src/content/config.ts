@@ -13,7 +13,6 @@ const articleSchema = z.object({
   featured: z.boolean().default(false),
   draft: z.boolean().default(false),
   locale: z.enum(['tr', 'es', 'de']),
-  slug: z.string(),
   // Equivalent slugs in other locales for hreflang generation.
   translations: z
     .object({

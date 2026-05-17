@@ -23,7 +23,7 @@ const data = entry.data;
 const readMin = readingTimeMinutes(body);
 
 const sectionPath = localizedPath(locale, section);
-const articlePath = localizedPath(locale, section, data.slug);
+const articlePath = localizedPath(locale, section, entry.slug);
 const sectionName = section === 'news' ? tr.nav.news : tr.nav.guides;
 
 // Build alternates from translations map
@@ -167,7 +167,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
               <ArticleCard
                 locale={locale}
                 section={rel.collection === 'guide' ? 'guide' : 'news'}
-                slug={rel.data.slug}
+                slug={rel.slug}
                 title={rel.data.title}
                 description={rel.data.description}
                 category={rel.data.category}

@@ -1,12 +1,16 @@
 ---
-title: "GTA 6 Fecha de Lanzamiento: Todo lo que Sabemos"
-description: "Fecha oficial de lanzamiento de GTA 6, plataformas, ediciones y reservas. Toda la información confirmada por Rockstar Games en una sola guía. Vice City regresa."
-publishedAt: 2026-05-12
-updatedAt: 2026-05-15
+title: "GTA 6 Fecha de Lanzamiento: Todo lo que sabemos"
+description: "Fecha oficial de lanzamiento de GTA 6, plataformas, ediciones y reservas. Toda la información confirmada por Rockstar Games."
+publishedAt: "2026-05-12"
+updatedAt: "2026-05-15"
 author: "GTAViceNews Team"
 category: "release"
-tags: ["GTA 6", "Lanzamiento", "Rockstar Games", "Vice City"]
+tags:
+  - "GTA 6"
+  - "Rockstar Games"
+  - "Vice City"
 featured: true
+draft: false
 locale: "es"
 slug: "gta-6-fecha-de-lanzamiento"
 translations:

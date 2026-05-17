@@ -1,10 +1,16 @@
 ---
 title: "GTA 6 Fiyatı Türkiye'de Ne Kadar Olacak?"
 description: "GTA 6'nın Türkiye fiyatı, bölgesel fiyatlandırma, ön sipariş indirimleri ve Steam, PlayStation Store karşılaştırması. Standard ve Collector's Edition detayları."
-publishedAt: 2026-04-22
+publishedAt: "2026-04-22"
 author: "GTAViceNews Team"
 category: "news"
-tags: ["GTA 6", "Fiyat", "Türkiye", "Ön Sipariş"]
+tags:
+  - "GTA 6"
+  - "Fiyat"
+  - "Türkiye"
+  - "Ön Sipariş"
+featured: false
+draft: false
 locale: "tr"
 slug: "gta-6-fiyati-turkiye"
 translations:

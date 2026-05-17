@@ -38,7 +38,7 @@ const popularGuides = guides.slice(0, 3);
           </div>
         </div>
         <a
-          href={localizedPath(locale, featuredSection, featured.data.slug)}
+          href={localizedPath(locale, featuredSection, featured.slug)}
           class="featured-card reveal group block relative overflow-hidden rounded-md border border-neon-pink/20 hover:border-neon-yellow/60 transition-all duration-500"
         >
           <div class="grid lg:grid-cols-2 gap-0">
@@ -100,7 +100,7 @@ const popularGuides = guides.slice(0, 3);
             <ArticleCard
               locale={locale}
               section="news"
-              slug={article.data.slug}
+              slug={article.slug}
               title={article.data.title}
               description={article.data.description}
               category={article.data.category}
@@ -121,7 +121,7 @@ const popularGuides = guides.slice(0, 3);
           <div class="space-y-4">
             {popularGuides.map((article, idx) => (
               <a
-                href={localizedPath(locale, 'guide', article.data.slug)}
+                href={localizedPath(locale, 'guide', article.slug)}
                 class="block group glass rounded-md p-4 border border-white/5 hover:border-neon-yellow/40 transition-all duration-300"
               >
                 <div class="flex items-start gap-3">

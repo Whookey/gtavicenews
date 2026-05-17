@@ -14,8 +14,8 @@ export async function GET(context: APIContext) {
       description: entry.data.description,
       link:
         entry.collection === 'guide'
-          ? `/es/guia/${entry.data.slug}`
-          : `/es/noticias/${entry.data.slug}`,
+          ? `/es/guia/${entry.slug}`
+          : `/es/noticias/${entry.slug}`,
       categories: [entry.data.category, ...entry.data.tags],
       author: entry.data.author,
     }));

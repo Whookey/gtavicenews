@@ -1,10 +1,16 @@
 ---
 title: "GTA 6 Sistem Gereksinimleri (PC Beklentileri)"
 description: "GTA 6 PC sistem gereksinimleri tahminleri, minimum ve önerilen donanım, 4K oyun için ihtiyaç duyacağınız ekran kartı ve işlemci listesi."
-publishedAt: 2026-03-18
+publishedAt: "2026-03-18"
 author: "GTAViceNews Team"
 category: "news"
-tags: ["GTA 6", "PC", "Sistem Gereksinimleri", "Donanım"]
+tags:
+  - "GTA 6"
+  - "PC"
+  - "Sistem Gereksinimleri"
+  - "Donanım"
+featured: false
+draft: false
 locale: "tr"
 slug: "gta-6-sistem-gereksinimleri"
 translations:

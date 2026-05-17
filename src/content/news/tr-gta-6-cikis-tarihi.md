@@ -1,12 +1,17 @@
 ---
 title: "GTA 6 Çıkış Tarihi: Bildiğimiz Her Şey"
 description: "GTA 6'nın çıkış tarihi, platformları, ön sipariş seçenekleri ve Rockstar Games'in resmi açıklamaları hakkında en kapsamlı rehber. Vice City geri dönüyor."
-publishedAt: 2026-05-12
-updatedAt: 2026-05-15
+publishedAt: "2026-05-12"
+updatedAt: "2026-05-15"
 author: "GTAViceNews Team"
 category: "release"
-tags: ["GTA 6", "Çıkış Tarihi", "Rockstar Games", "Vice City"]
+tags:
+  - "GTA 6"
+  - "Çıkış Tarihi"
+  - "Rockstar Games"
+  - "Vice City"
 featured: true
+draft: false
 locale: "tr"
 slug: "gta-6-cikis-tarihi"
 translations:

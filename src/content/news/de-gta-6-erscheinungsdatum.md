@@ -1,13 +1,17 @@
 ---
 title: "GTA 6 Erscheinungsdatum: Alles was wir wissen"
 description: "Offizielles Erscheinungsdatum von GTA 6, Plattformen, Editionen und Vorbestellungen. Alle bestätigten Informationen von Rockstar Games in einem Guide."
-slug: "gta-6-erscheinungsdatum"
-publishedAt: 2026-05-12
-updatedAt: 2026-05-15
+publishedAt: "2026-05-12"
+updatedAt: "2026-05-15"
 author: "GTAViceNews Team"
 category: "release"
-tags: ["GTA 6", "Release", "Rockstar Games", "Vice City"]
+tags:
+  - "GTA 6"
+  - "Release"
+  - "Rockstar Games"
+  - "Vice City"
 featured: true
+draft: false
 locale: "de"
 slug: "gta-6-erscheinungsdatum"
 translations:
