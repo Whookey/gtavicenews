@@ -39,35 +39,37 @@ const popularGuides = guides.slice(0, 3);
         </div>
         <a
           href={localizedPath(locale, featuredSection, featured.slug)}
-          class="featured-card reveal group block relative overflow-hidden rounded-md border border-neon-pink/20 hover:border-neon-yellow/60 transition-all duration-500"
+          class="featured-card reveal group block relative overflow-hidden rounded-[1.75rem] border border-white/10 hover:border-neon-yellow/40 transition-all duration-500 shadow-card"
         >
           <div class="grid lg:grid-cols-2 gap-0">
             <div class="relative aspect-[16/10] lg:aspect-auto overflow-hidden">
               <div class="absolute inset-0 bg-vice-gradient">
                 <div class="absolute inset-0 grid-bg opacity-50"></div>
+                <div class="absolute left-1/2 top-[16%] h-36 w-36 -translate-x-1/2 rounded-full bg-neon-yellow/70 blur-[2px]"></div>
                 <div class="absolute inset-0 flex items-center justify-center">
-                  <span class="font-display tracking-widest text-9xl text-neon-pink/30 group-hover:text-neon-yellow/40 transition-all duration-700 transform group-hover:scale-110">VI</span>
+                  <span class="font-display tracking-[0.3em] text-9xl text-white/20 group-hover:text-white/30 transition-all duration-700 transform group-hover:scale-110">VI</span>
                 </div>
               </div>
-              <div class="absolute inset-0 bg-gradient-to-r from-bg/60 via-transparent to-bg/60"></div>
-              <div class="absolute top-4 left-4 inline-flex items-center gap-2 px-3 py-1.5 rounded-sm bg-neon-yellow text-bg shadow-neon-yellow">
+              <div class="absolute inset-0 bg-gradient-to-r from-bg/75 via-transparent to-bg/45"></div>
+              <div class="absolute top-4 left-4 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-neon-yellow text-bg shadow-neon-yellow">
                 <span class="font-mono text-[0.6rem] tracking-[0.3em] uppercase font-bold">{tr.sections.featured}</span>
               </div>
             </div>
             <div class="relative p-8 lg:p-12 flex flex-col justify-center bg-bg-card">
-              <p class="font-mono text-[0.65rem] tracking-[0.4em] uppercase text-neon-pink mb-3">
+              <div class="absolute inset-0 bg-card-gradient opacity-80"></div>
+              <p class="relative font-mono text-[0.65rem] tracking-[0.4em] uppercase text-neon-cyan mb-3">
                 {featured.data.category.toUpperCase()}
               </p>
-              <h3 class="font-display text-3xl md:text-5xl tracking-wide leading-tight text-ink group-hover:neon-text-yellow transition-all duration-300">
+              <h3 class="relative font-display text-3xl md:text-5xl tracking-wide leading-tight text-ink group-hover:neon-text-yellow transition-all duration-300">
                 {featured.data.title}
               </h3>
-              <p class="mt-4 text-ink-muted leading-relaxed line-clamp-3">{featured.data.description}</p>
-              <div class="mt-6 flex items-center gap-4 text-xs font-mono tracking-wider uppercase text-ink-dim">
+              <p class="relative mt-4 text-ink-muted leading-relaxed line-clamp-3">{featured.data.description}</p>
+              <div class="relative mt-6 flex items-center gap-4 text-xs font-mono tracking-wider uppercase text-ink-dim">
                 <span>{featured.data.publishedAt.toLocaleDateString(locale === 'tr' ? 'tr-TR' : locale === 'es' ? 'es-ES' : 'de-DE', { year: 'numeric', month: 'short', day: 'numeric' })}</span>
                 <span class="w-1 h-1 rounded-full bg-ink-dim/60"></span>
                 <span>{readingTimeMinutes(featured.body)} {tr.sections.readTime}</span>
               </div>
-              <span class="mt-6 inline-flex items-center gap-2 font-display tracking-widest text-sm text-neon-yellow group-hover:text-neon-pink transition-colors">
+              <span class="relative mt-6 inline-flex items-center gap-2 font-display tracking-widest text-sm text-neon-yellow group-hover:text-neon-pink transition-colors">
                 {tr.sections.readMore}
                 <svg width="14" height="10" viewBox="0 0 14 10" fill="none" aria-hidden="true" class="transform transition-transform group-hover:translate-x-1">
                   <path d="M1 5h12M9 1l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />

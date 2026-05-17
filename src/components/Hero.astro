@@ -17,20 +17,24 @@ const subtitleLetters = tr.hero.subtitle.split('');
 <section class="hero relative overflow-hidden">
   <div class="absolute inset-0 bg-vice-gradient"></div>
   <div class="absolute inset-0 grid-bg opacity-50"></div>
-  <NeonParticles density="high" class="opacity-80" />
+  <NeonParticles density="medium" class="opacity-70" />
   <div class="absolute inset-0 scanlines"></div>
+  <div class="hero-sunset absolute left-1/2 top-[16%] h-[18rem] w-[18rem] -translate-x-1/2 rounded-full md:h-[24rem] md:w-[24rem] animate-sun-drift"></div>
+  <div class="hero-horizon absolute inset-x-0 bottom-0 h-[30%]"></div>
+  <div class="hero-palms absolute inset-x-0 bottom-0 h-[34%] opacity-80"></div>
   <div
     class="hero-parallax absolute inset-0 pointer-events-none"
     data-hero-parallax
     aria-hidden="true"
   >
-    <div class="absolute top-1/4 left-1/4 w-72 h-72 rounded-full bg-neon-pink/20 blur-3xl"></div>
-    <div class="absolute bottom-1/4 right-1/4 w-96 h-96 rounded-full bg-neon-yellow/10 blur-3xl"></div>
+    <div class="absolute top-[18%] left-[12%] h-72 w-72 rounded-full bg-neon-pink/20 blur-3xl"></div>
+    <div class="absolute bottom-[18%] right-[8%] h-96 w-96 rounded-full bg-neon-yellow/10 blur-3xl"></div>
+    <div class="absolute right-[22%] top-[30%] h-48 w-48 rounded-full bg-neon-cyan/10 blur-3xl"></div>
   </div>
 
   <div class="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-40 pb-24 lg:pt-48 lg:pb-32">
     <div class="text-center max-w-4xl mx-auto">
-      <div class="inline-flex items-center gap-2 px-4 py-2 mb-8 rounded-full glass border border-neon-pink/30">
+      <div class="inline-flex items-center gap-2 px-4 py-2 mb-8 rounded-full glass border border-neon-yellow/20 shadow-neon-pink">
         <span class="live-dot"></span>
         <span class="font-mono text-[0.65rem] tracking-[0.3em] uppercase text-neon-pink animate-flicker">
           {tr.hero.breakingTag}
@@ -46,14 +50,14 @@ const subtitleLetters = tr.hero.subtitle.split('');
             <span class="stagger-letter" style={`animation-delay: ${idx * 0.08}s`} data-stagger>{ch}</span>
           ))}
         </span>
-        <span class="block text-2xl sm:text-4xl md:text-5xl neon-text-pink animate-pulse-neon" data-hero-subtitle>
+        <span class="block text-2xl sm:text-4xl md:text-5xl neon-text-pink animate-pulse-neon hero-subline" data-hero-subtitle>
           {subtitleLetters.map((ch, idx) => (
             <span class="stagger-letter" style={`animation-delay: ${0.4 + idx * 0.03}s`} data-stagger>{ch === ' ' ? ' ' : ch}</span>
           ))}
         </span>
       </h1>
 
-      <p class="mt-8 text-base md:text-lg text-ink-muted max-w-2xl mx-auto leading-relaxed reveal" data-reveal-delay="0.2">
+      <p class="mt-8 text-base md:text-lg text-ink-muted max-w-2xl mx-auto leading-relaxed reveal hero-copy" data-reveal-delay="0.2">
         {tr.hero.lead}
       </p>
 
@@ -69,7 +73,7 @@ const subtitleLetters = tr.hero.subtitle.split('');
         </a>
       </div>
 
-      <div class="mt-16 reveal" data-reveal-delay="0.6">
+      <div class="mt-16 reveal hero-countdown" data-reveal-delay="0.6">
         <p class="font-mono text-[0.65rem] tracking-[0.4em] uppercase text-ink-muted mb-4">
           {tr.hero.countdownTitle}
         </p>
@@ -92,7 +96,60 @@ const subtitleLetters = tr.hero.subtitle.split('');
     min-height: 100vh;
     display: flex;
     align-items: center;
-    background: #0a0a0a;
+    background: #120b11;
+  }
+  .hero-sunset {
+    background:
+      radial-gradient(circle at 50% 50%, rgba(255, 244, 214, 0.94) 0 12%, rgba(255, 200, 87, 0.95) 18%, rgba(255, 123, 84, 0.92) 46%, rgba(255, 92, 138, 0.56) 66%, rgba(255, 92, 138, 0) 72%);
+    filter: blur(2px);
+    box-shadow:
+      0 0 80px rgba(255, 184, 107, 0.28),
+      0 0 140px rgba(255, 92, 138, 0.14);
+    opacity: 0.92;
+  }
+  .hero-horizon {
+    background:
+      linear-gradient(180deg, rgba(12, 6, 10, 0) 0%, rgba(16, 8, 14, 0.42) 30%, rgba(10, 5, 9, 0.95) 100%),
+      linear-gradient(90deg, rgba(95, 247, 219, 0.2), rgba(255, 123, 84, 0.2), rgba(255, 92, 138, 0.2));
+  }
+  .hero-palms::before,
+  .hero-palms::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    width: 24%;
+    height: 100%;
+    background:
+      radial-gradient(circle at 50% 16%, rgba(0, 0, 0, 0.98) 0 8%, transparent 9%),
+      linear-gradient(180deg, transparent 0 44%, rgba(0, 0, 0, 0.98) 45% 100%);
+    clip-path: polygon(45% 0, 52% 0, 56% 52%, 100% 18%, 62% 56%, 96% 42%, 58% 62%, 84% 66%, 54% 68%, 56% 100%, 40% 100%, 43% 68%, 12% 68%, 40% 62%, 2% 42%, 36% 56%, 0 18%, 44% 52%);
+    filter: drop-shadow(0 0 18px rgba(255, 92, 138, 0.14));
+  }
+  .hero-palms::before {
+    left: -2%;
+    transform: scale(1.08);
+    transform-origin: bottom left;
+  }
+  .hero-palms::after {
+    right: -2%;
+    transform: scaleX(-1) scale(1.2);
+    transform-origin: bottom right;
+  }
+  .hero-subline {
+    color: #ffd8d0;
+  }
+  .hero-copy {
+    text-shadow: 0 1px 0 rgba(0, 0, 0, 0.24);
+  }
+  .hero-countdown {
+    max-width: 50rem;
+    margin-left: auto;
+    margin-right: auto;
+    padding: 1.25rem;
+    border-radius: 1.5rem;
+    background: linear-gradient(180deg, rgba(27, 17, 24, 0.76), rgba(15, 9, 13, 0.72));
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.24);
   }
   [data-stagger] {
     animation: heroLetterIn 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;

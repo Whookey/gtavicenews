@@ -9,14 +9,21 @@ import { SITE_URL } from '../lib/seo';
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>GTAViceNews — GTA 6 News & Guides</title>
-    <meta name="description" content="GTA 6 news, leaks and guides in Turkish, Spanish and German. The neon lights of Vice City are back." />
+    <title>GTAViceNews - GTA 6 News & Guides</title>
+    <meta name="description" content="GTA 6 news, leaks and guides in Turkish, Spanish and German. Vice City returns with a bold new look." />
     <link rel="canonical" href={SITE_URL} />
     <link rel="alternate" hreflang="tr-TR" href={`${SITE_URL}/tr`} />
     <link rel="alternate" hreflang="es-ES" href={`${SITE_URL}/es`} />
     <link rel="alternate" hreflang="de-DE" href={`${SITE_URL}/de`} />
     <link rel="alternate" hreflang="x-default" href={`${SITE_URL}/tr`} />
+    <meta name="theme-color" content="#120b11" />
     <meta http-equiv="refresh" content="0; url=/tr/" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap"
+    />
     <script is:inline>
       (function () {
         try {
@@ -32,53 +39,109 @@ import { SITE_URL } from '../lib/seo';
     <style>
       body {
         margin: 0;
-        background: #0a0a0a;
-        color: #f5f5f5;
-        font-family: 'Inter', system-ui, sans-serif;
         min-height: 100vh;
         display: flex;
         align-items: center;
         justify-content: center;
+        overflow: hidden;
+        background:
+          radial-gradient(circle at top, rgba(255, 184, 107, 0.18), transparent 25%),
+          linear-gradient(180deg, #120b11 0%, #080509 100%);
+        color: #fff4ea;
+        font-family: 'Space Grotesk', system-ui, sans-serif;
+      }
+      body::before {
+        content: '';
+        position: fixed;
+        inset: 0;
+        background:
+          radial-gradient(circle at 50% 22%, rgba(255, 200, 87, 0.8), rgba(255, 123, 84, 0.4) 20%, rgba(255, 92, 138, 0) 30%),
+          linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(8, 5, 9, 0.72) 75%),
+          repeating-linear-gradient(0deg, rgba(255,255,255,0) 0 3px, rgba(255,255,255,0.025) 4px, rgba(255,255,255,0) 5px);
+        pointer-events: none;
       }
       .splash {
+        position: relative;
+        z-index: 1;
+        width: min(92vw, 52rem);
+        padding: 3rem 2rem;
         text-align: center;
-        padding: 2rem;
+        border-radius: 2rem;
+        background: linear-gradient(180deg, rgba(28, 17, 24, 0.82), rgba(16, 10, 15, 0.74));
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        box-shadow: 0 24px 80px rgba(0, 0, 0, 0.4);
+        backdrop-filter: blur(18px) saturate(150%);
       }
       .splash h1 {
-        font-family: 'Bebas Neue', Impact, sans-serif;
-        font-size: 4rem;
-        letter-spacing: 0.05em;
         margin: 0;
-        background: linear-gradient(90deg, #ffd700, #ff2d78);
+        font-family: 'Bebas Neue', Impact, sans-serif;
+        font-size: clamp(3.5rem, 11vw, 7.25rem);
+        letter-spacing: 0.12em;
+        line-height: 0.95;
+        background: linear-gradient(90deg, #ffc857 0%, #ff7b54 40%, #ff5c8a 75%, #5ff7db 100%);
         -webkit-background-clip: text;
         background-clip: text;
         color: transparent;
+        text-shadow: 0 0 30px rgba(255, 123, 84, 0.12);
       }
-      .splash p {
-        color: #a1a1aa;
-        margin-top: 1rem;
+      .eyebrow {
+        margin: 0 0 1rem;
+        color: #5ff7db;
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 0.75rem;
+        letter-spacing: 0.45em;
+        text-transform: uppercase;
       }
-      .splash a {
-        display: inline-block;
-        margin: 0.25rem 0.5rem;
-        color: #ffd700;
+      .lead {
+        max-width: 34rem;
+        margin: 1rem auto 1.5rem;
+        color: #d2bfb6;
+      }
+      .links {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+      }
+      .links a {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.55rem;
+        padding: 0.85rem 1.25rem;
+        border-radius: 999px;
+        color: #fff4ea;
         text-decoration: none;
-        font-family: 'Bebas Neue', Impact, sans-serif;
-        letter-spacing: 0.15em;
-        border-bottom: 1px solid rgba(255, 215, 0, 0.4);
+        border: 1px solid rgba(255, 255, 255, 0.09);
+        background: rgba(255, 255, 255, 0.03);
+        transition: transform 0.25s ease, border-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
       }
-      .splash a:hover { color: #ff2d78; border-bottom-color: #ff2d78; }
+      .links a:hover {
+        transform: translateY(-2px);
+        color: #ffc857;
+        border-color: rgba(255, 184, 107, 0.35);
+        box-shadow: 0 10px 22px rgba(255, 123, 84, 0.14);
+      }
+      .redirect {
+        margin-top: 1rem;
+        color: #8f7c78;
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 0.8rem;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+      }
     </style>
   </head>
   <body>
     <div class="splash">
+      <p class="eyebrow">Vice City Feed</p>
       <h1>GTAVICENEWS</h1>
-      <p>Redirecting to your language…</p>
-      <p>
-        <a href="/tr/">🇹🇷 Türkçe</a>
-        <a href="/es/">🇪🇸 Español</a>
-        <a href="/de/">🇩🇪 Deutsch</a>
-      </p>
+      <p class="lead">Redirecting you to the right language while the Vice City skyline warms up.</p>
+      <div class="links">
+        <a href="/tr/"><span>🇹🇷</span><span>Türkçe</span></a>
+        <a href="/es/"><span>🇪🇸</span><span>Español</span></a>
+        <a href="/de/"><span>🇩🇪</span><span>Deutsch</span></a>
+      </div>
+      <p class="redirect">Redirecting…</p>
     </div>
   </body>
 </html>

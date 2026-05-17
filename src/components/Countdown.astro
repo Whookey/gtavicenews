@@ -16,22 +16,22 @@ const RELEASE_ISO = '2026-11-19T00:00:00Z';
 <div class={`countdown ${compact ? 'is-compact' : ''}`} data-countdown data-target={RELEASE_ISO}>
   <div class="countdown-grid">
     <div class="countdown-cell">
-      <span class="countdown-num" data-d>—</span>
+      <span class="countdown-num" data-d>-</span>
       <span class="countdown-label">{tr.hero.countdownDays}</span>
     </div>
     <span class="countdown-sep" aria-hidden="true">:</span>
     <div class="countdown-cell">
-      <span class="countdown-num" data-h>—</span>
+      <span class="countdown-num" data-h>-</span>
       <span class="countdown-label">{tr.hero.countdownHours}</span>
     </div>
     <span class="countdown-sep" aria-hidden="true">:</span>
     <div class="countdown-cell">
-      <span class="countdown-num" data-m>—</span>
+      <span class="countdown-num" data-m>-</span>
       <span class="countdown-label">{tr.hero.countdownMinutes}</span>
     </div>
     <span class="countdown-sep" aria-hidden="true">:</span>
     <div class="countdown-cell">
-      <span class="countdown-num" data-s>—</span>
+      <span class="countdown-num" data-s>-</span>
       <span class="countdown-label">{tr.hero.countdownSeconds}</span>
     </div>
   </div>
@@ -53,40 +53,41 @@ const RELEASE_ISO = '2026-11-19T00:00:00Z';
     flex-direction: column;
     align-items: center;
     min-width: 80px;
-    padding: 0.6rem 0.5rem;
-    border-radius: 6px;
-    background: linear-gradient(180deg, rgba(255, 45, 120, 0.08), rgba(10, 10, 10, 0.6));
-    border: 1px solid rgba(255, 215, 0, 0.18);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 0 18px rgba(255, 45, 120, 0.08);
+    padding: 0.7rem 0.55rem;
+    border-radius: 18px;
+    background: linear-gradient(180deg, rgba(53, 20, 46, 0.42), rgba(18, 11, 17, 0.72));
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 16px 26px rgba(0, 0, 0, 0.2);
   }
   .countdown-num {
     font-family: 'Bebas Neue', Impact, sans-serif;
     font-size: 2.75rem;
     line-height: 1;
-    color: #ffd700;
-    text-shadow: 0 0 10px rgba(255, 215, 0, 0.6), 0 0 24px rgba(255, 45, 120, 0.4);
+    color: #ffc857;
+    text-shadow: 0 0 10px rgba(255, 200, 87, 0.55), 0 0 24px rgba(255, 92, 138, 0.3);
     letter-spacing: 0.04em;
     animation: tickFlicker 1s linear infinite;
   }
   .countdown-label {
     margin-top: 0.4rem;
-    font-family: 'JetBrains Mono', monospace;
+    font-family: 'IBM Plex Mono', monospace;
     font-size: 0.6rem;
     letter-spacing: 0.25em;
     text-transform: uppercase;
-    color: rgba(245, 245, 245, 0.55);
+    color: rgba(255, 244, 234, 0.58);
   }
   .countdown-sep {
     font-family: 'Bebas Neue', Impact, sans-serif;
-    color: #ff2d78;
+    color: #5ff7db;
     font-size: 2rem;
     line-height: 1;
     padding: 0 0.25rem;
-    opacity: 0.6;
+    opacity: 0.72;
   }
   .is-compact .countdown-cell {
     min-width: 56px;
     padding: 0.4rem 0.3rem;
+    border-radius: 14px;
   }
   .is-compact .countdown-num {
     font-size: 1.6rem;

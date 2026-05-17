@@ -50,7 +50,7 @@ const delay = Math.min(index * 0.08, 0.6);
   data-reveal-delay={delay.toString()}
 >
   <a href={href} class="block h-full">
-    <div class="relative aspect-[16/10] overflow-hidden bg-bg-deep">
+    <div class="relative aspect-[16/10] overflow-hidden bg-bg-deep rounded-t-[1.35rem]">
       {cover ? (
         <img
           src={cover}
@@ -64,23 +64,24 @@ const delay = Math.min(index * 0.08, 0.6);
       ) : (
         <div class="absolute inset-0 bg-vice-gradient">
           <div class="absolute inset-0 grid-bg opacity-40"></div>
+          <div class="absolute left-1/2 top-[18%] h-28 w-28 -translate-x-1/2 rounded-full bg-neon-yellow/70 blur-[2px]"></div>
           <div class="absolute inset-0 flex items-center justify-center">
-            <span class="font-display tracking-widest text-7xl text-neon-pink/30">VC</span>
+            <span class="font-display tracking-[0.3em] text-7xl text-white/20">VC</span>
           </div>
         </div>
       )}
-      <div class="absolute inset-0 bg-gradient-to-t from-bg via-bg/40 to-transparent"></div>
-      <div class="absolute top-3 left-3 inline-flex items-center gap-2 px-2.5 py-1 rounded-sm bg-bg/80 backdrop-blur-sm border border-neon-pink/40">
-        <span class="w-1 h-1 rounded-full bg-neon-pink"></span>
-        <span class="font-mono text-[0.55rem] tracking-[0.25em] uppercase text-neon-pink">{category}</span>
+      <div class="absolute inset-0 bg-gradient-to-t from-bg via-bg/30 to-transparent"></div>
+      <div class="absolute top-3 left-3 inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-bg/70 backdrop-blur-md border border-white/10">
+        <span class="w-1.5 h-1.5 rounded-full bg-neon-cyan"></span>
+        <span class="font-mono text-[0.55rem] tracking-[0.28em] uppercase text-neon-cyan">{category}</span>
       </div>
       {featured && (
-        <div class="absolute top-3 right-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-neon-yellow text-bg">
+        <div class="absolute top-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-neon-yellow text-bg shadow-neon-yellow">
           <span class="font-mono text-[0.55rem] tracking-[0.25em] uppercase font-bold">{tr.sections.featured}</span>
         </div>
       )}
     </div>
-    <div class="p-5 lg:p-6">
+    <div class="p-5 lg:p-6 bg-card-gradient">
       <h3 class:list={[
         'font-display tracking-wide leading-tight text-ink group-hover:neon-text-yellow transition-all duration-300',
         featured ? 'text-3xl md:text-4xl' : 'text-xl md:text-2xl',

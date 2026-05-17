@@ -1,11 +1,11 @@
 {
   "name": "GTAViceNews",
   "short_name": "GTAVice",
-  "description": "GTA 6 News, Leaks & Guides — multilingual fan site.",
+  "description": "GTA 6 News, Leaks & Guides - multilingual fan site.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0a0a0a",
-  "theme_color": "#0a0a0a",
+  "background_color": "#120b11",
+  "theme_color": "#120b11",
   "icons": [
     {
       "src": "/favicon.svg",

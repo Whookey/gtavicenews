@@ -29,7 +29,7 @@ function isActive(href: string): boolean {
   class="fixed top-0 left-0 right-0 z-50 transition-all duration-300"
   data-header
 >
-  <div class="bg-neon-gradient text-bg overflow-hidden">
+  <div class="bg-neon-gradient text-bg overflow-hidden shadow-[0_10px_30px_rgba(255,92,138,0.18)]">
     <div class="relative h-7 flex items-center">
       <div class="flex shrink-0 whitespace-nowrap animate-ticker font-display tracking-widest text-xs">
         {Array.from({ length: 2 }).map(() => (
@@ -38,7 +38,7 @@ function isActive(href: string): boolean {
             <span class="font-bold mr-8">{tr.misc.breakingNews}</span>
             <span class="mr-8">{tr.hero.title} • {tr.hero.subtitle}</span>
             <span class="mr-8">★</span>
-            <span class="mr-8">19.11.2026 — VICE CITY RETURNS</span>
+            <span class="mr-8">19.11.2026 • VICE CITY RETURNS</span>
             <span class="mr-8">★</span>
             <span class="mr-8">LUCIA & JASON</span>
             <span class="mr-8">★</span>
@@ -53,14 +53,15 @@ function isActive(href: string): boolean {
   <div class="header-shell transition-all duration-300" data-header-shell>
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
       <div class="flex items-center justify-between py-4" data-header-inner>
-        <a href={homePath(locale)} class="group flex items-center gap-2">
-          <span class="relative inline-flex items-center justify-center w-9 h-9 rounded-md bg-vice-gradient border border-neon-pink/40 shadow-neon-pink overflow-hidden">
-            <span class="absolute inset-0 bg-grid-pattern opacity-40" style="background-size: 8px 8px;"></span>
+        <a href={homePath(locale)} class="group flex items-center gap-3">
+          <span class="relative inline-flex items-center justify-center w-10 h-10 rounded-xl bg-vice-gradient border border-neon-yellow/30 shadow-neon-pink overflow-hidden">
+            <span class="absolute inset-0 bg-grid-pattern opacity-35" style="background-size: 8px 8px;"></span>
+            <span class="absolute inset-x-[18%] top-[18%] h-[38%] rounded-full bg-white/20 blur-md"></span>
             <span class="font-display text-neon-yellow text-lg leading-none relative">V</span>
           </span>
           <span class="flex flex-col leading-none">
-            <span class="font-display text-xl tracking-widest text-ink group-hover:neon-text-yellow transition-all">GTAVICE</span>
-            <span class="font-mono text-[0.6rem] text-neon-pink tracking-[0.3em]">NEWS</span>
+            <span class="font-display text-xl tracking-[0.18em] text-ink group-hover:neon-text-yellow transition-all">GTAVICE</span>
+            <span class="font-mono text-[0.6rem] text-neon-pink tracking-[0.32em]">NEWS</span>
           </span>
         </a>
 
@@ -88,13 +89,13 @@ function isActive(href: string): boolean {
               </svg>
             </button>
             <div
-              class="absolute right-0 mt-3 min-w-[180px] glass rounded-md p-2 opacity-0 invisible translate-y-1 transition-all duration-200"
+              class="absolute right-0 mt-3 min-w-[180px] glass rounded-2xl p-2 opacity-0 invisible translate-y-1 transition-all duration-200"
               data-lang-menu
             >
               {locales.map((l) => (
                 <a
                   href={homePath(l)}
-                  class={`flex items-center gap-3 px-3 py-2 rounded text-sm font-medium transition-colors ${l === locale ? 'text-neon-yellow' : 'text-ink hover:text-neon-pink'} hover:bg-white/5`}
+                  class={`flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition-colors ${l === locale ? 'text-neon-yellow' : 'text-ink hover:text-neon-pink'} hover:bg-white/5`}
                 >
                   <span class="text-lg">{languageFlags[l]}</span>
                   <span class="font-display tracking-wider">{languageNames[l]}</span>
@@ -105,7 +106,7 @@ function isActive(href: string): boolean {
 
           <button
             type="button"
-            class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded border border-white/10 text-ink hover:text-neon-yellow hover:border-neon-yellow/60 transition-colors"
+            class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl border border-white/10 text-ink hover:text-neon-yellow hover:border-neon-yellow/60 transition-colors"
             aria-label="Menu"
             aria-expanded="false"
             data-menu-toggle
@@ -122,7 +123,6 @@ function isActive(href: string): boolean {
     </div>
   </div>
 
-  <!-- Mobile menu -->
   <div
     class="lg:hidden fixed inset-0 top-0 bg-bg-deep/95 backdrop-blur-xl opacity-0 invisible transition-all duration-400 z-40"
     data-mobile-menu
@@ -145,7 +145,7 @@ function isActive(href: string): boolean {
           {locales.map((l) => (
             <a
               href={homePath(l)}
-              class={`px-4 py-2 rounded font-display tracking-widest text-sm border transition-all ${l === locale ? 'border-neon-yellow/60 text-neon-yellow shadow-neon-yellow' : 'border-white/10 text-ink hover:border-neon-pink/60 hover:text-neon-pink'}`}
+              class={`px-4 py-2 rounded-full font-display tracking-widest text-sm border transition-all ${l === locale ? 'border-neon-yellow/60 text-neon-yellow shadow-neon-yellow' : 'border-white/10 text-ink hover:border-neon-pink/60 hover:text-neon-pink'}`}
             >
               <span class="mr-2">{languageFlags[l]}</span>{languageNames[l]}
             </a>
@@ -158,15 +158,15 @@ function isActive(href: string): boolean {
 
 <style>
   .header-shell {
-    background: rgba(10, 10, 10, 0.55);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    background: linear-gradient(180deg, rgba(24, 13, 20, 0.6), rgba(20, 11, 18, 0.42));
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
   }
   header.is-scrolled .header-shell {
-    background: rgba(10, 10, 10, 0.85);
-    backdrop-filter: blur(16px) saturate(160%);
-    -webkit-backdrop-filter: blur(16px) saturate(160%);
-    border-bottom: 1px solid rgba(255, 45, 120, 0.18);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    background: linear-gradient(180deg, rgba(24, 13, 20, 0.9), rgba(14, 8, 13, 0.84));
+    backdrop-filter: blur(18px) saturate(170%);
+    -webkit-backdrop-filter: blur(18px) saturate(170%);
+    border-bottom: 1px solid rgba(255, 123, 84, 0.18);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.34);
   }
   header.is-scrolled [data-header-inner] {
     padding-top: 0.6rem;

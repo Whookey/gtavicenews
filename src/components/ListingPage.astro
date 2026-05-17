@@ -18,10 +18,12 @@ const articles = await getArticlesByLocale(section, locale);
 ---
 
 <section class="relative pt-40 pb-12 overflow-hidden">
-  <div class="absolute inset-0 bg-vice-gradient opacity-70"></div>
+  <div class="absolute inset-0 bg-vice-gradient opacity-80"></div>
   <div class="absolute inset-0 grid-bg opacity-40"></div>
+  <div class="absolute left-1/2 top-[10%] h-40 w-40 -translate-x-1/2 rounded-full bg-neon-yellow/70 blur-[3px]"></div>
+  <div class="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-b from-transparent to-bg"></div>
   <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-    <p class="font-mono text-[0.7rem] tracking-[0.4em] uppercase text-neon-pink mb-3 reveal">
+    <p class="font-mono text-[0.7rem] tracking-[0.4em] uppercase text-neon-cyan mb-3 reveal">
       // {section === 'news' ? tr.nav.news.toUpperCase() : tr.nav.guides.toUpperCase()}
     </p>
     <h1 class="font-display text-5xl md:text-7xl tracking-widest text-ink reveal" data-reveal-delay="0.1">

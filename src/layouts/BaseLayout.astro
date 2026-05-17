@@ -3,7 +3,6 @@ import type { Locale } from '../i18n/config';
 import Seo from '../components/Seo.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import Cursor from '../components/Cursor.astro';
 import Reveal from '../components/Reveal.astro';
 import '../styles/global.css';
 
@@ -76,7 +75,6 @@ const {
       <slot />
     </main>
     {!hideFooter && <Footer locale={locale} />}
-    <Cursor />
     <Reveal />
   </body>
 </html>

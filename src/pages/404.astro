@@ -4,7 +4,7 @@ const locale = 'tr' as const;
 ---
 
 <BaseLayout
-  title="WASTED — Page Not Found | GTAViceNews"
+  title="WASTED - Page Not Found | GTAViceNews"
   description="The page you're looking for got wasted. Return to GTAViceNews."
   locale={locale}
   pathname="/404"
@@ -16,9 +16,10 @@ const locale = 'tr' as const;
     <div class="absolute inset-0 bg-vice-gradient"></div>
     <div class="absolute inset-0 grid-bg opacity-40"></div>
     <div class="absolute inset-0 scanlines"></div>
+    <div class="absolute left-1/2 top-[16%] h-48 w-48 -translate-x-1/2 rounded-full bg-neon-yellow/70 blur-[4px]"></div>
 
     <div class="relative text-center px-4">
-      <p class="font-mono text-[0.7rem] tracking-[0.5em] uppercase text-neon-pink mb-6">// ERROR 404</p>
+      <p class="font-mono text-[0.7rem] tracking-[0.5em] uppercase text-neon-cyan mb-6">// ERROR 404</p>
       <h1 class="wasted-text font-display tracking-[0.2em] leading-none text-7xl md:text-[10rem] lg:text-[14rem]">
         WASTED
       </h1>
@@ -35,11 +36,11 @@ const locale = 'tr' as const;
 
   <style>
     .wasted-text {
-      color: #ff2d78;
+      color: #ff7da1;
       text-shadow:
-        0 0 20px rgba(255, 45, 120, 0.7),
-        0 0 60px rgba(255, 45, 120, 0.4),
-        0 0 90px rgba(255, 45, 120, 0.2);
+        0 0 20px rgba(255, 92, 138, 0.65),
+        0 0 60px rgba(255, 123, 84, 0.3),
+        0 0 90px rgba(255, 200, 87, 0.16);
       animation: wastedIn 1.4s ease-out, wastedFlicker 4s 1.4s infinite;
       transform: scale(1);
     }
