@@ -1,0 +1,18 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import HomePage from '../../components/HomePage.astro';
+import { t } from '../../i18n/ui';
+
+const locale = 'tr' as const;
+const tr = t(locale);
+---
+
+<BaseLayout
+  title={`${tr.site.name} - ${tr.site.tagline} | GTA 6 ${tr.hero.subtitle}`}
+  description={tr.site.description}
+  locale={locale}
+  alternates={{ tr: '/tr', es: '/es', de: '/de' }}
+  keywords={['gta 6', 'gta vi', 'vice city', 'rockstar games', 'gta 6 haberler']}
+>
+  <HomePage locale={locale} />
+</BaseLayout>

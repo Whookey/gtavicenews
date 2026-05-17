@@ -1,0 +1,97 @@
+---
+import type { Locale } from '../i18n/config';
+import { localizedPath, homePath, locales, languageFlags, languageNames } from '../i18n/config';
+import { t } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props as Props;
+const tr = t(locale);
+const year = new Date().getFullYear();
+---
+
+<footer class="relative mt-24 border-t border-white/5 bg-bg-deep">
+  <div class="absolute inset-x-0 -top-px h-px bg-gradient-to-r from-transparent via-neon-pink/60 to-transparent"></div>
+  <div class="absolute inset-0 grid-bg opacity-30 pointer-events-none"></div>
+
+  <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
+      <div class="lg:col-span-2">
+        <a href={homePath(locale)} class="inline-flex items-center gap-2 mb-4">
+          <span class="font-display text-2xl tracking-widest text-ink">GTAVICE</span>
+          <span class="font-display text-2xl tracking-widest neon-text-pink">NEWS</span>
+        </a>
+        <p class="text-ink-muted text-sm leading-relaxed max-w-md">{tr.footer.aboutText}</p>
+        <div class="mt-6 flex items-center gap-3">
+          {locales.map((l) => (
+            <a
+              href={homePath(l)}
+              class={`px-3 py-1.5 text-xs font-display tracking-widest rounded border transition-all ${l === locale ? 'border-neon-yellow/60 text-neon-yellow' : 'border-white/10 text-ink-muted hover:border-neon-pink/60 hover:text-neon-pink'}`}
+              aria-label={`Switch to ${languageNames[l]}`}
+            >
+              <span class="mr-1.5">{languageFlags[l]}</span>{l.toUpperCase()}
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <h3 class="font-display tracking-widest text-sm neon-text-yellow mb-4">{tr.footer.explore}</h3>
+        <ul class="space-y-2 text-sm">
+          <li><a href={homePath(locale)} class="text-ink-muted hover:text-neon-yellow transition">{tr.nav.home}</a></li>
+          <li><a href={localizedPath(locale, 'news')} class="text-ink-muted hover:text-neon-yellow transition">{tr.nav.news}</a></li>
+          <li><a href={localizedPath(locale, 'guide')} class="text-ink-muted hover:text-neon-yellow transition">{tr.nav.guides}</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="font-display tracking-widest text-sm neon-text-yellow mb-4">{tr.footer.legal}</h3>
+        <ul class="space-y-2 text-sm">
+          <li><a href={`/${locale}/privacy`} class="text-ink-muted hover:text-neon-yellow transition">{tr.footer.privacy}</a></li>
+          <li><a href={`/${locale}/terms`} class="text-ink-muted hover:text-neon-yellow transition">{tr.footer.terms}</a></li>
+          <li><a href={`/${locale}/contact`} class="text-ink-muted hover:text-neon-yellow transition">{tr.footer.contact}</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="mt-12 pt-6 border-t border-white/5 flex flex-col md:flex-row md:items-center md:justify-between gap-3 text-xs text-ink-dim">
+      <p>© {year} GTAViceNews. {tr.footer.copyright}</p>
+      <p class="max-w-2xl md:text-right">{tr.footer.disclaimer}</p>
+    </div>
+  </div>
+</footer>
+
+<button
+  type="button"
+  class="fixed bottom-6 right-6 w-12 h-12 rounded-full glass border border-neon-yellow/40 text-neon-yellow opacity-0 invisible translate-y-2 transition-all duration-300 hover:shadow-neon-yellow hover:border-neon-yellow z-40"
+  aria-label={tr.misc.backToTop}
+  data-back-to-top
+>
+  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true" class="mx-auto">
+    <path d="M7 12V2M2 7l5-5 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  </svg>
+</button>
+
+<script>
+  function initBackToTop() {
+    const btn = document.querySelector<HTMLButtonElement>('[data-back-to-top]');
+    if (!btn) return;
+    const onScroll = () => {
+      if (window.scrollY > 600) {
+        btn.classList.remove('opacity-0', 'invisible', 'translate-y-2');
+        btn.classList.add('opacity-100');
+      } else {
+        btn.classList.add('opacity-0', 'invisible', 'translate-y-2');
+      }
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+    onScroll();
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initBackToTop);
+  } else {
+    initBackToTop();
+  }
+</script>

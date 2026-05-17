@@ -1,0 +1,164 @@
+---
+import type { Locale } from '../i18n/config';
+import { localizedPath, homePath } from '../i18n/config';
+import { t } from '../i18n/ui';
+import Hero from './Hero.astro';
+import CategoryGrid from './CategoryGrid.astro';
+import NewsList from './NewsList.astro';
+import ArticleCard from './ArticleCard.astro';
+import AdSlot from './AdSlot.astro';
+import { getArticlesByLocale, getFeaturedArticle } from '../lib/content';
+import { readingTimeMinutes } from '../lib/readTime';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props as Props;
+const tr = t(locale);
+
+const featured = await getFeaturedArticle(locale);
+const news = await getArticlesByLocale('news', locale);
+const guides = await getArticlesByLocale('guide', locale);
+
+const featuredSection = featured?.collection === 'guide' ? 'guide' : 'news';
+const latestNews = news.slice(0, 4);
+const popularGuides = guides.slice(0, 3);
+---
+
+<Hero locale={locale} />
+
+<section class="py-20">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    {featured && (
+      <div class="mb-16">
+        <div class="flex items-end justify-between mb-8 reveal">
+          <div>
+            <p class="font-mono text-[0.65rem] tracking-[0.4em] uppercase text-neon-yellow mb-2">// FEATURED</p>
+            <h2 class="font-display text-4xl md:text-5xl tracking-widest">{tr.sections.featured}</h2>
+          </div>
+        </div>
+        <a
+          href={localizedPath(locale, featuredSection, featured.data.slug)}
+          class="featured-card reveal group block relative overflow-hidden rounded-md border border-neon-pink/20 hover:border-neon-yellow/60 transition-all duration-500"
+        >
+          <div class="grid lg:grid-cols-2 gap-0">
+            <div class="relative aspect-[16/10] lg:aspect-auto overflow-hidden">
+              <div class="absolute inset-0 bg-vice-gradient">
+                <div class="absolute inset-0 grid-bg opacity-50"></div>
+                <div class="absolute inset-0 flex items-center justify-center">
+                  <span class="font-display tracking-widest text-9xl text-neon-pink/30 group-hover:text-neon-yellow/40 transition-all duration-700 transform group-hover:scale-110">VI</span>
+                </div>
+              </div>
+              <div class="absolute inset-0 bg-gradient-to-r from-bg/60 via-transparent to-bg/60"></div>
+              <div class="absolute top-4 left-4 inline-flex items-center gap-2 px-3 py-1.5 rounded-sm bg-neon-yellow text-bg shadow-neon-yellow">
+                <span class="font-mono text-[0.6rem] tracking-[0.3em] uppercase font-bold">{tr.sections.featured}</span>
+              </div>
+            </div>
+            <div class="relative p-8 lg:p-12 flex flex-col justify-center bg-bg-card">
+              <p class="font-mono text-[0.65rem] tracking-[0.4em] uppercase text-neon-pink mb-3">
+                {featured.data.category.toUpperCase()}
+              </p>
+              <h3 class="font-display text-3xl md:text-5xl tracking-wide leading-tight text-ink group-hover:neon-text-yellow transition-all duration-300">
+                {featured.data.title}
+              </h3>
+              <p class="mt-4 text-ink-muted leading-relaxed line-clamp-3">{featured.data.description}</p>
+              <div class="mt-6 flex items-center gap-4 text-xs font-mono tracking-wider uppercase text-ink-dim">
+                <span>{featured.data.publishedAt.toLocaleDateString(locale === 'tr' ? 'tr-TR' : locale === 'es' ? 'es-ES' : 'de-DE', { year: 'numeric', month: 'short', day: 'numeric' })}</span>
+                <span class="w-1 h-1 rounded-full bg-ink-dim/60"></span>
+                <span>{readingTimeMinutes(featured.body)} {tr.sections.readTime}</span>
+              </div>
+              <span class="mt-6 inline-flex items-center gap-2 font-display tracking-widest text-sm text-neon-yellow group-hover:text-neon-pink transition-colors">
+                {tr.sections.readMore}
+                <svg width="14" height="10" viewBox="0 0 14 10" fill="none" aria-hidden="true" class="transform transition-transform group-hover:translate-x-1">
+                  <path d="M1 5h12M9 1l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </span>
+            </div>
+          </div>
+        </a>
+      </div>
+    )}
+
+    <div class="my-12">
+      <AdSlot label="AD 728x90" size="leaderboard" />
+    </div>
+
+    <div class="grid lg:grid-cols-3 gap-10">
+      <div class="lg:col-span-2">
+        <div class="flex items-end justify-between mb-8 reveal">
+          <div>
+            <p class="font-mono text-[0.65rem] tracking-[0.4em] uppercase text-neon-pink mb-2">// LIVE</p>
+            <h2 class="font-display text-3xl md:text-4xl tracking-widest">{tr.sections.latest}</h2>
+          </div>
+          <a href={localizedPath(locale, 'news')} class="hidden md:inline-flex items-center gap-2 font-display tracking-widest text-sm text-neon-yellow hover:text-neon-pink transition-colors">
+            {tr.sections.moreNews}
+            <svg width="12" height="8" viewBox="0 0 12 8" fill="none" aria-hidden="true"><path d="M1 4h10M8 1l3 3-3 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          </a>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+          {latestNews.map((article, idx) => (
+            <ArticleCard
+              locale={locale}
+              section="news"
+              slug={article.data.slug}
+              title={article.data.title}
+              description={article.data.description}
+              category={article.data.category}
+              cover={article.data.cover}
+              publishedAt={article.data.publishedAt}
+              readMinutes={readingTimeMinutes(article.body)}
+              views={article.data.views ?? Math.floor(2000 + Math.random() * 12000)}
+              index={idx}
+            />
+          ))}
+        </div>
+      </div>
+
+      <aside class="space-y-6">
+        <div class="reveal">
+          <p class="font-mono text-[0.65rem] tracking-[0.4em] uppercase text-neon-yellow mb-2">// TRENDING</p>
+          <h2 class="font-display text-3xl tracking-widest mb-6">{tr.sections.trendingGuides}</h2>
+          <div class="space-y-4">
+            {popularGuides.map((article, idx) => (
+              <a
+                href={localizedPath(locale, 'guide', article.data.slug)}
+                class="block group glass rounded-md p-4 border border-white/5 hover:border-neon-yellow/40 transition-all duration-300"
+              >
+                <div class="flex items-start gap-3">
+                  <span class="font-display text-3xl text-neon-pink/60 leading-none">0{idx + 1}</span>
+                  <div class="flex-1 min-w-0">
+                    <span class="font-mono text-[0.55rem] tracking-[0.3em] uppercase text-ink-dim">{article.data.category}</span>
+                    <h4 class="mt-1 font-display tracking-wide text-lg leading-tight text-ink group-hover:neon-text-yellow transition-colors line-clamp-2">
+                      {article.data.title}
+                    </h4>
+                    <p class="mt-1 text-xs font-mono text-ink-dim">{readingTimeMinutes(article.body)} {tr.sections.readTime}</p>
+                  </div>
+                </div>
+              </a>
+            ))}
+          </div>
+        </div>
+        <AdSlot label="AD 300x250" size="rectangle" />
+      </aside>
+    </div>
+  </div>
+</section>
+
+<CategoryGrid locale={locale} />
+
+<section class="py-20 bg-bg-deep relative">
+  <div class="absolute inset-0 grid-bg opacity-20"></div>
+  <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="flex items-end justify-between mb-10 reveal">
+      <div>
+        <p class="font-mono text-[0.65rem] tracking-[0.4em] uppercase text-neon-pink mb-2">// DEEP DIVE</p>
+        <h2 class="font-display text-4xl md:text-5xl tracking-widest">{tr.sections.trendingGuides}</h2>
+      </div>
+      <a href={localizedPath(locale, 'guide')} class="hidden md:inline-flex items-center gap-2 font-display tracking-widest text-sm text-neon-yellow hover:text-neon-pink transition-colors">
+        {tr.sections.moreGuides}
+        <svg width="12" height="8" viewBox="0 0 12 8" fill="none" aria-hidden="true"><path d="M1 4h10M8 1l3 3-3 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </a>
+    </div>
+    <NewsList locale={locale} section="guide" articles={guides.slice(0, 6)} featuredFirst={false} />
+  </div>
+</section>

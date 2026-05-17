@@ -1,0 +1,22 @@
+---
+interface Props {
+  label?: string;
+  size?: 'leaderboard' | 'rectangle' | 'sidebar' | 'in-article';
+  class?: string;
+}
+const { label = 'AD', size = 'leaderboard', class: className = '' } = Astro.props as Props;
+const sizeClass = {
+  leaderboard: 'min-h-[90px] md:min-h-[120px]',
+  rectangle: 'min-h-[250px] aspect-[300/250]',
+  sidebar: 'min-h-[600px] aspect-[300/600]',
+  'in-article': 'min-h-[100px] md:min-h-[160px]',
+}[size];
+---
+
+<aside class:list={['ad-slot flex items-center justify-center', sizeClass, className]}>
+  <div class="flex flex-col items-center gap-2 opacity-60">
+    <span class="text-[0.55rem] tracking-[0.4em]">{label}</span>
+    <span class="text-[0.55rem] tracking-[0.3em] text-ink-dim">SPONSORED</span>
+  </div>
+</aside>
+<!-- Replace this block with your AdSense or affiliate code once approved. -->

@@ -1,0 +1,114 @@
+---
+import type { Locale, Section } from '../i18n/config';
+import { localizedPath } from '../i18n/config';
+import { t } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+  section: Section;
+  slug: string;
+  title: string;
+  description: string;
+  category: string;
+  cover?: string;
+  publishedAt: Date;
+  readMinutes: number;
+  views?: number;
+  featured?: boolean;
+  index?: number;
+}
+
+const {
+  locale,
+  section,
+  slug,
+  title,
+  description,
+  category,
+  cover,
+  publishedAt,
+  readMinutes,
+  views,
+  featured = false,
+  index = 0,
+} = Astro.props as Props;
+
+const tr = t(locale);
+const href = localizedPath(locale, section, slug);
+const dateLabel = publishedAt.toLocaleDateString(
+  locale === 'tr' ? 'tr-TR' : locale === 'es' ? 'es-ES' : 'de-DE',
+  { year: 'numeric', month: 'short', day: 'numeric' }
+);
+const delay = Math.min(index * 0.08, 0.6);
+---
+
+<article
+  class:list={[
+    'card-news reveal group',
+    featured ? 'lg:col-span-2 lg:row-span-2' : '',
+  ]}
+  data-reveal-delay={delay.toString()}
+>
+  <a href={href} class="block h-full">
+    <div class="relative aspect-[16/10] overflow-hidden bg-bg-deep">
+      {cover ? (
+        <img
+          src={cover}
+          alt={title}
+          loading="lazy"
+          decoding="async"
+          width={featured ? 1200 : 800}
+          height={featured ? 750 : 500}
+          class="card-image absolute inset-0 w-full h-full object-cover"
+        />
+      ) : (
+        <div class="absolute inset-0 bg-vice-gradient">
+          <div class="absolute inset-0 grid-bg opacity-40"></div>
+          <div class="absolute inset-0 flex items-center justify-center">
+            <span class="font-display tracking-widest text-7xl text-neon-pink/30">VC</span>
+          </div>
+        </div>
+      )}
+      <div class="absolute inset-0 bg-gradient-to-t from-bg via-bg/40 to-transparent"></div>
+      <div class="absolute top-3 left-3 inline-flex items-center gap-2 px-2.5 py-1 rounded-sm bg-bg/80 backdrop-blur-sm border border-neon-pink/40">
+        <span class="w-1 h-1 rounded-full bg-neon-pink"></span>
+        <span class="font-mono text-[0.55rem] tracking-[0.25em] uppercase text-neon-pink">{category}</span>
+      </div>
+      {featured && (
+        <div class="absolute top-3 right-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-neon-yellow text-bg">
+          <span class="font-mono text-[0.55rem] tracking-[0.25em] uppercase font-bold">{tr.sections.featured}</span>
+        </div>
+      )}
+    </div>
+    <div class="p-5 lg:p-6">
+      <h3 class:list={[
+        'font-display tracking-wide leading-tight text-ink group-hover:neon-text-yellow transition-all duration-300',
+        featured ? 'text-3xl md:text-4xl' : 'text-xl md:text-2xl',
+      ]}>
+        {title}
+      </h3>
+      <p class:list={[
+        'mt-3 text-ink-muted leading-relaxed',
+        featured ? 'text-base line-clamp-3' : 'text-sm line-clamp-2',
+      ]}>
+        {description}
+      </p>
+      <div class="mt-4 flex items-center justify-between gap-3 text-xs">
+        <div class="flex items-center gap-3 text-ink-dim font-mono tracking-wider uppercase">
+          <span>{dateLabel}</span>
+          <span class="w-1 h-1 rounded-full bg-ink-dim/60"></span>
+          <span>{readMinutes} {tr.sections.readTime}</span>
+        </div>
+        {views !== undefined && (
+          <span class="font-mono text-ink-dim flex items-center gap-1">
+            <svg width="12" height="8" viewBox="0 0 12 8" fill="none" aria-hidden="true">
+              <path d="M1 4s2-3 5-3 5 3 5 3-2 3-5 3-5-3-5-3z" stroke="currentColor" stroke-width="1.2" />
+              <circle cx="6" cy="4" r="1.4" fill="currentColor" />
+            </svg>
+            <span data-view-counter data-target={views}>0</span>
+          </span>
+        )}
+      </div>
+    </div>
+  </a>
+</article>

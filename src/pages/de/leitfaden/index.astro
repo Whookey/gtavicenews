@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import ListingPage from '../../../components/ListingPage.astro';
+import { t } from '../../../i18n/ui';
+import { buildBreadcrumbSchema } from '../../../lib/seo';
+
+const locale = 'de' as const;
+const tr = t(locale);
+
+const title = `${tr.nav.guides} - GTA 6 | ${tr.site.name}`;
+const description = 'Detaillierte Guides zu GTA 6: Karte, Charaktere, Gameplay, Systemanforderungen und mehr. Alles, was du wissen musst, um in Vice City zu überleben.';
+
+const breadcrumb = buildBreadcrumbSchema([
+  { name: tr.nav.home, url: 'https://gtavicenews.com/de' },
+  { name: tr.nav.guides, url: 'https://gtavicenews.com/de/leitfaden' },
+]);
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  locale={locale}
+  alternates={{ tr: '/tr/rehber', es: '/es/guia', de: '/de/leitfaden' }}
+  keywords={['gta 6 leitfaden', 'gta vi guide', 'gta 6 tipps', 'gta 6 charaktere']}
+  jsonLd={[breadcrumb]}
+>
+  <ListingPage locale={locale} section="guide" title={tr.nav.guides} description={description} />
+</BaseLayout>

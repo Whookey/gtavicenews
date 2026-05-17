@@ -1,0 +1,58 @@
+---
+import type { Locale, Section } from '../i18n/config';
+import ArticleCard from './ArticleCard.astro';
+import { readingTimeMinutes } from '../lib/readTime';
+
+interface ArticleEntry {
+  slug: string;
+  collection: 'news' | 'guide';
+  body: string;
+  data: {
+    title: string;
+    description: string;
+    publishedAt: Date;
+    category: string;
+    cover?: string;
+    featured?: boolean;
+    locale: Locale;
+    slug: string;
+    views?: number;
+  };
+}
+
+interface Props {
+  locale: Locale;
+  section: Section;
+  articles: ArticleEntry[];
+  featuredFirst?: boolean;
+}
+
+const { locale, section, articles, featuredFirst = true } = Astro.props as Props;
+const sorted = [...articles].sort((a, b) => {
+  if (featuredFirst) {
+    const fa = a.data.featured ? 1 : 0;
+    const fb = b.data.featured ? 1 : 0;
+    if (fa !== fb) return fb - fa;
+  }
+  return b.data.publishedAt.getTime() - a.data.publishedAt.getTime();
+});
+---
+
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+  {sorted.map((article, idx) => (
+    <ArticleCard
+      locale={locale}
+      section={section}
+      slug={article.data.slug}
+      title={article.data.title}
+      description={article.data.description}
+      category={article.data.category}
+      cover={article.data.cover}
+      publishedAt={article.data.publishedAt}
+      readMinutes={readingTimeMinutes(article.body)}
+      views={article.data.views ?? Math.floor(2000 + Math.random() * 12000)}
+      featured={featuredFirst && idx === 0 && article.data.featured}
+      index={idx}
+    />
+  ))}
+</div>

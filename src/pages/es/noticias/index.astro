@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import ListingPage from '../../../components/ListingPage.astro';
+import { t } from '../../../i18n/ui';
+import { buildBreadcrumbSchema } from '../../../lib/seo';
+
+const locale = 'es' as const;
+const tr = t(locale);
+
+const title = `${tr.nav.news} - GTA 6 | ${tr.site.name}`;
+const description = 'Las últimas noticias, filtraciones, análisis de tráileres y anuncios oficiales de Rockstar Games sobre GTA 6. Sigue el regreso de Vice City minuto a minuto.';
+
+const breadcrumb = buildBreadcrumbSchema([
+  { name: tr.nav.home, url: 'https://gtavicenews.com/es' },
+  { name: tr.nav.news, url: 'https://gtavicenews.com/es/noticias' },
+]);
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  locale={locale}
+  alternates={{ tr: '/tr/haberler', es: '/es/noticias', de: '/de/nachrichten' }}
+  keywords={['gta 6 noticias', 'gta vi noticias', 'gta 6 ultima hora', 'rockstar games noticias']}
+  jsonLd={[breadcrumb]}
+>
+  <ListingPage locale={locale} section="news" title={tr.nav.news} description={description} />
+</BaseLayout>

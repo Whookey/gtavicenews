@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+
+# Block admin or temporary preview paths if added later.
+Disallow: /api/
+Disallow: /_astro/
+
+Sitemap: https://gtavicenews.com/sitemap-index.xml

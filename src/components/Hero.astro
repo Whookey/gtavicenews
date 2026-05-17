@@ -1,0 +1,130 @@
+---
+import type { Locale } from '../i18n/config';
+import { t } from '../i18n/ui';
+import { localizedPath } from '../i18n/config';
+import NeonParticles from './NeonParticles.astro';
+import Countdown from './Countdown.astro';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props as Props;
+const tr = t(locale);
+const titleLetters = tr.hero.title.split('');
+const subtitleLetters = tr.hero.subtitle.split('');
+---
+
+<section class="hero relative overflow-hidden">
+  <div class="absolute inset-0 bg-vice-gradient"></div>
+  <div class="absolute inset-0 grid-bg opacity-50"></div>
+  <NeonParticles density="high" class="opacity-80" />
+  <div class="absolute inset-0 scanlines"></div>
+  <div
+    class="hero-parallax absolute inset-0 pointer-events-none"
+    data-hero-parallax
+    aria-hidden="true"
+  >
+    <div class="absolute top-1/4 left-1/4 w-72 h-72 rounded-full bg-neon-pink/20 blur-3xl"></div>
+    <div class="absolute bottom-1/4 right-1/4 w-96 h-96 rounded-full bg-neon-yellow/10 blur-3xl"></div>
+  </div>
+
+  <div class="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-40 pb-24 lg:pt-48 lg:pb-32">
+    <div class="text-center max-w-4xl mx-auto">
+      <div class="inline-flex items-center gap-2 px-4 py-2 mb-8 rounded-full glass border border-neon-pink/30">
+        <span class="live-dot"></span>
+        <span class="font-mono text-[0.65rem] tracking-[0.3em] uppercase text-neon-pink animate-flicker">
+          {tr.hero.breakingTag}
+        </span>
+        <span class="font-mono text-[0.65rem] tracking-[0.3em] uppercase text-ink-muted">
+          {tr.hero.eyebrow}
+        </span>
+      </div>
+
+      <h1 class="font-display tracking-widest leading-none">
+        <span class="block text-6xl sm:text-8xl md:text-9xl mb-2" data-hero-title>
+          {titleLetters.map((ch, idx) => (
+            <span class="stagger-letter" style={`animation-delay: ${idx * 0.08}s`} data-stagger>{ch}</span>
+          ))}
+        </span>
+        <span class="block text-2xl sm:text-4xl md:text-5xl neon-text-pink animate-pulse-neon" data-hero-subtitle>
+          {subtitleLetters.map((ch, idx) => (
+            <span class="stagger-letter" style={`animation-delay: ${0.4 + idx * 0.03}s`} data-stagger>{ch === ' ' ? ' ' : ch}</span>
+          ))}
+        </span>
+      </h1>
+
+      <p class="mt-8 text-base md:text-lg text-ink-muted max-w-2xl mx-auto leading-relaxed reveal" data-reveal-delay="0.2">
+        {tr.hero.lead}
+      </p>
+
+      <div class="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4 reveal" data-reveal-delay="0.4">
+        <a href={localizedPath(locale, 'news')} class="btn-neon">
+          {tr.hero.ctaPrimary}
+          <svg width="14" height="10" viewBox="0 0 14 10" fill="none" aria-hidden="true">
+            <path d="M1 5h12M9 1l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </a>
+        <a href={localizedPath(locale, 'guide')} class="btn-ghost">
+          {tr.hero.ctaSecondary}
+        </a>
+      </div>
+
+      <div class="mt-16 reveal" data-reveal-delay="0.6">
+        <p class="font-mono text-[0.65rem] tracking-[0.4em] uppercase text-ink-muted mb-4">
+          {tr.hero.countdownTitle}
+        </p>
+        <Countdown locale={locale} />
+      </div>
+    </div>
+  </div>
+
+  <div class="absolute bottom-4 left-1/2 -translate-x-1/2 z-10">
+    <div class="flex flex-col items-center gap-2 text-ink-muted">
+      <div class="w-6 h-10 rounded-full border border-neon-yellow/40 flex justify-center pt-2">
+        <span class="w-1 h-2 rounded-full bg-neon-yellow animate-float-slow"></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    background: #0a0a0a;
+  }
+  [data-stagger] {
+    animation: heroLetterIn 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+  }
+  @keyframes heroLetterIn {
+    0% { opacity: 0; transform: translateY(60px) rotateX(45deg) scale(0.85); filter: blur(8px); }
+    60% { opacity: 1; transform: translateY(-6px) rotateX(0deg) scale(1.02); filter: blur(0); }
+    100% { opacity: 1; transform: translateY(0) rotateX(0deg) scale(1); filter: blur(0); }
+  }
+</style>
+
+<script>
+  function initHeroParallax() {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) return;
+    const target = document.querySelector<HTMLElement>('[data-hero-parallax]');
+    if (!target) return;
+    let ticking = false;
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        const y = window.scrollY;
+        target.style.transform = `translate3d(0, ${y * 0.18}px, 0)`;
+        ticking = false;
+      });
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initHeroParallax);
+  } else {
+    initHeroParallax();
+  }
+</script>

@@ -1,0 +1,70 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+const locale = 'tr' as const;
+---
+
+<BaseLayout
+  title="WASTED — Page Not Found | GTAViceNews"
+  description="The page you're looking for got wasted. Return to GTAViceNews."
+  locale={locale}
+  pathname="/404"
+  noindex={true}
+  hideHeader={false}
+  hideFooter={true}
+>
+  <section class="relative min-h-screen flex items-center justify-center overflow-hidden">
+    <div class="absolute inset-0 bg-vice-gradient"></div>
+    <div class="absolute inset-0 grid-bg opacity-40"></div>
+    <div class="absolute inset-0 scanlines"></div>
+
+    <div class="relative text-center px-4">
+      <p class="font-mono text-[0.7rem] tracking-[0.5em] uppercase text-neon-pink mb-6">// ERROR 404</p>
+      <h1 class="wasted-text font-display tracking-[0.2em] leading-none text-7xl md:text-[10rem] lg:text-[14rem]">
+        WASTED
+      </h1>
+      <p class="mt-6 max-w-md mx-auto text-ink-muted leading-relaxed">
+        The page you're looking for got caught in the wrong neighborhood. Let's get you back to safety.
+      </p>
+      <div class="mt-10 flex flex-col sm:flex-row gap-4 items-center justify-center">
+        <a href="/tr/" class="btn-neon">🇹🇷 TÜRKÇE</a>
+        <a href="/es/" class="btn-ghost">🇪🇸 ESPAÑOL</a>
+        <a href="/de/" class="btn-ghost">🇩🇪 DEUTSCH</a>
+      </div>
+    </div>
+  </section>
+
+  <style>
+    .wasted-text {
+      color: #ff2d78;
+      text-shadow:
+        0 0 20px rgba(255, 45, 120, 0.7),
+        0 0 60px rgba(255, 45, 120, 0.4),
+        0 0 90px rgba(255, 45, 120, 0.2);
+      animation: wastedIn 1.4s ease-out, wastedFlicker 4s 1.4s infinite;
+      transform: scale(1);
+    }
+    @keyframes wastedIn {
+      0% {
+        opacity: 0;
+        transform: scale(1.6);
+        filter: blur(20px);
+      }
+      60% {
+        opacity: 1;
+        transform: scale(0.96);
+        filter: blur(0);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1);
+        filter: blur(0);
+      }
+    }
+    @keyframes wastedFlicker {
+      0%, 90%, 100% { opacity: 1; }
+      91% { opacity: 0.6; }
+      93% { opacity: 1; }
+      95% { opacity: 0.8; }
+    }
+  </style>
+</BaseLayout>

@@ -1,0 +1,130 @@
+---
+interface Props {
+  density?: 'low' | 'medium' | 'high';
+  class?: string;
+}
+const { density = 'medium', class: className = '' } = Astro.props as Props;
+const count = density === 'low' ? 20 : density === 'high' ? 80 : 40;
+---
+
+<canvas
+  data-neon-particles
+  data-count={count}
+  class:list={['absolute inset-0 w-full h-full pointer-events-none', className]}
+  aria-hidden="true"
+></canvas>
+
+<script>
+  type Particle = {
+    x: number;
+    y: number;
+    vx: number;
+    vy: number;
+    r: number;
+    color: string;
+    alpha: number;
+    pulse: number;
+  };
+
+  function initParticles() {
+    const canvases = document.querySelectorAll<HTMLCanvasElement>('[data-neon-particles]');
+    canvases.forEach(setup);
+  }
+
+  function setup(canvas: HTMLCanvasElement) {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const colors = ['#FFD700', '#FF2D78', '#00f0ff'];
+    let particles: Particle[] = [];
+    let raf = 0;
+    let running = true;
+
+    const isMobile = window.innerWidth < 768;
+    const baseCount = parseInt(canvas.dataset.count || '40', 10);
+    const count = reduced ? Math.min(10, baseCount) : isMobile ? Math.round(baseCount * 0.5) : baseCount;
+
+    const resize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.scale(dpr, dpr);
+      build();
+    };
+
+    const build = () => {
+      const rect = canvas.getBoundingClientRect();
+      particles = Array.from({ length: count }, () => ({
+        x: Math.random() * rect.width,
+        y: Math.random() * rect.height,
+        vx: (Math.random() - 0.5) * 0.25,
+        vy: (Math.random() - 0.5) * 0.25 - 0.05,
+        r: Math.random() * 2 + 0.6,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        alpha: Math.random() * 0.5 + 0.2,
+        pulse: Math.random() * Math.PI * 2,
+      }));
+    };
+
+    const draw = () => {
+      if (!running) return;
+      const rect = canvas.getBoundingClientRect();
+      ctx.clearRect(0, 0, rect.width, rect.height);
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.pulse += 0.02;
+        if (p.x < -10) p.x = rect.width + 10;
+        if (p.x > rect.width + 10) p.x = -10;
+        if (p.y < -10) p.y = rect.height + 10;
+        if (p.y > rect.height + 10) p.y = -10;
+        const a = p.alpha * (0.7 + 0.3 * Math.sin(p.pulse));
+        ctx.beginPath();
+        ctx.fillStyle = p.color;
+        ctx.globalAlpha = a;
+        ctx.shadowColor = p.color;
+        ctx.shadowBlur = 8;
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      ctx.shadowBlur = 0;
+      raf = requestAnimationFrame(draw);
+    };
+
+    resize();
+    window.addEventListener('resize', resize);
+
+    if (reduced) {
+      // Single static frame.
+      draw();
+      cancelAnimationFrame(raf);
+      return;
+    }
+    draw();
+
+    // Pause when off-screen.
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          if (!running) {
+            running = true;
+            draw();
+          }
+        } else {
+          running = false;
+          cancelAnimationFrame(raf);
+        }
+      });
+    });
+    io.observe(canvas);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initParticles);
+  } else {
+    initParticles();
+  }
+</script>
