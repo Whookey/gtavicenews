@@ -3,6 +3,14 @@
   command = "npm run build"
   publish = ".next"
 
+# ─── Scheduled pipeline: runs daily at 08:00 UTC ──────────────────────────
+# Calls /api/pipeline/run via a Netlify scheduled function
+[functions]
+  directory = "netlify/functions"
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
+
 [build.environment]
   NODE_VERSION = "20"
   NPM_FLAGS   = "--no-audit --no-fund"
