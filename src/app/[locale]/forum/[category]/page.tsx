@@ -47,7 +47,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
   const forumBase = loc === 'es' ? 'foro' : 'forum';
 
   return (
-    <div className="min-h-screen pt-24 pb-20">
+    <div className="min-h-screen pt-20 pb-20">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
 
         {/* Breadcrumb */}

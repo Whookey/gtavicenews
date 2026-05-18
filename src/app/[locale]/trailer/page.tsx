@@ -28,7 +28,7 @@ export default async function TrailerPage({ params }: Props) {
   const loc = locale as Locale;
 
   return (
-    <div className="min-h-screen pt-24 pb-20">
+    <div className="min-h-screen pt-20 pb-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mb-8">
           <div className="flex items-center gap-2 mb-2">

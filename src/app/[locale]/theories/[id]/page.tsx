@@ -58,7 +58,7 @@ export default async function TheoryDetailPage({ params }: Props) {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(theorySchema) }} />
 
-      <div className="min-h-screen pt-24 pb-20">
+      <div className="min-h-screen pt-20 pb-20">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
 
           {/* Breadcrumb */}

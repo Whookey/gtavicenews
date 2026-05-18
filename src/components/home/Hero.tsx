@@ -62,7 +62,7 @@ export default function Hero({ locale }: { locale: Locale }) {
       ref={heroRef}
       className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden"
       aria-label="GTA VI Community Hub"
-      style={{ paddingTop: '5rem' }}
+      style={{ paddingTop: '4rem' }}
     >
       {/* Sky background */}
       <div

@@ -51,7 +51,7 @@ export default async function NewsPage({ params }: NewsPageProps) {
     : `${articles.length} articles`;
 
   return (
-    <div className="pt-24 pb-20">
+    <div className="pt-20 pb-20">
       <div className="relative overflow-hidden mb-12">
         <div className="absolute inset-0 opacity-20" style={{ background: 'radial-gradient(ellipse at 50% 0%, rgba(255,125,102,0.4) 0%, transparent 70%)' }} aria-hidden />
         <div className="absolute inset-0 grid-bg opacity-15 pointer-events-none" aria-hidden />

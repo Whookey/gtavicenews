@@ -44,7 +44,7 @@ export default async function TermsPage({ params }: PageProps) {
   ];
 
   return (
-    <div className="pt-24 pb-20">
+    <div className="pt-20 pb-20">
       <div className="relative overflow-hidden mb-12">
         <div
           className="absolute inset-0 opacity-15"

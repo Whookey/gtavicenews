@@ -63,7 +63,7 @@ export default async function LeaderboardPage({ params, searchParams }: Props) {
     : `${u.reputation} rep`;
 
   return (
-    <div className="min-h-screen pt-24 pb-20">
+    <div className="min-h-screen pt-20 pb-20">
       {/* Hero */}
       <section className="pb-10 overflow-hidden relative">
         <div className="absolute inset-0 grid-bg opacity-8 pointer-events-none" aria-hidden />

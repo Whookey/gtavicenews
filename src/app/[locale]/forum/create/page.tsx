@@ -22,7 +22,7 @@ export default async function CreateThreadPage({ params, searchParams }: Props) 
   const categories = await getForumCategories();
 
   return (
-    <div className="min-h-screen pt-24 pb-20">
+    <div className="min-h-screen pt-20 pb-20">
       <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
         <h1 className="font-display text-4xl tracking-widest text-neon-yellow mb-8">
           CREATE THREAD

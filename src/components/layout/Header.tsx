@@ -96,8 +96,6 @@ export default function Header({ locale, user: initialUser }: HeaderProps) {
 
   const homeHref = `/${locale}`;
 
-  const ticker = `NEW COMMUNITY PLATFORM LIVE • GTA VI — 19.11.2026 • VICE CITY RETURNS • JOIN NOW • LUCIA & JASON • ROCKSTAR GAMES • COMMUNITY FORUM OPEN • SUBMIT YOUR THEORIES • ★`;
-
   return (
     <header
       className={cn(
@@ -105,22 +103,6 @@ export default function Header({ locale, user: initialUser }: HeaderProps) {
         scrolled && 'is-scrolled',
       )}
     >
-      {/* Breaking news ticker */}
-      <div className="relative overflow-hidden bg-neon-gradient text-bg shadow-[0_10px_30px_rgba(93,242,255,0.14)]">
-        <div className="absolute left-0 top-0 bottom-0 w-20 z-10 pointer-events-none" style={{ background: 'linear-gradient(90deg,rgba(8,19,26,0.55),transparent)' }} />
-        <div className="absolute right-0 top-0 bottom-0 w-20 z-10 pointer-events-none" style={{ background: 'linear-gradient(270deg,rgba(8,19,26,0.55),transparent)' }} />
-        <div className="relative h-7 flex items-center">
-          <div className="flex shrink-0 whitespace-nowrap animate-ticker font-display tracking-widest text-xs">
-            {[0, 1].map(i => (
-              <span key={i} className="inline-flex items-center px-6">
-                <span className="live-dot mr-3" aria-hidden />
-                <span>{ticker}</span>
-              </span>
-            ))}
-          </div>
-        </div>
-      </div>
-
       {/* Main nav shell */}
       <div className={cn(
         'transition-all duration-300',

@@ -73,7 +73,7 @@ export default async function ContactPage({ params }: PageProps) {
   };
 
   return (
-    <div className="pt-24 pb-20">
+    <div className="pt-20 pb-20">
       {/* Header */}
       <div className="relative overflow-hidden mb-12">
         <div

@@ -55,7 +55,7 @@ export default async function ForumPage({ params }: Props) {
       />
 
       {/* Hero */}
-      <section className="relative pt-24 pb-10 overflow-hidden">
+      <section className="relative pt-20 pb-10 overflow-hidden">
         <div className="absolute inset-0 grid-bg opacity-8 pointer-events-none" aria-hidden />
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">

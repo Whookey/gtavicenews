@@ -18,7 +18,7 @@ export default async function CreateTheoryPage({ params }: Props) {
   }
 
   return (
-    <div className="min-h-screen pt-24 pb-20">
+    <div className="min-h-screen pt-20 pb-20">
       <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
         <h1 className="font-display text-4xl tracking-widest text-neon-yellow mb-2">
           SUBMIT THEORY

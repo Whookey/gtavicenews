@@ -89,7 +89,7 @@ export default async function ProfilePage({ params, searchParams }: Props) {
       <div className="min-h-screen">
         {/* Banner */}
         <div
-          className="relative h-48 sm:h-64"
+          className="relative h-36 sm:h-52"
           style={{
             background: profile.banner_url
               ? `url(${profile.banner_url}) center/cover no-repeat`

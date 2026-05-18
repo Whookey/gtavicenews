@@ -6,6 +6,7 @@ import { getCurrentUser } from '@/lib/auth';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import ScrollReveal from '@/components/common/ScrollReveal';
+import RouteBackground from '@/components/common/RouteBackground';
 import type { Locale } from '@/types';
 import type { Metadata } from 'next';
 
@@ -50,6 +51,7 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
 
   return (
     <NextIntlClientProvider messages={messages}>
+      <RouteBackground />
       <Header locale={locale as Locale} user={user} />
       <main id="main-content" className="flex-1">
         {children}
