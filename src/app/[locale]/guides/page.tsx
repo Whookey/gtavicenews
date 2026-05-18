@@ -6,11 +6,12 @@ import type { Metadata } from 'next';
 import { routing } from '@/i18n/routing';
 import { getArticlesByLocale } from '@/lib/content';
 import { SITE_URL } from '@/lib/seo';
-import ArticleGrid from '@/components/article/ArticleGrid';
+import GuidesLayout from '@/components/guides/GuidesLayout';
 import type { Locale } from '@/types';
 
 interface GuidesPageProps {
   params: Promise<{ locale: string }>;
+  searchParams: Promise<{ game?: string }>;
 }
 
 const GUIDES_PATH: Record<string, string> = {
@@ -36,42 +37,31 @@ export async function generateMetadata({ params }: GuidesPageProps): Promise<Met
   };
 }
 
-export default async function GuidesPage({ params }: GuidesPageProps) {
+export default async function GuidesPage({ params, searchParams }: GuidesPageProps) {
   const { locale } = await params;
+  const { game } = await searchParams;
+
   if (!routing.locales.includes(locale as Locale)) notFound();
 
   const loc = locale as Locale;
-  const [t, articles] = await Promise.all([
+  const [t, allGuides] = await Promise.all([
     getTranslations({ locale: loc }),
     getArticlesByLocale('guides', loc),
   ]);
 
-  return (
-    <div className="pt-24 pb-20">
-      <div className="relative overflow-hidden mb-16">
-        <div
-          className="absolute inset-0 opacity-20"
-          style={{ background: 'radial-gradient(ellipse at 50% 0%, rgba(93,242,255,0.3) 0%, transparent 70%)' }}
-          aria-hidden
-        />
-        <div className="absolute inset-0 grid-bg opacity-15 pointer-events-none" aria-hidden />
-        <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 py-16 text-center">
-          <p className="font-mono text-xs tracking-[0.35em] uppercase text-neon-cyan mb-4">
-            GTAViceNews
-          </p>
-          <h1 className="font-display text-5xl sm:text-6xl md:text-7xl tracking-wide neon-text-yellow mb-4">
-            {t('nav.guides')}
-          </h1>
-          <p className="text-ink-muted max-w-xl mx-auto">{t('site.description')}</p>
-          <p className="font-mono text-xs text-ink-dim mt-3 tracking-widest">
-            {articles.length} {locale === 'tr' ? 'rehber' : locale === 'es' ? 'guías' : 'Guides'}
-          </p>
-        </div>
-      </div>
+  // Filter by game tag if provided
+  const filtered = game
+    ? allGuides.filter(g => g.frontmatter.game_tag === game)
+    : allGuides;
 
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <ArticleGrid articles={articles} locale={loc} />
-      </div>
-    </div>
+  return (
+    <GuidesLayout
+      locale={loc}
+      guides={filtered}
+      allGuides={allGuides}
+      activeGame={game ?? null}
+      guidesPath={GUIDES_PATH[loc]}
+      t={t}
+    />
   );
 }
