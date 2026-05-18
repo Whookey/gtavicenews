@@ -1,50 +1,191 @@
-import { getCollection, type CollectionEntry } from 'astro:content';
-import type { Locale, Section } from '../i18n/config';
+import { createClient } from '@supabase/supabase-js';
+import type { Article, ArticleSource, DbArticleRow, DbGuideRow, Locale, Section } from '@/types';
 
-const sectionToCollection: Record<Section, 'news' | 'guide'> = {
-  news: 'news',
-  guide: 'guide',
-};
-
-export async function getArticlesByLocale(
-  section: Section,
-  locale: Locale
-): Promise<CollectionEntry<'news' | 'guide'>[]> {
-  const collection = sectionToCollection[section];
-  const all = await getCollection(collection);
-  return all
-    .filter((entry) => entry.data.locale === locale && !entry.data.draft)
-    .sort((a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime());
+// ─── Supabase client (server-side, uses anon key — RLS handles access) ────
+function getClient() {
+  return createClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    { auth: { persistSession: false } }
+  );
 }
 
-export async function getLatestAcrossSections(
+// ─── Estimate reading time from HTML content ──────────────────────────────
+function estimateReadingTime(html: string): number {
+  const text = html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  const words = text.split(' ').filter(Boolean).length;
+  return Math.max(1, Math.ceil(words / 220));
+}
+
+// ─── Convert articles table row → Article ────────────────────────────────
+function dbArticleToArticle(row: DbArticleRow): Article {
+  return {
+    frontmatter: {
+      title: row.title,
+      description: row.summary,
+      publishedAt: row.published_at ?? row.created_at,
+      updatedAt: row.updated_at !== row.created_at ? row.updated_at : undefined,
+      author: row.author_name,
+      category: row.category ?? '',
+      tags: row.tags ?? [],
+      cover: row.cover_url,
+      coverAlt: row.cover_alt,
+      featured: false,
+      draft: row.status !== 'published',
+      locale: row.locale,
+      slug: row.slug,
+      translations: {},
+      keywords: row.tags ?? [],
+      trust_label: row.trust_label,
+    },
+    content: '',
+    contentHtml: row.body_html ?? '',
+    readingTime: estimateReadingTime(row.body_html ?? ''),
+    section: 'news',
+    sources: row.article_sources ?? [],
+  };
+}
+
+// ─── Convert guides table row → Article ──────────────────────────────────
+function dbGuideToArticle(row: DbGuideRow): Article {
+  return {
+    frontmatter: {
+      title: row.title,
+      description: row.summary,
+      publishedAt: row.published_at ?? row.created_at,
+      updatedAt: row.updated_at !== row.created_at ? row.updated_at : undefined,
+      author: 'GTAViceNews',
+      category: row.category ?? row.game_tag ?? '',
+      tags: [row.game_tag, row.category, row.difficulty].filter(Boolean) as string[],
+      cover: row.cover_url,
+      coverAlt: row.cover_alt,
+      featured: false,
+      draft: row.status !== 'published',
+      locale: row.locale,
+      slug: row.slug,
+      translations: {},
+      keywords: [row.game_tag],
+      game_tag: row.game_tag,
+      difficulty: row.difficulty,
+    },
+    content: '',
+    contentHtml: row.body_html ?? '',
+    readingTime: estimateReadingTime(row.body_html ?? ''),
+    section: 'guides',
+  };
+}
+
+// ─── Public API ───────────────────────────────────────────────────────────
+
+export async function getArticlesByLocale(section: Section, locale: Locale): Promise<Article[]> {
+  const sb = getClient();
+
+  if (section === 'news') {
+    const { data, error } = await sb
+      .from('articles')
+      .select('*')
+      .eq('locale', locale)
+      .eq('status', 'published')
+      .order('published_at', { ascending: false });
+
+    if (error || !data) return [];
+    return (data as DbArticleRow[]).map(dbArticleToArticle);
+  }
+
+  const { data, error } = await sb
+    .from('guides')
+    .select('*')
+    .eq('locale', locale)
+    .eq('status', 'published')
+    .order('published_at', { ascending: false });
+
+  if (error || !data) return [];
+  return (data as DbGuideRow[]).map(dbGuideToArticle);
+}
+
+export async function getArticleBySlug(
+  section: Section,
   locale: Locale,
-  limit = 6
-): Promise<Array<CollectionEntry<'news' | 'guide'> & { _section: Section }>> {
-  const [news, guide] = await Promise.all([
-    getCollection('news'),
-    getCollection('guide'),
+  slug: string
+): Promise<Article | null> {
+  const sb = getClient();
+
+  if (section === 'news') {
+    const { data, error } = await sb
+      .from('articles')
+      .select('*, article_sources(id, source_name, source_url, source_date, sort_order)')
+      .eq('locale', locale)
+      .eq('slug', slug)
+      .eq('status', 'published')
+      .single();
+
+    if (error || !data) return null;
+    return dbArticleToArticle(data as DbArticleRow);
+  }
+
+  const { data, error } = await sb
+    .from('guides')
+    .select('*')
+    .eq('locale', locale)
+    .eq('slug', slug)
+    .eq('status', 'published')
+    .single();
+
+  if (error || !data) return null;
+  return dbGuideToArticle(data as DbGuideRow);
+}
+
+export async function getFeaturedArticle(locale: Locale): Promise<Article | null> {
+  const sb = getClient();
+
+  // Prefer official trust_label, then any published article
+  const { data } = await sb
+    .from('articles')
+    .select('*')
+    .eq('locale', locale)
+    .eq('status', 'published')
+    .order('published_at', { ascending: false })
+    .limit(6);
+
+  if (!data?.length) return null;
+
+  const official = (data as DbArticleRow[]).find(a => a.trust_label === 'official');
+  return dbArticleToArticle(official ?? data[0] as DbArticleRow);
+}
+
+export async function getLatestAcrossSections(locale: Locale, limit = 4): Promise<Article[]> {
+  const [news, guides] = await Promise.all([
+    getArticlesByLocale('news', locale),
+    getArticlesByLocale('guides', locale),
   ]);
-  const all = [
-    ...news
-      .filter((entry) => entry.data.locale === locale && !entry.data.draft)
-      .map((entry) => ({ ...entry, _section: 'news' as Section })),
-    ...guide
-      .filter((entry) => entry.data.locale === locale && !entry.data.draft)
-      .map((entry) => ({ ...entry, _section: 'guide' as Section })),
-  ];
-  return all
-    .sort((a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime())
+
+  return [...news, ...guides]
+    .sort((a, b) =>
+      new Date(b.frontmatter.publishedAt).getTime() -
+      new Date(a.frontmatter.publishedAt).getTime()
+    )
     .slice(0, limit);
 }
 
-export async function getFeaturedArticle(locale: Locale): Promise<
-  (CollectionEntry<'news' | 'guide'> & { _section: Section }) | null
-> {
-  const all = await getLatestAcrossSections(locale, 50);
-  return all.find((entry) => entry.data.featured) || all[0] || null;
+export async function getRelatedArticles(
+  section: Section,
+  locale: Locale,
+  currentSlug: string,
+  limit = 3
+): Promise<Article[]> {
+  const articles = await getArticlesByLocale(section, locale);
+  return articles.filter(a => a.frontmatter.slug !== currentSlug).slice(0, limit);
 }
 
-export function getArticleSection(entry: CollectionEntry<'news' | 'guide'>): Section {
-  return (entry.collection === 'guide' ? 'guide' : 'news') as Section;
+export async function getAllSlugs(section: Section): Promise<{ locale: Locale; slug: string }[]> {
+  const sb = getClient();
+  const table = section === 'news' ? 'articles' : 'guides';
+
+  const { data, error } = await sb
+    .from(table)
+    .select('locale, slug')
+    .eq('status', 'published');
+
+  if (error || !data) return [];
+  return data as { locale: Locale; slug: string }[];
 }

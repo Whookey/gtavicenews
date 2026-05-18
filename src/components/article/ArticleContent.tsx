@@ -1,0 +1,227 @@
+import { useTranslations } from 'next-intl';
+import { formatDate } from '@/lib/utils';
+import { Badge } from '@/components/ui/Badge';
+import { TrustBadge, TrustBanner } from '@/components/ui/TrustBadge';
+import ShareButtons from './ShareButtons';
+import ReadingProgress from './ReadingProgress';
+import RelatedArticles from './RelatedArticles';
+import type { Article, Locale } from '@/types';
+import { SITE_URL } from '@/lib/seo';
+
+const NEWS_PATH: Record<Locale, string> = {
+  tr: '/tr/haberler', es: '/es/noticias', de: '/de/nachrichten',
+};
+const GUIDES_PATH: Record<Locale, string> = {
+  tr: '/tr/rehber', es: '/es/guia', de: '/de/leitfaden',
+};
+
+const GAME_LABELS: Record<string, string> = {
+  gta_vi: 'GTA VI', gta_v: 'GTA V', gta_iv: 'GTA IV',
+  san_andreas: 'San Andreas', vice_city: 'Vice City',
+  liberty_city: 'Liberty City', gta_iii: 'GTA III', other: 'GTA',
+};
+
+interface ArticleContentProps {
+  article: Article;
+  related: Article[];
+  locale: Locale;
+  pathname: string;
+}
+
+export default function ArticleContent({ article, related, locale, pathname }: ArticleContentProps) {
+  const t = useTranslations();
+  const { frontmatter, contentHtml, readingTime, section, sources } = article;
+
+  const basePath = section === 'news' ? NEWS_PATH[locale] : GUIDES_PATH[locale];
+  const backLabel = section === 'news' ? t('article.backToNews') : t('article.backToGuides');
+  const canonicalUrl = `${SITE_URL}${pathname}`;
+
+  return (
+    <>
+      <ReadingProgress />
+
+      {/* ── Hero ─────────────────────────────────────────────────── */}
+      <div className="relative pt-24 pb-0 overflow-hidden">
+        <div
+          className="absolute inset-0 opacity-25"
+          style={{ background: 'radial-gradient(ellipse at 50% 0%, rgba(255,125,102,0.35) 0%, transparent 65%)' }}
+          aria-hidden
+        />
+        <div className="absolute inset-0 grid-bg opacity-10 pointer-events-none" aria-hidden />
+
+        <div className="relative z-10 mx-auto max-w-4xl px-4 sm:px-6 pt-8 pb-6">
+          {/* Breadcrumb */}
+          <nav aria-label="Breadcrumb" className="flex items-center gap-2 font-mono text-xs text-ink-dim mb-8 flex-wrap">
+            <a href={`/${locale}`} className="hover:text-neon-yellow transition-colors">{t('nav.home')}</a>
+            <span aria-hidden>/</span>
+            <a href={basePath} className="hover:text-neon-yellow transition-colors">
+              {section === 'news' ? t('nav.news') : t('nav.guides')}
+            </a>
+            <span aria-hidden>/</span>
+            <span className="text-ink-muted truncate max-w-[16rem]">{frontmatter.title}</span>
+          </nav>
+
+          {/* Category + trust badges */}
+          <div className="flex flex-wrap items-center gap-2 mb-5">
+            {frontmatter.game_tag ? (
+              <Badge variant="cyan">{GAME_LABELS[frontmatter.game_tag] ?? frontmatter.game_tag}</Badge>
+            ) : (
+              <Badge variant="pink">{frontmatter.category}</Badge>
+            )}
+            {frontmatter.trust_label && (
+              <TrustBadge label={frontmatter.trust_label} />
+            )}
+            {frontmatter.tags.slice(0, 2).map(tag => (
+              <Badge key={tag} variant="ghost">{tag}</Badge>
+            ))}
+          </div>
+
+          {/* Title */}
+          <h1 className="font-display text-3xl sm:text-4xl md:text-5xl lg:text-6xl tracking-wide text-ink mb-5 leading-[1.05]">
+            {frontmatter.title}
+          </h1>
+
+          {/* Meta row */}
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-ink-muted text-sm font-mono mb-6">
+            <span>
+              {t('sections.author')}: <strong className="text-ink">{frontmatter.author}</strong>
+            </span>
+            <time dateTime={frontmatter.publishedAt}>
+              {t('sections.published')}: {formatDate(frontmatter.publishedAt, locale)}
+            </time>
+            {frontmatter.updatedAt && (
+              <time dateTime={frontmatter.updatedAt} className="text-neon-cyan/80">
+                ↻ {t('sections.updated')}: {formatDate(frontmatter.updatedAt, locale)}
+              </time>
+            )}
+            <span>{readingTime} {t('sections.readTime')}</span>
+          </div>
+
+          {/* Description lead */}
+          <p className="text-ink-muted text-base sm:text-lg leading-relaxed border-l-2 border-neon-cyan/40 pl-4 mb-0">
+            {frontmatter.description}
+          </p>
+        </div>
+      </div>
+
+      {/* ── Cover image — full bleed ──────────────────────────────── */}
+      {frontmatter.cover && (
+        <div className="w-full mb-0 mt-0">
+          <div className="mx-auto max-w-5xl px-4 sm:px-6 mt-8">
+            <figure className="rounded-2xl overflow-hidden shadow-[0_24px_60px_rgba(0,0,0,0.5)] border border-white/8 relative">
+              <img
+                src={frontmatter.cover}
+                alt={frontmatter.coverAlt ?? frontmatter.title}
+                className="w-full h-auto object-cover"
+                style={{ maxHeight: '520px', objectFit: 'cover' }}
+                width={1200}
+                height={675}
+                loading="eager"
+              />
+              {/* Gradient overlay at bottom */}
+              <div
+                className="absolute bottom-0 left-0 right-0 h-24 pointer-events-none"
+                style={{ background: 'linear-gradient(to top, rgba(8,19,26,0.6), transparent)' }}
+              />
+            </figure>
+            {frontmatter.coverAlt && (
+              <figcaption className="text-center text-xs font-mono text-ink-dim mt-2 tracking-wider">
+                {frontmatter.coverAlt}
+              </figcaption>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* ── Article body ─────────────────────────────────────────── */}
+      <div className="mx-auto max-w-4xl px-4 sm:px-6 py-10">
+
+        {/* Trust banner (rumor / speculation only) */}
+        {frontmatter.trust_label && (
+          <TrustBanner label={frontmatter.trust_label} locale={locale} />
+        )}
+
+        {/* Body HTML from Tiptap / admin editor */}
+        <article
+          className="article-prose"
+          dangerouslySetInnerHTML={{ __html: contentHtml }}
+        />
+
+        {/* ── Tags ───────────────────────────────────────────────── */}
+        {frontmatter.tags.length > 0 && (
+          <div className="mt-12 pt-8 border-t border-white/8">
+            <p className="font-mono text-[0.65rem] tracking-widest uppercase text-ink-dim mb-3">
+              {t('article.tags')}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {frontmatter.tags.map(tag => (
+                <Badge key={tag} variant="ghost">{tag}</Badge>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* ── Sources ────────────────────────────────────────────── */}
+        {sources && sources.length > 0 && (
+          <div className="mt-10 pt-8 border-t border-white/8">
+            <p className="font-display text-sm tracking-[0.3em] uppercase text-neon-yellow mb-4">
+              {locale === 'tr' ? 'Kaynaklar' : locale === 'es' ? 'Fuentes' : 'Quellen'}
+            </p>
+            <ul className="space-y-2">
+              {sources
+                .sort((a, b) => a.sort_order - b.sort_order)
+                .map(src => (
+                  <li key={src.id} className="flex items-start gap-3">
+                    <span className="text-neon-cyan font-mono text-xs mt-0.5 shrink-0">↗</span>
+                    <div className="min-w-0">
+                      <a
+                        href={src.source_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-mono text-sm text-neon-cyan hover:text-neon-yellow transition-colors truncate block"
+                      >
+                        {src.source_name}
+                      </a>
+                      {src.source_date && (
+                        <time
+                          dateTime={src.source_date}
+                          className="text-ink-dim text-xs font-mono"
+                        >
+                          {formatDate(src.source_date, locale, 'dd MMM yyyy')}
+                        </time>
+                      )}
+                    </div>
+                  </li>
+                ))}
+            </ul>
+          </div>
+        )}
+
+        {/* ── Share ──────────────────────────────────────────────── */}
+        <div className="mt-10 pt-8 border-t border-white/8">
+          <p className="font-display text-base tracking-widest uppercase text-ink-muted mb-4">
+            {t('article.shareArticle')}
+          </p>
+          <ShareButtons title={frontmatter.title} url={canonicalUrl} />
+        </div>
+
+        {/* ── Back link ──────────────────────────────────────────── */}
+        <div className="mt-10">
+          <a
+            href={basePath}
+            className="inline-flex items-center gap-2 font-mono text-xs tracking-widest uppercase text-neon-cyan hover:text-neon-yellow transition-colors"
+          >
+            ← {backLabel}
+          </a>
+        </div>
+      </div>
+
+      {/* ── Related articles ─────────────────────────────────────── */}
+      {related.length > 0 && (
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 mb-16">
+          <RelatedArticles articles={related} locale={locale} />
+        </div>
+      )}
+    </>
+  );
+}

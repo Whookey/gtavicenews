@@ -1,26 +1,16 @@
-import type { Locale } from '../i18n/config';
-import { hreflangMap, locales } from '../i18n/config';
+import type { Locale } from '@/types';
 
 export const SITE_URL = 'https://gtavicenews.com';
 export const SITE_NAME = 'GTAViceNews';
 export const DEFAULT_OG_IMAGE = '/og/default.svg';
-export const GA_MEASUREMENT_ID = 'GA_MEASUREMENT_ID';
 
-export interface SeoProps {
-  title: string;
-  description: string;
-  locale: Locale;
-  pathname: string;
-  ogImage?: string;
-  ogType?: 'website' | 'article';
-  publishedTime?: string;
-  modifiedTime?: string;
-  author?: string;
-  // For hreflang generation, provide the equivalent path per locale (without locale prefix).
-  alternates?: Partial<Record<Locale, string>>;
-  noindex?: boolean;
-  keywords?: string[];
-}
+const LOCALES: Locale[] = ['tr', 'es', 'de'];
+
+const HREFLANG_MAP: Record<Locale, string> = {
+  tr: 'tr-TR',
+  es: 'es-ES',
+  de: 'de-DE',
+};
 
 export function buildCanonical(pathname: string): string {
   const clean = pathname.startsWith('/') ? pathname : `/${pathname}`;
@@ -29,15 +19,13 @@ export function buildCanonical(pathname: string): string {
 
 export function buildHreflang(
   alternates: Partial<Record<Locale, string>> | undefined,
-  fallbackPathname: string
+  fallbackPathname: string,
 ): Array<{ hreflang: string; href: string }> {
   if (!alternates) return [];
   const items: Array<{ hreflang: string; href: string }> = [];
-  for (const locale of locales) {
-    const path = alternates[locale];
-    if (path) {
-      items.push({ hreflang: hreflangMap[locale], href: `${SITE_URL}${path}` });
-    }
+  for (const locale of LOCALES) {
+    const p = alternates[locale];
+    if (p) items.push({ hreflang: HREFLANG_MAP[locale], href: `${SITE_URL}${p}` });
   }
   items.push({ hreflang: 'x-default', href: `${SITE_URL}${fallbackPathname}` });
   return items;
@@ -61,22 +49,19 @@ export function buildArticleSchema(opts: {
     image: [opts.image],
     datePublished: opts.datePublished,
     dateModified: opts.dateModified,
-    inLanguage: hreflangMap[opts.locale],
+    inLanguage: HREFLANG_MAP[opts.locale],
     author: { '@type': 'Organization', name: opts.author },
     publisher: {
       '@type': 'Organization',
       name: SITE_NAME,
-      logo: {
-        '@type': 'ImageObject',
-        url: `${SITE_URL}/logo.svg`,
-      },
+      logo: { '@type': 'ImageObject', url: `${SITE_URL}/favicon.svg` },
     },
     mainEntityOfPage: { '@type': 'WebPage', '@id': opts.url },
   };
 }
 
 export function buildBreadcrumbSchema(
-  items: Array<{ name: string; url: string }>
+  items: Array<{ name: string; url: string }>,
 ): Record<string, unknown> {
   return {
     '@context': 'https://schema.org',
@@ -96,11 +81,6 @@ export function buildWebsiteSchema(locale: Locale): Record<string, unknown> {
     '@type': 'WebSite',
     name: SITE_NAME,
     url: SITE_URL,
-    inLanguage: hreflangMap[locale],
-    potentialAction: {
-      '@type': 'SearchAction',
-      target: `${SITE_URL}/${locale}/?q={search_term_string}`,
-      'query-input': 'required name=search_term_string',
-    },
+    inLanguage: HREFLANG_MAP[locale],
   };
 }

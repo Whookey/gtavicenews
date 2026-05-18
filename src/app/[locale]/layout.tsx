@@ -1,0 +1,56 @@
+import { NextIntlClientProvider } from 'next-intl';
+import { getMessages, getTranslations } from 'next-intl/server';
+import { notFound } from 'next/navigation';
+import { routing } from '@/i18n/routing';
+import Header from '@/components/layout/Header';
+import Footer from '@/components/layout/Footer';
+import ScrollReveal from '@/components/common/ScrollReveal';
+import type { Locale } from '@/types';
+import type { Metadata } from 'next';
+
+interface LocaleLayoutProps {
+  children: React.ReactNode;
+  params: Promise<{ locale: string }>;
+}
+
+export async function generateStaticParams() {
+  return routing.locales.map(locale => ({ locale }));
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  if (!routing.locales.includes(locale as Locale)) return {};
+
+  const t = await getTranslations({ locale, namespace: 'site' });
+
+  return {
+    title: { default: t('name'), template: `%s | ${t('name')}` },
+    description: t('description'),
+    alternates: {
+      languages: Object.fromEntries(
+        routing.locales.map(l => [l, `/${l}`])
+      ),
+    },
+  };
+}
+
+export default async function LocaleLayout({ children, params }: LocaleLayoutProps) {
+  const { locale } = await params;
+
+  if (!routing.locales.includes(locale as Locale)) {
+    notFound();
+  }
+
+  const messages = await getMessages();
+
+  return (
+    <NextIntlClientProvider messages={messages}>
+      <Header locale={locale as Locale} />
+      <main id="main-content" className="flex-1">
+        {children}
+      </main>
+      <Footer locale={locale as Locale} />
+      <ScrollReveal />
+    </NextIntlClientProvider>
+  );
+}
