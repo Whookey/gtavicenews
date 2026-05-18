@@ -43,7 +43,7 @@ IMPORTANT:
 - body_html must be real HTML: use <h2>, <p>, <ul>, <li>, <strong>, <blockquote>.
 - body_html minimum 200 words per locale.
 - For guides: set is_guide=true, add game_tag and difficulty fields.
-- cover_image_url: only include if you find a direct, publicly accessible image URL from the source article. Otherwise omit it.
+- cover_image_url: REQUIRED. You MUST include a direct image URL. Search the source article pages for their og:image or main article image. Gaming news sites (IGN, GameSpot, PCGamesN, Eurogamer, Rockstar Games) always have images at the top of their articles — extract that URL. The URL must end in .jpg, .jpeg, .png, or .webp. All three locale variants of the same article share the same cover_image_url.
 - If nothing credible is found for the topic, return articles array as empty [].`;
 
 export function buildUserPrompt(topic: string): string {

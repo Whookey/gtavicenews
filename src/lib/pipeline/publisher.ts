@@ -1,6 +1,22 @@
 import { createAdminClient } from '@/lib/supabase/admin';
 import type { PipelineArticle, PipelineOutput } from './schema';
 
+// Curated fallback images per category — used when pipeline cannot find a cover image.
+// These are high-quality, royalty-free images from Unsplash.
+const FALLBACK_IMAGES: Record<string, string> = {
+  news:       'https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=1200&q=80',
+  leaks:      'https://images.unsplash.com/photo-1514236203432-44fe5abb85f9?auto=format&fit=crop&w=1200&q=80',
+  gameplay:   'https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=1200&q=80',
+  characters: 'https://images.unsplash.com/photo-1604872441539-ef1db9b25f92?auto=format&fit=crop&w=1200&q=80',
+  map:        'https://images.unsplash.com/photo-1480714378408-67cf0d13bc1b?auto=format&fit=crop&w=1200&q=80',
+  release:    'https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=1200&q=80',
+  other:      'https://images.unsplash.com/photo-1538648795929-05ed87dc9f4e?auto=format&fit=crop&w=1200&q=80',
+};
+
+function getFallbackImage(category: string): string {
+  return FALLBACK_IMAGES[category?.toLowerCase()] ?? FALLBACK_IMAGES.other;
+}
+
 export interface PublishResult {
   autoPublished: number;
   sentToReview: number;
@@ -79,8 +95,8 @@ export async function publishPipelineResults(
           title: article.title,
           summary: article.summary,
           body_html: article.body_html,
-          cover_url: article.cover_image_url ?? null,
-          cover_alt: article.cover_alt ?? null,
+          cover_url: article.cover_image_url ?? getFallbackImage(article.category),
+          cover_alt: article.cover_alt ?? `GTA VI ${article.category}`,
           category: article.is_guide ? (article.category || 'beginner') : article.category,
           tags: article.tags,
           status: 'published',
