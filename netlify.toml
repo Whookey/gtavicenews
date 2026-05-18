@@ -3,24 +3,19 @@
   command = "npm run build"
   publish = ".next"
 
-# ─── Scheduled pipeline: runs daily at 08:00 UTC ──────────────────────────
-# Calls /api/pipeline/run via a Netlify scheduled function
-[functions]
-  directory = "netlify/functions"
-
-[[plugins]]
-  package = "@netlify/plugin-nextjs"
-
 [build.environment]
   NODE_VERSION = "20"
   NPM_FLAGS   = "--no-audit --no-fund"
 
-# Netlify Next.js Runtime — handles SSR, API routes, ISR automatically
+# ─── Scheduled pipeline function directory ────────────────────────────────
+[functions]
+  directory = "netlify/functions"
+
+# ─── Netlify Next.js Runtime (SSR, API routes, ISR) ──────────────────────
 [[plugins]]
   package = "@netlify/plugin-nextjs"
 
 # ─── Redirects ─────────────────────────────────────────────────────────────
-# www → non-www (canonical host)
 [[redirects]]
   from   = "https://www.gtavicenews.com/*"
   to     = "https://gtavicenews.com/:splat"
@@ -41,8 +36,8 @@
 [[headers]]
   for = "/*.svg"
   [headers.values]
-    Cache-Control   = "public, max-age=86400"
-    Content-Type    = "image/svg+xml"
+    Cache-Control = "public, max-age=86400"
+    Content-Type  = "image/svg+xml"
 
 [[headers]]
   for = "/*.png"
