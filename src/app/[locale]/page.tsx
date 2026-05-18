@@ -1,16 +1,15 @@
-export const dynamic = 'force-dynamic';
+export const revalidate = 300; // 5-minute ISR cache — Hero renders instantly, content streams in
 
+import { Suspense } from 'react';
 import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { routing } from '@/i18n/routing';
 import { buildWebsiteSchema, buildOrganizationSchema, SITE_URL } from '@/lib/seo';
 import { forumPath, leaderboardPath, newsPath } from '@/lib/paths';
-import { getFeaturedArticle, getLatestAcrossSections } from '@/lib/content';
 import Hero from '@/components/home/Hero';
 import CommunityHub from '@/components/home/CommunityHub';
-import FeaturedSection from '@/components/home/FeaturedSection';
-import LatestNews from '@/components/home/LatestNews';
+import HomepageContent from '@/components/home/HomepageContent';
 import type { Locale } from '@/types';
 
 interface HomePageProps {
@@ -52,12 +51,7 @@ export default async function HomePage({ params }: HomePageProps) {
   if (!routing.locales.includes(locale as Locale)) notFound();
   const loc = locale as Locale;
 
-  const [t, featured, latest] = await Promise.all([
-    getTranslations({ locale: loc }),
-    getFeaturedArticle(loc),
-    getLatestAcrossSections(loc, 4),
-  ]);
-
+  const t = await getTranslations({ locale: loc });
   const jsonLd = buildWebsiteSchema(loc);
   const orgSchema = buildOrganizationSchema();
 
@@ -161,26 +155,22 @@ export default async function HomePage({ params }: HomePageProps) {
   const startEarningLabel = loc === 'tr' ? 'XP Kazanmaya Başla' : loc === 'es' ? 'Empezar a Ganar XP' : loc === 'de' ? 'XP verdienen starten' : 'Start Earning XP';
   const exploreLabel   = loc === 'tr' ? 'Keşfet →' : loc === 'es' ? 'Explorar →' : loc === 'de' ? 'Entdecken →' : 'Explore →';
 
-  const latestNews = latest.filter(a => a.section === 'news');
-
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgSchema) }} />
 
+      {/* Hero has no DB calls — renders instantly */}
       <Hero locale={loc} />
 
-      {/* Content hub — featured article + latest news */}
-      {(featured || latestNews.length > 0) && (
-        <section className="py-12 sm:py-16 border-t border-white/6">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            {featured && <FeaturedSection article={featured} locale={loc} />}
-            {latestNews.length > 0 && <LatestNews articles={latestNews} locale={loc} />}
-          </div>
-        </section>
-      )}
+      {/* Content streams in behind the hero */}
+      <Suspense fallback={<ContentSkeleton />}>
+        <HomepageContent locale={loc} />
+      </Suspense>
 
-      <CommunityHub locale={loc} />
+      <Suspense fallback={<CommunitySkeleton />}>
+        <CommunityHub locale={loc} />
+      </Suspense>
 
       {/* Platform features */}
       <section className="py-12 sm:py-16 border-t border-white/6">
@@ -306,5 +296,42 @@ export default async function HomePage({ params }: HomePageProps) {
         </div>
       </section>
     </>
+  );
+}
+
+function ContentSkeleton() {
+  return (
+    <section className="py-12 sm:py-16 border-t border-white/6">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        {/* Featured skeleton */}
+        <div className="skeleton rounded-2xl h-[340px] mb-8" />
+        {/* Grid skeleton */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+          <div className="skeleton rounded-2xl h-64" />
+          <div className="skeleton rounded-2xl h-64" />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function CommunitySkeleton() {
+  return (
+    <section className="py-12 sm:py-16 border-t border-white/6">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="skeleton h-8 w-48 rounded-lg mb-8" />
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="lg:col-span-2 space-y-3">
+            {[...Array(4)].map((_, i) => (
+              <div key={i} className="skeleton h-16 rounded-xl" />
+            ))}
+          </div>
+          <div className="space-y-4">
+            <div className="skeleton h-48 rounded-xl" />
+            <div className="skeleton h-32 rounded-xl" />
+          </div>
+        </div>
+      </div>
+    </section>
   );
 }
