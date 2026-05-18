@@ -8,32 +8,26 @@ interface FooterProps {
   locale: Locale;
 }
 
-const NEWS_PATH: Record<Locale, string> = {
-  tr: '/tr/haberler',
-  es: '/es/noticias',
-  de: '/de/nachrichten',
-};
-const GUIDES_PATH: Record<Locale, string> = {
-  tr: '/tr/rehber',
-  es: '/es/guia',
-  de: '/de/leitfaden',
-};
-
-const LOCALES: Locale[] = ['tr', 'es', 'de'];
-const FLAGS: Record<Locale, string> = { tr: '🇹🇷', es: '🇪🇸', de: '🇩🇪' };
-const LANG_NAMES: Record<Locale, string> = { tr: 'Türkçe', es: 'Español', de: 'Deutsch' };
+const LOCALES: Locale[] = ['en', 'tr', 'es', 'de'];
+const FLAGS: Record<Locale, string> = { en: '🇺🇸', tr: '🇹🇷', es: '🇪🇸', de: '🇩🇪' };
+const LANG_NAMES: Record<Locale, string> = { en: 'EN', tr: 'TR', es: 'ES', de: 'DE' };
 
 export default function Footer({ locale }: FooterProps) {
   const t = useTranslations();
   const year = new Date().getFullYear();
 
+  const newsBase = locale === 'tr' ? 'haberler' : locale === 'es' ? 'noticias' : locale === 'de' ? 'nachrichten' : 'news';
+  const guidesBase = locale === 'tr' ? 'rehber' : locale === 'es' ? 'guia' : locale === 'de' ? 'leitfaden' : 'guides';
+  const forumBase = locale === 'es' ? 'foro' : 'forum';
+  const theoriesBase = locale === 'tr' ? 'teoriler' : locale === 'es' ? 'teorias' : locale === 'de' ? 'theorien' : 'theories';
+  const leaderboardBase = locale === 'tr' ? 'liderlik' : locale === 'es' ? 'clasificacion' : locale === 'de' ? 'bestenliste' : 'leaderboard';
+
   return (
     <footer className="relative mt-auto border-t border-white/8 bg-gradient-to-b from-bg to-bg-deep">
-      {/* Top neon line */}
       <div className="h-px bg-neon-gradient opacity-30" />
 
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 lg:gap-12">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 lg:gap-8">
 
           {/* Brand */}
           <div className="lg:col-span-2">
@@ -42,18 +36,14 @@ export default function Footer({ locale }: FooterProps) {
                 <span className="font-display text-neon-yellow text-lg leading-none relative z-10">V</span>
               </span>
               <span className="flex flex-col leading-none">
-                <span className="font-display text-xl tracking-[0.18em] text-ink group-hover:neon-text-yellow transition-all">
-                  GTAVICE
-                </span>
+                <span className="font-display text-xl tracking-[0.18em] text-ink group-hover:neon-text-yellow transition-all">GTAVICE</span>
                 <span className="font-mono text-[0.6rem] text-neon-cyan tracking-[0.32em]">NEWS</span>
               </span>
             </a>
-            <p className="text-ink-muted text-sm leading-relaxed max-w-xs">
+            <p className="text-ink-muted text-sm leading-relaxed max-w-xs mb-5">
               {t('footer.aboutText')}
             </p>
-
-            {/* Language switcher */}
-            <div className="mt-6 flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2">
               {LOCALES.map(l => (
                 <a
                   key={l}
@@ -66,7 +56,7 @@ export default function Footer({ locale }: FooterProps) {
                   }`}
                 >
                   <span>{FLAGS[l]}</span>
-                  <span className="tracking-widest uppercase">{l}</span>
+                  <span className="tracking-widest">{LANG_NAMES[l]}</span>
                 </a>
               ))}
             </div>
@@ -74,22 +64,32 @@ export default function Footer({ locale }: FooterProps) {
 
           {/* Explore */}
           <div>
-            <h3 className="font-display text-base tracking-widest uppercase text-neon-yellow mb-4">
-              {t('footer.explore')}
-            </h3>
+            <h3 className="font-display text-base tracking-widest uppercase text-neon-yellow mb-4">Explore</h3>
             <ul className="space-y-2.5">
               {[
                 { href: `/${locale}`, label: t('nav.home') },
-                { href: NEWS_PATH[locale], label: t('nav.news') },
-                { href: GUIDES_PATH[locale], label: t('nav.guides') },
+                { href: `/${locale}/${newsBase}`, label: t('nav.news') },
+                { href: `/${locale}/${guidesBase}`, label: t('nav.guides') },
               ].map(({ href, label }) => (
                 <li key={href}>
-                  <a
-                    href={href}
-                    className="text-ink-muted text-sm hover:text-neon-yellow transition-colors duration-200"
-                  >
-                    {label}
-                  </a>
+                  <a href={href} className="text-ink-muted text-sm hover:text-neon-yellow transition-colors">{label}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Community */}
+          <div>
+            <h3 className="font-display text-base tracking-widest uppercase text-neon-cyan mb-4">Community</h3>
+            <ul className="space-y-2.5">
+              {[
+                { href: `/${locale}/${forumBase}`, label: t('nav.forum') },
+                { href: `/${locale}/${theoriesBase}`, label: t('nav.theories') },
+                { href: `/${locale}/${leaderboardBase}`, label: t('nav.leaderboard') },
+                { href: `/${locale}/auth/register`, label: t('nav.signUp') },
+              ].map(({ href, label }) => (
+                <li key={href}>
+                  <a href={href} className="text-ink-muted text-sm hover:text-neon-cyan transition-colors">{label}</a>
                 </li>
               ))}
             </ul>
@@ -97,9 +97,7 @@ export default function Footer({ locale }: FooterProps) {
 
           {/* Legal */}
           <div>
-            <h3 className="font-display text-base tracking-widest uppercase text-neon-yellow mb-4">
-              {t('footer.legal')}
-            </h3>
+            <h3 className="font-display text-base tracking-widest uppercase text-neon-pink mb-4">Legal</h3>
             <ul className="space-y-2.5">
               {[
                 { href: `/${locale}/privacy`, label: t('footer.privacy') },
@@ -107,30 +105,24 @@ export default function Footer({ locale }: FooterProps) {
                 { href: `/${locale}/contact`, label: t('footer.contact') },
               ].map(({ href, label }) => (
                 <li key={href}>
-                  <a
-                    href={href}
-                    className="text-ink-muted text-sm hover:text-neon-yellow transition-colors duration-200"
-                  >
-                    {label}
-                  </a>
+                  <a href={href} className="text-ink-muted text-sm hover:text-neon-pink transition-colors">{label}</a>
                 </li>
               ))}
             </ul>
           </div>
         </div>
 
-        {/* Bottom bar */}
+        {/* Bottom */}
         <div className="mt-12 pt-6 border-t border-white/8 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="text-ink-dim text-xs text-center sm:text-left">
-            &copy; {year} {t('site.name')}. {t('footer.copyright')}
+          <p className="text-ink-muted text-xs">
+            &copy; {year} GTAViceNews. {t('footer.copyright')}
           </p>
-          <p className="text-ink-dim text-xs text-center sm:text-right max-w-md leading-relaxed">
+          <p className="text-ink-muted text-xs text-center sm:text-right max-w-md leading-relaxed">
             {t('footer.disclaimer')}
           </p>
         </div>
       </div>
 
-      {/* Back to top */}
       <BackToTop label={t('misc.backToTop')} />
     </footer>
   );

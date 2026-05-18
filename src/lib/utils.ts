@@ -1,7 +1,7 @@
 import { type ClassValue, clsx } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import { format } from 'date-fns';
-import { tr, es, de } from 'date-fns/locale';
+import { tr, es, de, enUS } from 'date-fns/locale';
 import type { Locale } from '@/types';
 
 export function cn(...inputs: ClassValue[]) {
@@ -9,6 +9,7 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 const dateFnsLocales: Record<Locale, Parameters<typeof format>[2]> = {
+  en: { locale: enUS },
   tr: { locale: tr },
   es: { locale: es },
   de: { locale: de },

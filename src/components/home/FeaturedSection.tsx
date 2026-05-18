@@ -4,11 +4,13 @@ import { Badge } from '@/components/ui/Badge';
 import type { Article, Locale } from '@/types';
 
 const NEWS_PATH: Record<Locale, string> = {
+  en: '/en/news',
   tr: '/tr/haberler',
   es: '/es/noticias',
   de: '/de/nachrichten',
 };
 const GUIDES_PATH: Record<Locale, string> = {
+  en: '/en/guides',
   tr: '/tr/rehber',
   es: '/es/guia',
   de: '/de/leitfaden',

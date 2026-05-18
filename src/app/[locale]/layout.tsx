@@ -2,6 +2,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { routing } from '@/i18n/routing';
+import { getCurrentUser } from '@/lib/auth';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import ScrollReveal from '@/components/common/ScrollReveal';
@@ -31,6 +32,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
         routing.locales.map(l => [l, `/${l}`])
       ),
     },
+    metadataBase: new URL('https://gtavicenews.com'),
   };
 }
 
@@ -41,11 +43,14 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
     notFound();
   }
 
-  const messages = await getMessages();
+  const [messages, user] = await Promise.all([
+    getMessages(),
+    getCurrentUser().catch(() => null),
+  ]);
 
   return (
     <NextIntlClientProvider messages={messages}>
-      <Header locale={locale as Locale} />
+      <Header locale={locale as Locale} user={user} />
       <main id="main-content" className="flex-1">
         {children}
       </main>

@@ -11,9 +11,15 @@
     "countdown": "Countdown",
     "language": "Sprache",
     "forum": "Forum",
+    "theories": "Theorien",
+    "leaderboard": "Bestenliste",
+    "crews": "Crews",
     "profile": "Profil",
     "signIn": "Anmelden",
-    "signUp": "Registrieren"
+    "signUp": "Mitmachen",
+    "signOut": "Abmelden",
+    "notifications": "Benachrichtigungen",
+    "settings": "Einstellungen"
   },
   "hero": {
     "eyebrow": "GTA 6 RESSOURCEN-HUB",
@@ -142,6 +148,68 @@
     "backToNews": "Zurück zu Nachrichten",
     "backToGuides": "Zurück zu Guides",
     "tableOfContents": "Inhaltsverzeichnis"
+  },
+  "forum": {
+    "title": "Community-Forum",
+    "subtitle": "Diskutiere alles über GTA VI mit der Community",
+    "categories": "Kategorien",
+    "allThreads": "Alle Threads",
+    "newThread": "Neuer Thread",
+    "createThread": "Thread erstellen",
+    "reply": "Antwort",
+    "replies": "Antworten",
+    "views": "Aufrufe",
+    "votes": "Stimmen",
+    "sortBy": "Sortieren nach",
+    "sortHot": "Beliebt",
+    "sortNew": "Neu",
+    "sortTop": "Top",
+    "noThreads": "Noch keine Threads",
+    "noThreadsText": "Starte die erste Diskussion in dieser Kategorie.",
+    "postReply": "Antwort senden",
+    "upvote": "Upvote",
+    "downvote": "Downvote",
+    "submit": "Senden",
+    "cancel": "Abbrechen",
+    "signInToPost": "Anmelden, um an der Diskussion teilzunehmen"
+  },
+  "theories": {
+    "title": "Theorie-Hub",
+    "subtitle": "Community-Theorien, Spekulation und Analyse",
+    "newTheory": "Theorie einreichen",
+    "credibility": "Glaubwürdigkeit",
+    "voteVerdict": "Dein Urteil",
+    "voteLikely": "Wahrscheinlich",
+    "votePossible": "Möglich",
+    "voteFake": "Unwahrscheinlich",
+    "noTheories": "Noch keine Theorien",
+    "noTheoriesText": "Sei der Erste, der eine Theorie zu GTA VI veröffentlicht."
+  },
+  "profile": {
+    "title": "Profil",
+    "editProfile": "Profil bearbeiten",
+    "posts": "Beiträge",
+    "theories": "Theorien",
+    "achievements": "Erfolge",
+    "followers": "Follower",
+    "following": "Gefolgt",
+    "follow": "Folgen",
+    "unfollow": "Entfolgen",
+    "level": "Level",
+    "rank": "Rang",
+    "profileNotFound": "Profil nicht gefunden"
+  },
+  "gamification": {
+    "leaderboard": "Bestenliste",
+    "achievements": "Erfolge",
+    "rank": "Rang"
+  },
+  "crews": {
+    "title": "Crews",
+    "subtitle": "Tritt einer Crew bei oder erstelle deine eigene",
+    "createCrew": "Crew erstellen",
+    "joinCrew": "Crew beitreten",
+    "members": "Mitglieder"
   },
   "auth": {
     "signIn": "Anmelden",

@@ -9,10 +9,10 @@ import type { Article, Locale } from '@/types';
 import { SITE_URL } from '@/lib/seo';
 
 const NEWS_PATH: Record<Locale, string> = {
-  tr: '/tr/haberler', es: '/es/noticias', de: '/de/nachrichten',
+  en: '/en/news', tr: '/tr/haberler', es: '/es/noticias', de: '/de/nachrichten',
 };
 const GUIDES_PATH: Record<Locale, string> = {
-  tr: '/tr/rehber', es: '/es/guia', de: '/de/leitfaden',
+  en: '/en/guides', tr: '/tr/rehber', es: '/es/guia', de: '/de/leitfaden',
 };
 
 const GAME_LABELS: Record<string, string> = {

@@ -10,12 +10,8 @@ export default async function middleware(req: NextRequest) {
 
   // ── Admin route protection ──────────────────────────────────────────────
   if (pathname.startsWith('/admin')) {
-    // Login page: always allow
-    if (pathname === '/admin/login') {
-      return NextResponse.next();
-    }
+    if (pathname === '/admin/login') return NextResponse.next();
 
-    // Check Supabase session
     const res = NextResponse.next();
     const supabase = createServerClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -44,8 +40,11 @@ export default async function middleware(req: NextRequest) {
   }
 
   // ── API routes: no intl middleware ─────────────────────────────────────
-  if (pathname.startsWith('/api')) {
-    return NextResponse.next();
+  if (pathname.startsWith('/api')) return NextResponse.next();
+
+  // ── Root redirect to default locale ────────────────────────────────────
+  if (pathname === '/') {
+    return NextResponse.redirect(new URL('/en', req.url));
   }
 
   // ── All other routes: next-intl ────────────────────────────────────────

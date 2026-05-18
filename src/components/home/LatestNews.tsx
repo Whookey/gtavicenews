@@ -3,6 +3,7 @@ import ArticleCard from '@/components/article/ArticleCard';
 import type { Article, Locale } from '@/types';
 
 const NEWS_PATH: Record<Locale, string> = {
+  en: '/en/news',
   tr: '/tr/haberler',
   es: '/es/noticias',
   de: '/de/nachrichten',

@@ -4,9 +4,10 @@ export const SITE_URL = 'https://gtavicenews.com';
 export const SITE_NAME = 'GTAViceNews';
 export const DEFAULT_OG_IMAGE = '/og/default.svg';
 
-const LOCALES: Locale[] = ['tr', 'es', 'de'];
+const LOCALES: Locale[] = ['en', 'tr', 'es', 'de'];
 
 const HREFLANG_MAP: Record<Locale, string> = {
+  en: 'en-US',
   tr: 'tr-TR',
   es: 'es-ES',
   de: 'de-DE',
@@ -82,5 +83,52 @@ export function buildWebsiteSchema(locale: Locale): Record<string, unknown> {
     name: SITE_NAME,
     url: SITE_URL,
     inLanguage: HREFLANG_MAP[locale],
+    potentialAction: {
+      '@type': 'SearchAction',
+      target: `${SITE_URL}/${locale}/search?q={search_term_string}`,
+      'query-input': 'required name=search_term_string',
+    },
+  };
+}
+
+export function buildForumSchema(opts: {
+  name: string;
+  url: string;
+  description?: string;
+}): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'DiscussionForumPosting',
+    name: opts.name,
+    url: opts.url,
+    description: opts.description,
+  };
+}
+
+export function buildPersonSchema(opts: {
+  name: string;
+  url: string;
+  image?: string;
+  description?: string;
+}): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Person',
+    name: opts.name,
+    url: opts.url,
+    image: opts.image,
+    description: opts.description,
+  };
+}
+
+export function buildFAQSchema(items: Array<{ q: string; a: string }>): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: items.map(({ q, a }) => ({
+      '@type': 'Question',
+      name: q,
+      acceptedAnswer: { '@type': 'Answer', text: a },
+    })),
   };
 }

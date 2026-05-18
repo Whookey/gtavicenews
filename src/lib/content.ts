@@ -13,6 +13,11 @@ function isConfigured(): boolean {
   return Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
 }
 
+// Map 'en' locale to 'tr' for content queries (fallback until English content exists)
+function contentLocale(locale: Locale): string {
+  return locale === 'en' ? 'en' : locale;
+}
+
 // ─── Estimate reading time from HTML content ──────────────────────────────
 function estimateReadingTime(html: string): number {
   const text = html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();

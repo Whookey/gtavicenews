@@ -11,9 +11,15 @@
     "countdown": "Cuenta Atrás",
     "language": "Idioma",
     "forum": "Foro",
+    "theories": "Teorías",
+    "leaderboard": "Clasificación",
+    "crews": "Equipos",
     "profile": "Perfil",
     "signIn": "Iniciar Sesión",
-    "signUp": "Registrarse"
+    "signUp": "Unirse",
+    "signOut": "Cerrar Sesión",
+    "notifications": "Notificaciones",
+    "settings": "Configuración"
   },
   "hero": {
     "eyebrow": "CENTRO DE RECURSOS GTA 6",
@@ -142,6 +148,68 @@
     "backToNews": "Volver a Noticias",
     "backToGuides": "Volver a Guías",
     "tableOfContents": "Tabla de Contenidos"
+  },
+  "forum": {
+    "title": "Foro de la Comunidad",
+    "subtitle": "Discute todo sobre GTA VI con la comunidad",
+    "categories": "Categorías",
+    "allThreads": "Todos los hilos",
+    "newThread": "Nuevo Hilo",
+    "createThread": "Crear Hilo",
+    "reply": "Respuesta",
+    "replies": "Respuestas",
+    "views": "Visitas",
+    "votes": "Votos",
+    "sortBy": "Ordenar por",
+    "sortHot": "Popular",
+    "sortNew": "Nuevo",
+    "sortTop": "Mejor",
+    "noThreads": "Sin hilos aún",
+    "noThreadsText": "Sé el primero en iniciar una discusión.",
+    "postReply": "Publicar Respuesta",
+    "upvote": "Votar a favor",
+    "downvote": "Votar en contra",
+    "submit": "Enviar",
+    "cancel": "Cancelar",
+    "signInToPost": "Inicia sesión para unirte a la discusión"
+  },
+  "theories": {
+    "title": "Centro de Teorías",
+    "subtitle": "Teorías comunitarias, especulación y análisis",
+    "newTheory": "Enviar Teoría",
+    "credibility": "Credibilidad",
+    "voteVerdict": "Emite tu veredicto",
+    "voteLikely": "Probable",
+    "votePossible": "Posible",
+    "voteFake": "Improbable",
+    "noTheories": "Sin teorías aún",
+    "noTheoriesText": "Sé el primero en publicar una teoría sobre GTA VI."
+  },
+  "profile": {
+    "title": "Perfil",
+    "editProfile": "Editar Perfil",
+    "posts": "Publicaciones",
+    "theories": "Teorías",
+    "achievements": "Logros",
+    "followers": "Seguidores",
+    "following": "Siguiendo",
+    "follow": "Seguir",
+    "unfollow": "Dejar de seguir",
+    "level": "Nivel",
+    "rank": "Rango",
+    "profileNotFound": "Perfil no encontrado"
+  },
+  "gamification": {
+    "leaderboard": "Clasificación",
+    "achievements": "Logros",
+    "rank": "Posición"
+  },
+  "crews": {
+    "title": "Equipos",
+    "subtitle": "Únete o crea un equipo",
+    "createCrew": "Crear Equipo",
+    "joinCrew": "Unirse al Equipo",
+    "members": "Miembros"
   },
   "auth": {
     "signIn": "Iniciar Sesión",

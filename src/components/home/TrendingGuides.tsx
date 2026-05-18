@@ -3,6 +3,7 @@ import { formatDate } from '@/lib/utils';
 import type { Article, Locale } from '@/types';
 
 const GUIDES_PATH: Record<Locale, string> = {
+  en: '/en/guides',
   tr: '/tr/rehber',
   es: '/es/guia',
   de: '/de/leitfaden',
