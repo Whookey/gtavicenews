@@ -51,13 +51,14 @@ export function buildArticleSchema(opts: {
     datePublished: opts.datePublished,
     dateModified: opts.dateModified,
     inLanguage: HREFLANG_MAP[opts.locale],
-    author: { '@type': 'Organization', name: opts.author },
+    author: { '@type': 'Person', name: opts.author, url: SITE_URL },
     publisher: {
       '@type': 'Organization',
       name: SITE_NAME,
-      logo: { '@type': 'ImageObject', url: `${SITE_URL}/favicon.svg` },
+      logo: { '@type': 'ImageObject', url: `${SITE_URL}/favicon.svg`, width: 512, height: 512 },
     },
     mainEntityOfPage: { '@type': 'WebPage', '@id': opts.url },
+    isAccessibleForFree: true,
   };
 }
 
@@ -83,11 +84,27 @@ export function buildWebsiteSchema(locale: Locale): Record<string, unknown> {
     name: SITE_NAME,
     url: SITE_URL,
     inLanguage: HREFLANG_MAP[locale],
-    potentialAction: {
-      '@type': 'SearchAction',
-      target: `${SITE_URL}/${locale}/search?q={search_term_string}`,
-      'query-input': 'required name=search_term_string',
+  };
+}
+
+export function buildOrganizationSchema(): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: SITE_NAME,
+    url: SITE_URL,
+    logo: {
+      '@type': 'ImageObject',
+      url: `${SITE_URL}/favicon.svg`,
+      width: 512,
+      height: 512,
     },
+    description:
+      'The premier independent GTA VI fan community. Breaking news, deep theories, trailer analysis, and the most passionate GTA community on the web.',
+    sameAs: [
+      'https://reddit.com/r/gtavicenews',
+      'https://twitter.com/gtavicenews',
+    ],
   };
 }
 

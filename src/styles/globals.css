@@ -445,29 +445,6 @@
   }
 }
 
-@keyframes livePulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.55; transform: scale(1.25); }
-}
-
-/* Reduced motion */
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-
-  html {
-    scroll-behavior: auto;
-  }
-
-  .stagger-letter {
-    opacity: 1 !important;
-    transform: none !important;
-  }
-}
 
 /* ══════════════════════════════════════════════════════════════════════
    PERFORMANCE LAYER
@@ -522,19 +499,6 @@ a[href] {
   }
 }
 
-/* ══════════════════════════════════════════════════════════════════════
-   REDUCED MOTION
-   ══════════════════════════════════════════════════════════════════════ */
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-  html { scroll-behavior: auto; }
-  .stagger-letter { opacity: 1 !important; transform: none !important; }
-}
 
 /* ══════════════════════════════════════════════════════════════════════
    MOBILE OPTIMIZATIONS  (max-width: 767px)
@@ -609,11 +573,12 @@ a[href] {
 }
 .scrollbar-hide::-webkit-scrollbar { display: none; }
 
-.animate-flicker {
-  animation: flicker 6s ease-in-out infinite;
-}
-
 /* ─── Scrollbar ─────────────────────────────────────────────────────── */
 @media (max-width: 767px) {
   ::-webkit-scrollbar { width: 4px; }
+}
+
+@keyframes mobileItemIn {
+  from { opacity: 0; transform: translateX(-24px); }
+  to   { opacity: 1; transform: translateX(0); }
 }

@@ -7,6 +7,7 @@ import ReadingProgress from './ReadingProgress';
 import RelatedArticles from './RelatedArticles';
 import type { Article, Locale } from '@/types';
 import { SITE_URL } from '@/lib/seo';
+import { forumPath } from '@/lib/paths';
 
 const NEWS_PATH: Record<Locale, string> = {
   en: '/en/news', tr: '/tr/haberler', es: '/es/noticias', de: '/de/nachrichten',
@@ -165,7 +166,7 @@ export default function ArticleContent({ article, related, locale, pathname }: A
         {sources && sources.length > 0 && (
           <div className="mt-10 pt-8 border-t border-white/8">
             <p className="font-display text-sm tracking-[0.3em] uppercase text-neon-yellow mb-4">
-              {locale === 'tr' ? 'Kaynaklar' : locale === 'es' ? 'Fuentes' : 'Quellen'}
+              {t('article.sources')}
             </p>
             <ul className="space-y-2">
               {sources
@@ -205,8 +206,44 @@ export default function ArticleContent({ article, related, locale, pathname }: A
           <ShareButtons title={frontmatter.title} url={canonicalUrl} />
         </div>
 
+        {/* ── Community CTA — session chaining ───────────────────── */}
+        <div
+          className="mt-10 rounded-2xl border border-neon-cyan/15 p-6 sm:p-8 text-center"
+          style={{ background: 'linear-gradient(135deg, rgba(93,242,255,0.05) 0%, rgba(255,125,102,0.05) 100%)' }}
+        >
+          <p className="font-mono text-[0.65rem] tracking-[0.35em] uppercase text-neon-cyan mb-2">
+            Vice City Community
+          </p>
+          <h3 className="font-display text-2xl sm:text-3xl tracking-wide text-neon-yellow mb-2">
+            {locale === 'tr' ? 'Tartışmaya Katıl'
+              : locale === 'es' ? 'Únete al Debate'
+              : locale === 'de' ? 'An der Diskussion teilnehmen'
+              : 'Join the Discussion'}
+          </h3>
+          <p className="text-ink-muted text-sm leading-relaxed max-w-sm mx-auto mb-5">
+            {locale === 'tr' ? 'Teorilerini paylaş, oy ver ve topluluğun en aktif üyesi ol.'
+              : locale === 'es' ? 'Comparte tus teorías, vota y conviértete en el miembro más activo de la comunidad.'
+              : locale === 'de' ? 'Teile deine Theorien, stimme ab und werde das aktivste Mitglied der Community.'
+              : 'Share your theories, vote on leaks, and become the most active member in the community.'}
+          </p>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+            <a href={`/${locale}/auth/register`} className="btn-neon text-sm px-6 py-2.5">
+              {locale === 'tr' ? 'Ücretsiz Katıl'
+                : locale === 'es' ? 'Unirse Gratis'
+                : locale === 'de' ? 'Kostenlos beitreten'
+                : 'Join Free'}
+            </a>
+            <a href={`/${locale}/${forumPath(locale)}`} className="btn-ghost text-sm px-6 py-2.5">
+              {locale === 'tr' ? 'Forumu Gör →'
+                : locale === 'es' ? 'Ver Foro →'
+                : locale === 'de' ? 'Forum ansehen →'
+                : 'Browse Forum →'}
+            </a>
+          </div>
+        </div>
+
         {/* ── Back link ──────────────────────────────────────────── */}
-        <div className="mt-10">
+        <div className="mt-8">
           <a
             href={basePath}
             className="inline-flex items-center gap-2 font-mono text-xs tracking-widest uppercase text-neon-cyan hover:text-neon-yellow transition-colors"

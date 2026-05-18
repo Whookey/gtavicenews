@@ -350,12 +350,6 @@ export default function Header({ locale, user: initialUser }: HeaderProps) {
         </div>
       </div>
 
-      <style>{`
-        @keyframes mobileItemIn {
-          from { opacity: 0; transform: translateX(-24px); }
-          to { opacity: 1; transform: translateX(0); }
-        }
-      `}</style>
     </header>
   );
 }

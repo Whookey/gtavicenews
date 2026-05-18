@@ -69,6 +69,7 @@
     "about": "Hakkımızda",
     "aboutText": "GTAViceNews, GTA 6 hayranları için kurulmuş bağımsız bir hayran sitesidir. Rockstar Games veya Take-Two Interactive ile bağlantısı yoktur.",
     "explore": "Keşfet",
+    "community": "Topluluk",
     "legal": "Yasal",
     "privacy": "Gizlilik Politikası",
     "terms": "Kullanım Koşulları",
@@ -147,7 +148,8 @@
     "relatedArticles": "Benzer İçerikler",
     "backToNews": "Haberlere Dön",
     "backToGuides": "Rehberlere Dön",
-    "tableOfContents": "İçindekiler"
+    "tableOfContents": "İçindekiler",
+    "sources": "Kaynaklar"
   },
   "forum": {
     "title": "Topluluk Forumu",

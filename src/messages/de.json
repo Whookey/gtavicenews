@@ -69,6 +69,7 @@
     "about": "Über Uns",
     "aboutText": "GTAViceNews ist eine unabhängige Fanseite für GTA 6 Fans. Sie steht in keiner Verbindung zu Rockstar Games oder Take-Two Interactive.",
     "explore": "Entdecken",
+    "community": "Community",
     "legal": "Rechtliches",
     "privacy": "Datenschutz",
     "terms": "Nutzungsbedingungen",
@@ -147,7 +148,8 @@
     "relatedArticles": "Ähnliche Artikel",
     "backToNews": "Zurück zu Nachrichten",
     "backToGuides": "Zurück zu Guides",
-    "tableOfContents": "Inhaltsverzeichnis"
+    "tableOfContents": "Inhaltsverzeichnis",
+    "sources": "Quellen"
   },
   "forum": {
     "title": "Community-Forum",

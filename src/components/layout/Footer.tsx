@@ -1,7 +1,5 @@
-'use client';
-
-import { useState, useEffect } from 'react';
-import { useTranslations } from 'next-intl';
+import { getTranslations } from 'next-intl/server';
+import BackToTop from '@/components/common/BackToTop';
 import type { Locale } from '@/types';
 
 interface FooterProps {
@@ -12,8 +10,8 @@ const LOCALES: Locale[] = ['en', 'tr', 'es', 'de'];
 const FLAGS: Record<Locale, string> = { en: '🇺🇸', tr: '🇹🇷', es: '🇪🇸', de: '🇩🇪' };
 const LANG_NAMES: Record<Locale, string> = { en: 'EN', tr: 'TR', es: 'ES', de: 'DE' };
 
-export default function Footer({ locale }: FooterProps) {
-  const t = useTranslations();
+export default async function Footer({ locale }: FooterProps) {
+  const t = await getTranslations({ locale });
   const year = new Date().getFullYear();
 
   const newsBase = locale === 'tr' ? 'haberler' : locale === 'es' ? 'noticias' : locale === 'de' ? 'nachrichten' : 'news';
@@ -64,7 +62,7 @@ export default function Footer({ locale }: FooterProps) {
 
           {/* Explore */}
           <div>
-            <h3 className="font-display text-base tracking-widest uppercase text-neon-yellow mb-4">Explore</h3>
+            <h3 className="font-display text-base tracking-widest uppercase text-neon-yellow mb-4">{t('footer.explore')}</h3>
             <ul className="space-y-2.5">
               {[
                 { href: `/${locale}`, label: t('nav.home') },
@@ -80,7 +78,7 @@ export default function Footer({ locale }: FooterProps) {
 
           {/* Community */}
           <div>
-            <h3 className="font-display text-base tracking-widest uppercase text-neon-cyan mb-4">Community</h3>
+            <h3 className="font-display text-base tracking-widest uppercase text-neon-cyan mb-4">{t('footer.community')}</h3>
             <ul className="space-y-2.5">
               {[
                 { href: `/${locale}/${forumBase}`, label: t('nav.forum') },
@@ -97,7 +95,7 @@ export default function Footer({ locale }: FooterProps) {
 
           {/* Legal */}
           <div>
-            <h3 className="font-display text-base tracking-widest uppercase text-neon-pink mb-4">Legal</h3>
+            <h3 className="font-display text-base tracking-widest uppercase text-neon-pink mb-4">{t('footer.legal')}</h3>
             <ul className="space-y-2.5">
               {[
                 { href: `/${locale}/privacy`, label: t('footer.privacy') },
@@ -125,31 +123,5 @@ export default function Footer({ locale }: FooterProps) {
 
       <BackToTop label={t('misc.backToTop')} />
     </footer>
-  );
-}
-
-function BackToTop({ label }: { label: string }) {
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    const onScroll = () => setVisible(window.scrollY > 600);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
-  return (
-    <button
-      type="button"
-      onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-      aria-label={label}
-      className={`fixed bottom-6 right-6 z-40 w-11 h-11 rounded-xl bg-bg-card border border-neon-cyan/30 text-ink-muted hover:text-neon-yellow hover:border-neon-yellow/60 transition-all duration-300 hover:shadow-neon-yellow flex items-center justify-center ${
-        visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2 pointer-events-none'
-      }`}
-    >
-      <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden>
-        <path d="M7 12V2M2 7l5-5 5 5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    </button>
   );
 }

@@ -75,22 +75,35 @@ export default function Hero({ locale }: { locale: Locale }) {
         aria-hidden
       />
 
-      {/* Stars */}
-      <div className="absolute inset-0 pointer-events-none" aria-hidden>
-        {[...Array(50)].map((_, i) => (
-          <div
-            key={i}
-            className="absolute rounded-full bg-white"
-            style={{
-              width: i % 7 === 0 ? '2px' : '1px',
-              height: i % 7 === 0 ? '2px' : '1px',
-              top: `${(i * 37 + 13) % 65}%`,
-              left: `${(i * 53 + 7) % 100}%`,
-              opacity: 0.08 + (i % 4) * 0.07,
-            }}
-          />
-        ))}
-      </div>
+      {/* Stars — CSS background, zero DOM nodes */}
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          backgroundImage: `
+            radial-gradient(1px 1px at 14% 8%, rgba(255,255,255,0.22) 0%, transparent 100%),
+            radial-gradient(1px 1px at 27% 19%, rgba(255,255,255,0.15) 0%, transparent 100%),
+            radial-gradient(1px 1px at 43% 5%, rgba(255,255,255,0.18) 0%, transparent 100%),
+            radial-gradient(1px 1px at 62% 12%, rgba(255,255,255,0.12) 0%, transparent 100%),
+            radial-gradient(1px 1px at 78% 7%, rgba(255,255,255,0.20) 0%, transparent 100%),
+            radial-gradient(1px 1px at 91% 15%, rgba(255,255,255,0.14) 0%, transparent 100%),
+            radial-gradient(2px 2px at 7%  22%, rgba(255,255,255,0.16) 0%, transparent 100%),
+            radial-gradient(1px 1px at 35% 28%, rgba(255,255,255,0.10) 0%, transparent 100%),
+            radial-gradient(1px 1px at 54% 33%, rgba(255,255,255,0.13) 0%, transparent 100%),
+            radial-gradient(2px 2px at 72% 24%, rgba(255,255,255,0.18) 0%, transparent 100%),
+            radial-gradient(1px 1px at 85% 31%, rgba(255,255,255,0.11) 0%, transparent 100%),
+            radial-gradient(1px 1px at 19% 38%, rgba(255,255,255,0.09) 0%, transparent 100%),
+            radial-gradient(1px 1px at 48% 42%, rgba(255,255,255,0.15) 0%, transparent 100%),
+            radial-gradient(2px 2px at 66% 39%, rgba(255,255,255,0.12) 0%, transparent 100%),
+            radial-gradient(1px 1px at 93% 44%, rgba(255,255,255,0.17) 0%, transparent 100%),
+            radial-gradient(1px 1px at 3%  50%, rgba(255,255,255,0.10) 0%, transparent 100%),
+            radial-gradient(1px 1px at 31% 55%, rgba(255,255,255,0.14) 0%, transparent 100%),
+            radial-gradient(2px 2px at 57% 51%, rgba(255,255,255,0.19) 0%, transparent 100%),
+            radial-gradient(1px 1px at 82% 58%, rgba(255,255,255,0.11) 0%, transparent 100%),
+            radial-gradient(1px 1px at 22% 62%, rgba(255,255,255,0.08) 0%, transparent 100%)
+          `,
+        }}
+        aria-hidden
+      />
 
       {/* Horizon glow */}
       <div
