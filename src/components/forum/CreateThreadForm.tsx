@@ -1,8 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { cn } from '@/lib/utils';
+import { forumPath } from '@/lib/paths';
 import type { ForumCategory, Locale } from '@/types';
 
 interface Props {
@@ -11,105 +12,121 @@ interface Props {
   defaultCategory?: string;
 }
 
+const FIELD = cn(
+  'w-full bg-bg-card border border-white/10 rounded-xl px-4 py-3 text-ink text-sm',
+  'placeholder:text-ink-muted/40 focus:outline-none focus:border-neon-cyan/50',
+  'focus:ring-1 focus:ring-neon-cyan/15 transition-colors'
+);
+
 export default function CreateThreadForm({ categories, locale, defaultCategory }: Props) {
-  const [title, setTitle] = useState('');
-  const [body, setBody] = useState('');
-  const [categoryId, setCategoryId] = useState(
+  const [title, setTitle]       = useState('');
+  const [body, setBody]         = useState('');
+  const [categoryId, setCat]    = useState(
     categories.find(c => c.slug === defaultCategory)?.id ?? categories[0]?.id ?? ''
   );
-  const [tagInput, setTagInput] = useState('');
-  const [tags, setTags] = useState<string[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading]   = useState(false);
+  const [error, setError]       = useState<string | null>(null);
+  const [authed, setAuthed]     = useState<boolean | null>(null);
 
-  const forumBase = locale === 'es' ? 'foro' : 'forum';
+  const fp = forumPath(locale);
 
-  function addTag() {
-    const cleaned = tagInput.trim().toLowerCase().replace(/[^a-z0-9-_]/g, '');
-    if (cleaned && !tags.includes(cleaned) && tags.length < 5) {
-      setTags(t => [...t, cleaned]);
-      setTagInput('');
-    }
-  }
+  useEffect(() => {
+    createClient().auth.getSession().then(({ data: { session } }) => setAuthed(!!session));
+  }, []);
 
-  async function handleSubmit(e: React.FormEvent) {
+  /* ── helpers ─────────────────────────────────────────────────────── */
+  const label = (tr: string, es: string, de: string, en: string) =>
+    locale === 'tr' ? tr : locale === 'es' ? es : locale === 'de' ? de : en;
+
+  async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (!title.trim() || !body.trim() || !categoryId) return;
+    if (!title.trim() || !body.trim()) return;
     setLoading(true);
     setError(null);
 
     const sb = createClient();
     const { data: { user } } = await sb.auth.getUser();
     if (!user) {
-      window.location.href = `/${locale}/auth/login`;
+      window.location.href = `/${locale}/auth/login?redirectTo=/${locale}/${fp}/create`;
       return;
     }
 
-    const bodyHtml = body
-      .split('\n\n')
-      .map(p => `<p>${p.replace(/\n/g, '<br>')}</p>`)
-      .join('');
+    // Simple HTML: wrap each paragraph
+    const html = body.trim()
+      .split(/\n\n+/)
+      .map(p => `<p>${p.replace(/\n/g, '<br>').trim()}</p>`)
+      .join('\n');
 
     const { data, error: err } = await sb
       .from('forum_threads')
-      .insert({
-        category_id: categoryId,
-        author_id: user.id,
-        locale,
-        title: title.trim(),
-        body_html: bodyHtml,
-        tags,
-      })
-      .select('id, category_id')
+      .insert({ category_id: categoryId, author_id: user.id, locale, title: title.trim(), body_html: html, tags: [] })
+      .select('id')
       .single();
 
     if (err || !data) {
-      setError('Failed to create thread. Please try again.');
+      setError(err?.message?.includes('row-level')
+        ? label('İzin reddedildi. Giriş yaptığından emin ol.', 'Permiso denegado.', 'Berechtigung verweigert.', 'Permission denied. Make sure you are signed in.')
+        : label('Gönderilemedi. Tekrar dene.', 'Error al publicar.', 'Fehler beim Posten.', 'Failed to post. Try again.')
+      );
       setLoading(false);
       return;
     }
 
-    const { data: cat } = await sb
-      .from('forum_categories')
-      .select('slug')
-      .eq('id', categoryId)
-      .single();
-
-    const catSlug = (cat as { slug: string } | null)?.slug ?? 'general';
-    window.location.href = `/${locale}/${forumBase}/${catSlug}/${(data as { id: string }).id}`;
+    const { data: cat } = await sb.from('forum_categories').select('slug').eq('id', categoryId).single();
+    const slug = (cat as { slug: string } | null)?.slug ?? 'general';
+    window.location.href = `/${locale}/${fp}/${slug}/${(data as { id: string }).id}`;
   }
 
+  /* ── not-authed gate ─────────────────────────────────────────────── */
+  if (authed === false) return (
+    <div className="glass rounded-2xl border border-neon-cyan/20 p-10 text-center">
+      <div className="text-4xl mb-3">🔒</div>
+      <h2 className="font-display text-2xl text-neon-yellow mb-2">
+        {label('Giriş Gerekiyor', 'Inicia sesión', 'Anmeldung erforderlich', 'Sign in to Post')}
+      </h2>
+      <p className="text-ink-muted mb-6 text-sm">
+        {label('Başlık açmak için hesabın olması gerekiyor.', 'Necesitas una cuenta para publicar.', 'Du brauchst ein Konto zum Posten.', 'You need an account to create threads.')}
+      </p>
+      <div className="flex gap-3 justify-center">
+        <a href={`/${locale}/auth/login?redirectTo=/${locale}/${fp}/create`} className="btn-ghost px-5 py-2.5 text-sm">
+          {label('Giriş Yap', 'Iniciar sesión', 'Anmelden', 'Sign In')}
+        </a>
+        <a href={`/${locale}/auth/register`} className="btn-neon px-5 py-2.5 text-sm">
+          {label('Üye Ol', 'Registrarse', 'Registrieren', 'Create Account')}
+        </a>
+      </div>
+    </div>
+  );
+
+  /* ── loading skeleton ────────────────────────────────────────────── */
+  if (authed === null) return (
+    <div className="space-y-4 animate-pulse">
+      {[1, 2, 3].map(i => <div key={i} className="h-12 glass rounded-xl border border-white/8" />)}
+    </div>
+  );
+
+  /* ── form ────────────────────────────────────────────────────────── */
   return (
-    <form onSubmit={handleSubmit} className="space-y-5">
+    <form onSubmit={submit} className="space-y-4">
+
       {/* Category */}
       <div>
         <label className="block text-xs font-mono uppercase tracking-widest text-ink-muted mb-1.5">
-          Category *
+          {label('Kategori', 'Categoría', 'Kategorie', 'Category')}
         </label>
-        <select
-          value={categoryId}
-          onChange={e => setCategoryId(e.target.value)}
-          required
-          className={cn(
-            'w-full bg-bg-card border border-white/10 rounded-xl px-4 py-3 text-ink',
-            'focus:outline-none focus:border-neon-cyan/60 focus:ring-1 focus:ring-neon-cyan/20 transition-colors'
-          )}
-        >
-          {categories.map(cat => {
-            const name = (cat as Record<string, unknown>)[`name_${locale}`] as string ?? cat.name_en;
-            return (
-              <option key={cat.id} value={cat.id}>
-                {cat.icon} {name}
-              </option>
-            );
-          })}
+        <select value={categoryId} onChange={e => setCat(e.target.value)} required className={FIELD}>
+          {categories.map(cat => (
+            <option key={cat.id} value={cat.id} style={{ background: '#0f1b24' }}>
+              {cat.icon} {(cat[`name_${locale}` as keyof typeof cat] as string) ?? cat.name_en}
+            </option>
+          ))}
         </select>
       </div>
 
       {/* Title */}
       <div>
         <label className="block text-xs font-mono uppercase tracking-widest text-ink-muted mb-1.5">
-          Title *
+          {label('Başlık', 'Título', 'Titel', 'Title')}
         </label>
         <input
           type="text"
@@ -117,83 +134,57 @@ export default function CreateThreadForm({ categories, locale, defaultCategory }
           onChange={e => setTitle(e.target.value)}
           maxLength={200}
           required
-          placeholder="Enter a clear, descriptive title..."
-          className={cn(
-            'w-full bg-bg-card border border-white/10 rounded-xl px-4 py-3 text-ink',
-            'placeholder:text-ink-muted/50 focus:outline-none focus:border-neon-cyan/60',
-            'focus:ring-1 focus:ring-neon-cyan/20 transition-colors'
-          )}
+          placeholder={label('Ne hakkında konuşmak istiyorsun?', '¿De qué quieres hablar?', 'Worüber möchtest du sprechen?', "What's on your mind?")}
+          className={FIELD}
         />
-        <p className="text-xs text-ink-muted mt-1 text-right">{title.length}/200</p>
+        <p className="text-[0.65rem] text-ink-muted mt-1 text-right tabular-nums">{title.length}/200</p>
       </div>
 
       {/* Body */}
       <div>
         <label className="block text-xs font-mono uppercase tracking-widest text-ink-muted mb-1.5">
-          Content *
+          {label('İçerik', 'Contenido', 'Inhalt', 'Content')}
         </label>
         <textarea
           value={body}
           onChange={e => setBody(e.target.value)}
           required
-          rows={10}
-          maxLength={50000}
-          placeholder="Write your post content here... Use two blank lines to separate paragraphs."
-          className={cn(
-            'w-full bg-bg-card border border-white/10 rounded-xl px-4 py-3 text-ink resize-y min-h-[200px]',
-            'placeholder:text-ink-muted/50 focus:outline-none focus:border-neon-cyan/60',
-            'focus:ring-1 focus:ring-neon-cyan/20 transition-colors'
+          rows={8}
+          maxLength={20000}
+          placeholder={label(
+            'Düşüncelerini paylaş. Boş satırla yeni paragraf açılır.',
+            'Comparte tus ideas. Una línea en blanco crea un nuevo párrafo.',
+            'Teile deine Gedanken. Leerzeile = neuer Absatz.',
+            'Share your thoughts. A blank line starts a new paragraph.'
           )}
+          className={cn(FIELD, 'resize-y min-h-[180px] leading-relaxed')}
         />
-        <p className="text-xs text-ink-muted mt-1 text-right">{body.length}/50000</p>
+        <p className="text-[0.65rem] text-ink-muted mt-1 text-right tabular-nums">{body.length}/20000</p>
       </div>
 
-      {/* Tags */}
-      <div>
-        <label className="block text-xs font-mono uppercase tracking-widest text-ink-muted mb-1.5">
-          Tags (max 5)
-        </label>
-        <div className="flex items-center gap-2 mb-2 flex-wrap">
-          {tags.map(tag => (
-            <span key={tag} className="flex items-center gap-1 rounded-full bg-neon-cyan/10 border border-neon-cyan/30 text-neon-cyan px-3 py-1 text-xs">
-              #{tag}
-              <button type="button" onClick={() => setTags(t => t.filter(x => x !== tag))} className="hover:text-red-400 ml-1">×</button>
-            </span>
-          ))}
-        </div>
-        {tags.length < 5 && (
-          <div className="flex gap-2">
-            <input
-              type="text"
-              value={tagInput}
-              onChange={e => setTagInput(e.target.value)}
-              onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addTag(); } }}
-              maxLength={30}
-              placeholder="Add a tag..."
-              className={cn(
-                'flex-1 bg-bg-card border border-white/10 rounded-xl px-4 py-2.5 text-sm text-ink',
-                'placeholder:text-ink-muted/50 focus:outline-none focus:border-neon-cyan/60 transition-colors'
-              )}
-            />
-            <button type="button" onClick={addTag} className="btn-ghost text-sm px-4 py-2">
-              Add
-            </button>
-          </div>
-        )}
-      </div>
-
+      {/* Error */}
       {error && (
         <div className="rounded-xl bg-red-500/10 border border-red-500/30 px-4 py-3 text-red-400 text-sm">
           {error}
         </div>
       )}
 
-      <div className="flex gap-3 pt-2">
-        <button type="submit" disabled={loading || !title.trim() || !body.trim()} className="btn-neon flex-1">
-          {loading ? 'Creating...' : 'Post Thread'}
+      {/* Actions */}
+      <div className="flex gap-3 pt-1">
+        <button
+          type="submit"
+          disabled={loading || !title.trim() || !body.trim()}
+          className="btn-neon flex-1 text-sm"
+        >
+          {loading ? (
+            <span className="flex items-center justify-center gap-2">
+              <span className="w-4 h-4 rounded-full border-2 border-bg/30 border-t-bg animate-spin" />
+              {label('Gönderiliyor...', 'Publicando...', 'Wird gepostet...', 'Posting...')}
+            </span>
+          ) : label('Paylaş', 'Publicar', 'Posten', 'Post Thread')}
         </button>
-        <a href={`/${locale}/${forumBase}`} className="btn-ghost px-6 py-3">
-          Cancel
+        <a href={`/${locale}/${fp}`} className="btn-ghost text-sm px-5 py-2.5">
+          {label('Vazgeç', 'Cancelar', 'Abbrechen', 'Cancel')}
         </a>
       </div>
     </form>

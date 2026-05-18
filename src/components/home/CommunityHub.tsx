@@ -3,6 +3,7 @@ import { formatDistanceToNow } from 'date-fns';
 import { forumPath, leaderboardPath } from '@/lib/paths';
 import type { Locale, ForumThread, UserProfile } from '@/types';
 import { getRankName } from '@/types';
+import AuthAwareCTA from '@/components/auth/AuthAwareCTA';
 
 interface Props { locale: Locale }
 
@@ -194,25 +195,46 @@ export default async function CommunityHub({ locale }: Props) {
                 </div>
               </div>
 
-              {/* Join CTA */}
-              <div
-                className="glass rounded-xl border border-neon-cyan/15 p-4 sm:p-5 text-center"
-                style={{ background: 'linear-gradient(135deg, rgba(93,242,255,0.04), rgba(255,125,102,0.04))' }}
-              >
-                <div className="text-3xl mb-2">🎮</div>
-                <h3 className="font-display text-lg tracking-wide text-neon-yellow mb-1">
-                  {locale === 'tr' ? 'Topluluğa Katıl' : locale === 'es' ? 'Únete a la Comunidad' : locale === 'de' ? 'Der Community beitreten' : 'Join the Community'}
-                </h3>
-                <p className="text-xs text-ink-muted mb-3 leading-relaxed">
-                  {locale === 'tr' ? 'Teoriler yaz · Tartış · XP kazan · Liderlik tablosuna çık'
-                  : locale === 'es' ? 'Publica teorías · Debate · Gana XP · Sube al ranking'
-                  : locale === 'de' ? 'Theorien posten · Diskutieren · XP verdienen · Rangliste erklimmen'
-                  : 'Post theories · Join discussions · Earn XP · Climb the leaderboard'}
-                </p>
-                <a href={`/${locale}/auth/register`} className="btn-neon text-sm py-2.5 block text-center">
-                  {locale === 'tr' ? 'Ücretsiz Hesap Oluştur' : locale === 'es' ? 'Crear Cuenta Gratis' : locale === 'de' ? 'Kostenloses Konto erstellen' : 'Create Free Account'}
-                </a>
-              </div>
+              {/* Join CTA — only shown when logged out */}
+              <AuthAwareCTA
+                locale={locale}
+                guestContent={
+                  <div
+                    className="glass rounded-xl border border-neon-cyan/15 p-4 sm:p-5 text-center"
+                    style={{ background: 'linear-gradient(135deg, rgba(93,242,255,0.04), rgba(255,125,102,0.04))' }}
+                  >
+                    <div className="text-3xl mb-2">🎮</div>
+                    <h3 className="font-display text-lg tracking-wide text-neon-yellow mb-1">
+                      {locale === 'tr' ? 'Topluluğa Katıl' : locale === 'es' ? 'Únete a la Comunidad' : locale === 'de' ? 'Der Community beitreten' : 'Join the Community'}
+                    </h3>
+                    <p className="text-xs text-ink-muted mb-3 leading-relaxed">
+                      {locale === 'tr' ? 'Teoriler yaz · Tartış · XP kazan · Liderlik tablosuna çık'
+                      : locale === 'es' ? 'Publica teorías · Debate · Gana XP · Sube al ranking'
+                      : locale === 'de' ? 'Theorien posten · Diskutieren · XP verdienen · Rangliste erklimmen'
+                      : 'Post theories · Join discussions · Earn XP · Climb the leaderboard'}
+                    </p>
+                    <a href={`/${locale}/auth/register`} className="btn-neon text-sm py-2.5 block text-center mb-2">
+                      {locale === 'tr' ? 'Ücretsiz Hesap Oluştur' : locale === 'es' ? 'Crear Cuenta Gratis' : locale === 'de' ? 'Kostenloses Konto erstellen' : 'Create Free Account'}
+                    </a>
+                    <a href={`/${locale}/auth/login`} className="text-xs text-neon-cyan hover:underline">
+                      {locale === 'tr' ? 'Zaten hesabın var mı? Giriş yap' : locale === 'es' ? '¿Ya tienes cuenta? Iniciar sesión' : locale === 'de' ? 'Schon Konto? Anmelden' : 'Already have an account? Sign in'}
+                    </a>
+                  </div>
+                }
+                authContent={
+                  <div className="glass rounded-xl border border-neon-cyan/15 p-4 text-center" style={{ background: 'linear-gradient(135deg, rgba(93,242,255,0.04), rgba(255,125,102,0.04))' }}>
+                    <div className="text-2xl mb-2">⚡</div>
+                    <p className="text-sm text-neon-yellow font-display tracking-wide mb-1">
+                      {locale === 'tr' ? 'Aktif Üyesin!' : locale === 'es' ? '¡Eres miembro activo!' : locale === 'de' ? 'Du bist aktives Mitglied!' : "You're an active member!"}
+                    </p>
+                    <div className="flex gap-2 mt-2">
+                      <a href={`/${locale}/${forumPath(locale)}/create`} className="btn-neon text-xs py-2 flex-1 text-center">
+                        {locale === 'tr' ? '+ Başlık Aç' : locale === 'es' ? '+ Nuevo Hilo' : locale === 'de' ? '+ Neuer Thread' : '+ New Thread'}
+                      </a>
+                    </div>
+                  </div>
+                }
+              />
             </div>
           </div>
         </div>

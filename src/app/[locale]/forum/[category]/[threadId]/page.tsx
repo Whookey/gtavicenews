@@ -1,15 +1,12 @@
-import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { formatDistanceToNow } from 'date-fns';
 import type { Metadata } from 'next';
 import { routing } from '@/i18n/routing';
-import { getThread, getThreadReplies, getForumCategory } from '@/lib/forum';
-import { getCurrentUser } from '@/lib/auth';
+import { getThread, getThreadReplies } from '@/lib/forum';
 import { SITE_URL } from '@/lib/seo';
 import VoteButtons from '@/components/forum/VoteButtons';
-import ReplyCard from '@/components/forum/ReplyCard';
-import ReplyEditor from '@/components/forum/ReplyEditor';
-import { getRankName, BADGES } from '@/types';
+import ThreadRepliesSection from '@/components/forum/ThreadRepliesSection';
+import { getRankName } from '@/types';
 import type { Locale } from '@/types';
 
 interface Props {
@@ -38,11 +35,10 @@ export default async function ThreadPage({ params }: Props) {
   if (!routing.locales.includes(locale as Locale)) notFound();
   const loc = locale as Locale;
 
-  const user = await getCurrentUser();
-
+  // Public read — no auth needed to view. Auth for posting handled client-side.
   const [thread, replies] = await Promise.all([
-    getThread(threadId, user?.id),
-    getThreadReplies(threadId, user?.id),
+    getThread(threadId),
+    getThreadReplies(threadId),
   ]);
 
   if (!thread) notFound();
@@ -177,57 +173,15 @@ export default async function ThreadPage({ params }: Props) {
             </div>
           </div>
 
-          {/* Replies */}
-          <section aria-label="Replies">
-            <h2 className="font-display text-2xl tracking-widest text-neon-cyan mb-5 uppercase">
-              Replies ({replies.length})
-            </h2>
-
-            {replies.length > 0 ? (
-              <div className="space-y-4 mb-8">
-                {replies.map(reply => (
-                  <ReplyCard
-                    key={reply.id}
-                    reply={reply}
-                    locale={loc}
-                    threadId={thread.id}
-                    isLocked={thread.is_locked}
-                  />
-                ))}
-              </div>
-            ) : (
-              <div className="glass rounded-xl p-8 border border-white/8 text-center mb-8">
-                <p className="text-2xl mb-2">💬</p>
-                <p className="text-ink-muted text-sm">No replies yet. Be the first to respond!</p>
-              </div>
-            )}
-
-            {/* Reply form */}
-            {!thread.is_locked ? (
-              user ? (
-                <div className="glass rounded-xl border border-white/10 p-5">
-                  <h3 className="font-display text-lg tracking-wide text-neon-yellow mb-4">Post a Reply</h3>
-                  <ReplyEditor
-                    threadId={thread.id}
-                    locale={loc}
-                    onSuccess={() => window.location.reload()}
-                  />
-                </div>
-              ) : (
-                <div className="glass rounded-xl border border-neon-cyan/20 p-6 text-center">
-                  <p className="text-ink-muted mb-4">Sign in to join the discussion</p>
-                  <div className="flex gap-3 justify-center">
-                    <a href={`/${loc}/auth/login?redirectTo=${encodeURIComponent(`/${loc}/${forumBase}/${category}/${threadId}`)}`} className="btn-ghost text-sm px-5 py-2">Sign In</a>
-                    <a href={`/${loc}/auth/register`} className="btn-neon text-sm px-5 py-2">Create Account</a>
-                  </div>
-                </div>
-              )
-            ) : (
-              <div className="glass rounded-xl border border-white/8 p-4 text-center text-sm text-ink-muted">
-                🔒 This thread is locked.
-              </div>
-            )}
-          </section>
+          {/* Replies — client component handles live updates */}
+          <ThreadRepliesSection
+            threadId={thread.id}
+            locale={loc}
+            isLocked={thread.is_locked}
+            initialReplies={replies}
+            categorySlug={category}
+            threadSlug={threadId}
+          />
         </div>
       </div>
     </>

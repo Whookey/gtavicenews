@@ -12,9 +12,17 @@ interface ThreadCardProps {
   compact?: boolean;
 }
 
+// Pure locale-based label lookups — no hardcoded English
+function L(locale: Locale, tr: string, es: string, de: string, en: string) {
+  return locale === 'tr' ? tr : locale === 'es' ? es : locale === 'de' ? de : en;
+}
+
 export default function ThreadCard({ thread, locale, categorySlug, showCategory, compact }: ThreadCardProps) {
   const author = thread.author;
   const href = `/${locale}/${forumPath(locale)}/${categorySlug}/${thread.id}`;
+
+  const pinnedLabel    = L(locale, 'Sabitlenmiş', 'Anclado',       'Angeheftet',   'Pinned');
+  const featuredLabel  = L(locale, 'Öne Çıkan',   'Destacado',     'Hervorgehoben','Featured');
 
   return (
     <article className={cn(
@@ -23,20 +31,20 @@ export default function ThreadCard({ thread, locale, categorySlug, showCategory,
       thread.is_pinned && 'border-neon-yellow/15',
       compact ? 'p-3' : 'p-4 sm:p-5',
     )}>
-      {/* Status badges */}
+      {/* Badges */}
       <div className="flex flex-wrap items-center gap-1.5 mb-2">
         {thread.is_pinned && (
           <span className="inline-flex items-center gap-1 rounded-full bg-neon-yellow/10 border border-neon-yellow/25 px-2 py-0.5 text-[0.58rem] font-mono tracking-widest text-neon-yellow uppercase">
-            📌 Pinned
+            📌 {pinnedLabel}
           </span>
         )}
         {thread.is_featured && (
           <span className="inline-flex items-center gap-1 rounded-full bg-neon-pink/10 border border-neon-pink/25 px-2 py-0.5 text-[0.58rem] font-mono tracking-widest text-neon-pink uppercase">
-            ⭐ Featured
+            ⭐ {featuredLabel}
           </span>
         )}
         {thread.is_locked && (
-          <span className="inline-flex items-center gap-1 rounded-full bg-white/5 border border-white/10 px-2 py-0.5 text-[0.58rem] font-mono tracking-widest text-ink-muted uppercase">
+          <span className="inline-flex items-center gap-1 rounded-full bg-white/5 border border-white/10 px-2 py-0.5 text-[0.58rem] font-mono tracking-widest text-ink-muted">
             🔒
           </span>
         )}
@@ -49,7 +57,8 @@ export default function ThreadCard({ thread, locale, categorySlug, showCategory,
               borderColor: `${thread.category.color}35`,
             }}
           >
-            {thread.category.icon} {thread.category[`name_${locale}` as keyof typeof thread.category] as string ?? thread.category.name_en}
+            {thread.category.icon}{' '}
+            {thread.category[`name_${locale}` as keyof typeof thread.category] as string ?? thread.category.name_en}
           </span>
         )}
         {thread.tags.slice(0, compact ? 1 : 3).map(tag => (
@@ -77,14 +86,13 @@ export default function ThreadCard({ thread, locale, categorySlug, showCategory,
             className="flex items-center gap-1.5 hover:text-neon-cyan transition-colors min-w-0"
           >
             {author.avatar_url ? (
-              <img src={author.avatar_url} alt="" className="w-4 h-4 rounded-full object-cover shrink-0" />
+              <img src={author.avatar_url} alt="" className="w-4 h-4 rounded-full object-cover shrink-0" loading="lazy" />
             ) : (
               <span className="w-4 h-4 rounded-full bg-neon-gradient flex items-center justify-center text-[0.5rem] font-bold text-bg shrink-0">
                 {(author.display_name ?? author.username)[0].toUpperCase()}
               </span>
             )}
             <span className="font-medium text-ink truncate max-w-[100px]">{author.display_name ?? author.username}</span>
-            <span className="text-neon-cyan shrink-0 hidden sm:inline">{getRankName(author.level)}</span>
           </a>
         )}
         <span className="shrink-0">·</span>
@@ -116,11 +124,6 @@ export default function ThreadCard({ thread, locale, categorySlug, showCategory,
           </svg>
           {thread.vote_score > 0 ? '+' : ''}{thread.vote_score}
         </span>
-        {!compact && (
-          <span className="ml-auto text-[0.65rem] hidden sm:block">
-            {formatDistanceToNow(new Date(thread.last_reply_at), { addSuffix: true })}
-          </span>
-        )}
       </div>
     </article>
   );

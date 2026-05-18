@@ -469,54 +469,145 @@
   }
 }
 
-/* ─── Performance ───────────────────────────────────────────────────── */
-/* Use transform for all animations — composited, no layout reflow */
+/* ══════════════════════════════════════════════════════════════════════
+   PERFORMANCE LAYER
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* GPU promotion for animated layers */
 .glass,
 .glass-strong,
-.card-news {
-  contain: paint;
+.card-news,
+.btn-neon,
+.btn-ghost {
+  isolation: isolate;
 }
 
-/* ─── Touch targets — minimum 44×44px ──────────────────────────────── */
+/* Contain layout/paint for repeated card components */
+.card-news {
+  contain: layout style paint;
+}
+
+/* Touch targets */
 button,
 [role="button"],
 a[href] {
   -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
 
-/* ─── Ticker animation — GPU-composited ─────────────────────────────── */
-/* Defined in tailwind config keyframes too; here for CSS-only fallback */
-.animate-ticker {
-  animation: ticker 32s linear infinite;
-  will-change: transform;
+/* ══════════════════════════════════════════════════════════════════════
+   SKELETON / SHIMMER
+   ══════════════════════════════════════════════════════════════════════ */
+@keyframes shimmer {
+  0%   { background-position: -200% center; }
+  100% { background-position:  200% center; }
 }
 
-/* ─── Mobile ─────────────────────────────────────────────────────────── */
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(255,255,255,0.04) 25%,
+    rgba(255,255,255,0.10) 50%,
+    rgba(255,255,255,0.04) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.6s ease-in-out infinite;
+  border-radius: 0.625rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+    background: rgba(255,255,255,0.06);
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   REDUCED MOTION
+   ══════════════════════════════════════════════════════════════════════ */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  html { scroll-behavior: auto; }
+  .stagger-letter { opacity: 1 !important; transform: none !important; }
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   MOBILE OPTIMIZATIONS  (max-width: 767px)
+   ══════════════════════════════════════════════════════════════════════ */
 @media (max-width: 767px) {
-  .grid-bg { background-size: 72px 72px; }
-  .scanlines { opacity: 0.25; }
+  /* Reduce grid complexity */
+  .grid-bg { background-size: 80px 80px; }
+  .scanlines { display: none; } /* removed on mobile — pure paint cost */
 
-  /* No hover lifts on touch */
-  .card-news:hover { transform: none; }
-  .btn-neon:hover  { transform: none; }
-  .btn-ghost:hover { transform: none; }
+  /* Disable expensive hover effects on touch devices */
+  .card-news:hover { transform: none !important; box-shadow: none !important; }
+  .btn-neon:hover  { transform: none !important; }
+  .btn-ghost:hover { transform: none !important; }
+  .card-news:hover .card-image { transform: none !important; }
 
-  /* Prevent text overflow on mobile */
+  /* Simplify glass on mobile — backdrop-filter is VERY expensive */
+  .glass,
+  .glass-strong {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: rgba(15, 27, 36, 0.95) !important;
+  }
+
+  /* Typography */
   .article-prose { font-size: 1rem; line-height: 1.75; }
-  .article-prose h2 { font-size: 1.6rem; }
-  .article-prose h3 { font-size: 1.3rem; }
+  .article-prose h2 { font-size: 1.5rem; }
+  .article-prose h3 { font-size: 1.25rem; }
 
-  /* Safe tap area for nav links */
+  /* Nav */
   .nav-link { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+
+  /* Scrollbar hidden on mobile */
+  ::-webkit-scrollbar { width: 0; height: 0; }
 }
 
-/* ─── Flicker animation ─────────────────────────────────────────────── */
+/* ══════════════════════════════════════════════════════════════════════
+   DESKTOP GLASS (only apply expensive filter on capable devices)
+   ══════════════════════════════════════════════════════════════════════ */
+@media (min-width: 768px) {
+  .glass {
+    backdrop-filter: blur(12px) saturate(130%);
+    -webkit-backdrop-filter: blur(12px) saturate(130%);
+  }
+  .glass-strong {
+    backdrop-filter: blur(16px) saturate(145%);
+    -webkit-backdrop-filter: blur(16px) saturate(145%);
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   ANIMATIONS
+   ══════════════════════════════════════════════════════════════════════ */
+@keyframes livePulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%       { opacity: 0.55; transform: scale(1.25); }
+}
+
 @keyframes flicker {
   0%, 94%, 100% { opacity: 1; }
-  95%           { opacity: 0.85; }
-  96%           { opacity: 1; }
-  97%           { opacity: 0.9; }
+  95%           { opacity: 0.88; }
+  97%           { opacity: 0.92; }
 }
+
+.animate-flicker {
+  animation: flicker 6s ease-in-out infinite;
+}
+
+/* scrollbar-hide utility */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-hide::-webkit-scrollbar { display: none; }
 
 .animate-flicker {
   animation: flicker 6s ease-in-out infinite;

@@ -10,13 +10,15 @@ const bebasNeue = Bebas_Neue({
   weight: '400',
   variable: '--font-display',
   display: 'swap',
+  preload: true,
 });
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ['latin'],
-  weight: ['300', '400', '500', '600', '700'],
+  weight: ['400', '500', '600', '700'],
   variable: '--font-sans',
   display: 'swap',
+  preload: true,
 });
 
 const ibmPlexMono = IBM_Plex_Mono({
@@ -24,6 +26,7 @@ const ibmPlexMono = IBM_Plex_Mono({
   weight: ['400', '500'],
   variable: '--font-mono',
   display: 'swap',
+  preload: false, // mono is not LCP-critical
 });
 
 export const metadata: Metadata = {
@@ -48,6 +51,10 @@ export const metadata: Metadata = {
     apple: '/apple-touch-icon.png',
   },
   manifest: '/site.webmanifest',
+  // Hint browser to preconnect to Supabase for faster API calls
+  other: {
+    'link-rel-preconnect-supabase': 'https://jnzgazqzmwzijeyyuutq.supabase.co',
+  },
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
@@ -61,6 +68,17 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       suppressHydrationWarning
       className={`${bebasNeue.variable} ${spaceGrotesk.variable} ${ibmPlexMono.variable}`}
     >
+      <head>
+        {/* Preconnect to speed up font & asset delivery */}
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link rel="preconnect" href="https://jnzgazqzmwzijeyyuutq.supabase.co" />
+        {/* Prevent FOUC on dark theme */}
+        <meta name="theme-color" content="#08131a" />
+        <meta name="color-scheme" content="dark" />
+        {/* Viewport: prevent auto-zoom on iOS inputs */}
+        <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover" />
+      </head>
       <body className="font-sans min-h-screen flex flex-col antialiased">
         <a
           href="#main-content"
@@ -68,7 +86,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         >
           Skip to content
         </a>
-        {/* Page transition loading bar — Suspense needed for useSearchParams */}
         <Suspense fallback={null}>
           <PageProgress />
         </Suspense>

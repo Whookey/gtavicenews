@@ -94,7 +94,7 @@ export default function ReplyCard({ reply, locale, threadId, isLocked, depth = 0
           )}
           {reply.is_accepted && (
             <span className="ml-auto text-xs text-emerald-400 flex items-center gap-1 shrink-0">
-              ✓ Best Answer
+              ✓ {locale === 'tr' ? 'En İyi Yanıt' : locale === 'es' ? 'Mejor Respuesta' : locale === 'de' ? 'Beste Antwort' : 'Best Answer'}
             </span>
           )}
         </div>

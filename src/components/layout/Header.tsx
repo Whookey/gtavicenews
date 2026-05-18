@@ -68,18 +68,25 @@ export default function Header({ locale, user: initialUser }: HeaderProps) {
     return () => document.removeEventListener('mousedown', handleClick);
   }, []);
 
-  // Hydrate auth state on client
+  // Hydrate auth state from client — getSession() reads localStorage, no network cost
   useEffect(() => {
     const sb = createClient();
-    sb.auth.getSession().then(({ data: { session } }) => {
-      if (session?.user) {
-        sb.from('profiles').select('*').eq('id', session.user.id).single().then(({ data }) => {
-          if (data) setUser(data as UserProfile);
-        });
-      } else {
-        setUser(null);
-      }
+
+    const syncUser = async (userId: string | null) => {
+      if (!userId) { setUser(null); return; }
+      const { data } = await sb.from('profiles').select('*').eq('id', userId).single();
+      if (data) setUser(data as UserProfile);
+    };
+
+    // Initial check
+    sb.auth.getSession().then(({ data: { session } }) => syncUser(session?.user?.id ?? null));
+
+    // Live updates (login/logout in other tabs)
+    const { data: { subscription } } = sb.auth.onAuthStateChange((_event, session) => {
+      syncUser(session?.user?.id ?? null);
     });
+
+    return () => subscription.unsubscribe();
   }, []);
 
   async function handleSignOut() {

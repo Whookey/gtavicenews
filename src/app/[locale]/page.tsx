@@ -5,7 +5,7 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { routing } from '@/i18n/routing';
 import { buildWebsiteSchema, SITE_URL } from '@/lib/seo';
-import { forumPath, theoriesPath, leaderboardPath, newsPath } from '@/lib/paths';
+import { forumPath, leaderboardPath, newsPath } from '@/lib/paths';
 import Hero from '@/components/home/Hero';
 import CommunityHub from '@/components/home/CommunityHub';
 import type { Locale } from '@/types';
@@ -49,64 +49,108 @@ export default async function HomePage({ params }: HomePageProps) {
   if (!routing.locales.includes(locale as Locale)) notFound();
   const loc = locale as Locale;
 
+  const t = await getTranslations({ locale: loc });
   const jsonLd = buildWebsiteSchema(loc);
+
   const fp = forumPath(loc);
-  const tp = theoriesPath(loc);
   const lp = leaderboardPath(loc);
   const np = newsPath(loc);
 
+  // All feature card strings from translation system
   const featureCards = [
     {
       href: `/${loc}/${fp}`,
       icon: '💬',
       color: '#5df2ff',
-      title: loc === 'tr' ? 'Topluluk Forumu' : loc === 'es' ? 'Foro Comunitario' : loc === 'de' ? 'Community-Forum' : 'Community Forum',
-      desc: loc === 'tr' ? 'GTA VI hakkında her şeyi tartış. 8 farklı kategori.' : loc === 'es' ? 'Discute todo sobre GTA VI. 8 categorías.' : loc === 'de' ? 'Diskutiere alles über GTA VI. 8 Kategorien.' : 'Discuss everything GTA VI. 8 categories covering every topic.',
+      title: t('nav.forum'),
+      desc: t('forum.subtitle'),
     },
     {
-      href: `/${loc}/${tp}`,
-      icon: '🔍',
-      color: '#ffd37a',
-      title: loc === 'tr' ? 'Teori Merkezi' : loc === 'es' ? 'Centro de Teorías' : loc === 'de' ? 'Theorie-Hub' : 'Theory Hub',
-      desc: loc === 'tr' ? 'Teorini paylaş. Community inanılırlık oylaması yapar.' : loc === 'es' ? 'Publica tu teoría. La comunidad vota la credibilidad.' : loc === 'de' ? 'Teile deine Theorie. Community stimmt über Glaubwürdigkeit ab.' : 'Post your theory. Community votes on credibility. Best theories rise to top.',
-    },
-    {
-      href: `/${loc}/trailer`,
-      icon: '🎬',
+      href: `/${loc}/${fp}/leaks`,
+      icon: '📡',
       color: '#ff7d66',
-      title: loc === 'tr' ? 'Fragman Analizörü' : loc === 'es' ? 'Analizador de Tráiler' : loc === 'de' ? 'Trailer-Analyzer' : 'Trailer Analyzer',
-      desc: loc === 'tr' ? 'GTA VI fragmanlarını kare kare analiz et. Gizli detayları bul.' : loc === 'es' ? 'Analiza los tráilers de GTA VI fotograma a fotograma.' : loc === 'de' ? 'GTA VI Trailer Bild für Bild analysieren. Versteckte Details finden.' : 'Frame-by-frame GTA VI trailer analysis. Find hidden details.',
+      title: t('categories.leaks'),
+      desc: loc === 'tr' ? 'Sızıntıları, dedikodları ve içeriden gelen bilgileri tartış.'
+        : loc === 'es' ? 'Discute filtraciones, rumores e información privilegiada.'
+        : loc === 'de' ? 'Diskutiere Leaks, Gerüchte und Insider-Informationen.'
+        : 'Discuss leaks, rumors and insider information.',
     },
     {
       href: `/${loc}/${lp}`,
       icon: '🏆',
       color: '#ffd37a',
-      title: loc === 'tr' ? 'Liderlik Tablosu' : loc === 'es' ? 'Clasificación' : loc === 'de' ? 'Bestenliste' : 'Leaderboard',
-      desc: loc === 'tr' ? 'XP kazan, seviyeleri atla, Vice Legend ol.' : loc === 'es' ? 'Gana XP, sube de nivel, conviértete en Vice Legend.' : loc === 'de' ? 'XP verdienen, Level aufsteigen, Vice Legend werden.' : 'Earn XP, level up, become Vice Legend. Top community members.',
+      title: t('nav.leaderboard'),
+      desc: loc === 'tr' ? 'XP kazan, seviyeleri atla, Vice Legend ol.'
+        : loc === 'es' ? 'Gana XP, sube de nivel, conviértete en Vice Legend.'
+        : loc === 'de' ? 'XP verdienen, Level aufsteigen, Vice Legend werden.'
+        : 'Earn XP, level up, become Vice Legend.',
+    },
+    {
+      href: `/${loc}/trailer`,
+      icon: '🎬',
+      color: '#a78bfa',
+      title: loc === 'tr' ? 'Fragman Analizörü' : loc === 'es' ? 'Analizador de Tráiler' : loc === 'de' ? 'Trailer-Analyzer' : 'Trailer Analyzer',
+      desc: loc === 'tr' ? 'GTA VI fragmanlarını kare kare analiz et.'
+        : loc === 'es' ? 'Analiza los tráilers de GTA VI fotograma a fotograma.'
+        : loc === 'de' ? 'GTA VI Trailer Bild für Bild analysieren.'
+        : 'Frame-by-frame GTA VI trailer analysis.',
     },
     {
       href: `/${loc}/auth/register`,
       icon: '⚡',
-      color: '#a78bfa',
-      title: loc === 'tr' ? 'XP & Rozetler Kazan' : loc === 'es' ? 'Gana XP y Medallas' : loc === 'de' ? 'XP & Badges verdienen' : 'Earn XP & Badges',
-      desc: loc === 'tr' ? 'Gönderi paylaş, teori yaz, oy ver — her şey XP kazandırır.' : loc === 'es' ? 'Publica, escribe teorías, vota — todo da XP.' : loc === 'de' ? 'Posten, Theorien schreiben, abstimmen — alles gibt XP.' : 'Post, write theories, vote — everything earns XP and badges.',
+      color: '#22c55e',
+      title: loc === 'tr' ? 'XP & Rozet Kazan' : loc === 'es' ? 'Gana XP y Medallas' : loc === 'de' ? 'XP & Badges verdienen' : 'Earn XP & Badges',
+      desc: loc === 'tr' ? 'Gönderi paylaş, yorum yap, oy ver — her şey XP kazandırır.'
+        : loc === 'es' ? 'Publica, comenta, vota — todo da XP.'
+        : loc === 'de' ? 'Posten, kommentieren, abstimmen — alles gibt XP.'
+        : 'Post, comment, vote — everything earns XP and badges.',
     },
     {
       href: `/${loc}/${np}`,
-      icon: '📡',
-      color: '#22c55e',
-      title: loc === 'tr' ? 'Son Dakika Haberler' : loc === 'es' ? 'Últimas Noticias' : loc === 'de' ? 'Aktuelle Nachrichten' : 'Breaking News',
-      desc: loc === 'tr' ? 'Rockstar duyuruları, sızıntılar, her şey güncel.' : loc === 'es' ? 'Anuncios de Rockstar, filtraciones — siempre actualizado.' : loc === 'de' ? 'Rockstar-Ankündigungen, Leaks — immer aktuell.' : 'Official Rockstar announcements, leaks, GTA VI coverage.',
+      icon: '🗞️',
+      color: '#ff7d66',
+      title: t('nav.news'),
+      desc: loc === 'tr' ? 'Resmi Rockstar duyuruları, sızıntılar ve haberler.'
+        : loc === 'es' ? 'Anuncios oficiales de Rockstar, filtraciones y noticias.'
+        : loc === 'de' ? 'Offizielle Rockstar-Ankündigungen, Leaks und News.'
+        : 'Official Rockstar announcements, leaks and GTA VI news.',
     },
   ];
 
   const rankLadder = [
-    { name: loc === 'tr' ? 'Sokak Acemi' : 'Street Rookie',           color: '#c5d0d7' },
-    { name: loc === 'tr' ? 'Vice Gezgini' : loc === 'es' ? 'Explorador Vice' : loc === 'de' ? 'Vice Wanderer' : 'Vice Wanderer', color: '#a78bfa' },
-    { name: loc === 'tr' ? 'Teori Şahini' : loc === 'es' ? 'Cazador Teorías' : loc === 'de' ? 'Theorie-Falke' : 'Theory Hawk',  color: '#5df2ff' },
-    { name: loc === 'tr' ? 'Rockstar Dedektif' : loc === 'es' ? 'Detective Rockstar' : loc === 'de' ? 'Rockstar-Detektiv' : 'Rockstar Detective', color: '#ffd37a' },
-    { name: loc === 'tr' ? 'Vice Efsanesi' : loc === 'es' ? 'Leyenda Vice' : loc === 'de' ? 'Vice-Legende' : 'Vice Legend',     color: '#ff7d66' },
+    {
+      name: loc === 'tr' ? 'Sokak Acemi' : loc === 'es' ? 'Principiante' : loc === 'de' ? 'Einsteiger' : 'Street Rookie',
+      color: '#c5d0d7',
+    },
+    {
+      name: loc === 'tr' ? 'Vice Gezgini' : loc === 'es' ? 'Explorador Vice' : loc === 'de' ? 'Vice Wanderer' : 'Vice Wanderer',
+      color: '#a78bfa',
+    },
+    {
+      name: loc === 'tr' ? 'Teori Şahini' : loc === 'es' ? 'Cazador Teorías' : loc === 'de' ? 'Theorie-Falke' : 'Theory Hawk',
+      color: '#5df2ff',
+    },
+    {
+      name: loc === 'tr' ? 'Rockstar Dedektif' : loc === 'es' ? 'Detective Rockstar' : loc === 'de' ? 'Rockstar-Detektiv' : 'Rockstar Detective',
+      color: '#ffd37a',
+    },
+    {
+      name: loc === 'tr' ? 'Vice Efsanesi' : loc === 'es' ? 'Leyenda Vice' : loc === 'de' ? 'Vice-Legende' : 'Vice Legend',
+      color: '#ff7d66',
+    },
   ];
+
+  const sectionTitle   = loc === 'tr' ? 'Her Şey Tek Yerde' : loc === 'es' ? 'Todo en un Lugar' : loc === 'de' ? 'Alles an einem Ort' : 'Everything in One Place';
+  const earnRankTitle  = loc === 'tr' ? 'RÜTBENI KAZAN' : loc === 'es' ? 'GANA TU RANGO' : loc === 'de' ? 'VERDIENE DEINEN RANG' : 'EARN YOUR RANK';
+  const earnRankDesc   = loc === 'tr'
+    ? 'Her gönderi, yorum ve oy XP kazandırır. 10 rütbeyi geç ve Vice Legend ol.'
+    : loc === 'es'
+    ? 'Cada publicación, comentario y voto da XP. Sube 10 rangos y conviértete en Vice Legend.'
+    : loc === 'de'
+    ? 'Jeder Post, Kommentar und jede Abstimmung gibt XP. Steige 10 Ränge auf und werde Vice Legend.'
+    : 'Every post, comment, and vote earns XP. Climb 10 ranks on your path to Vice Legend.';
+  const startEarningLabel = loc === 'tr' ? 'XP Kazanmaya Başla' : loc === 'es' ? 'Empezar a Ganar XP' : loc === 'de' ? 'XP verdienen starten' : 'Start Earning XP';
+  const exploreLabel   = loc === 'tr' ? 'Keşfet →' : loc === 'es' ? 'Explorar →' : loc === 'de' ? 'Entdecken →' : 'Explore →';
 
   return (
     <>
@@ -115,11 +159,11 @@ export default async function HomePage({ params }: HomePageProps) {
       <Hero locale={loc} />
       <CommunityHub locale={loc} />
 
-      {/* Platform features */}
+      {/* Platform features — no theories section, only forum-focused */}
       <section className="py-12 sm:py-16 border-t border-white/6">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <h2 className="font-display text-2xl sm:text-3xl tracking-widest text-neon-cyan uppercase mb-6 sm:mb-8 text-center">
-            {loc === 'tr' ? 'Her Şey Tek Yerde' : loc === 'es' ? 'Todo en un Lugar' : loc === 'de' ? 'Alles an einem Ort' : 'Everything in One Place'}
+            {sectionTitle}
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
             {featureCards.map(card => (
@@ -137,7 +181,10 @@ export default async function HomePage({ params }: HomePageProps) {
                 <h3 className="font-display text-lg tracking-wide mb-1.5" style={{ color: card.color }}>
                   {card.title}
                 </h3>
-                <p className="text-sm text-ink-muted leading-relaxed">{card.desc}</p>
+                <p className="text-sm text-ink-muted leading-relaxed mb-2">{card.desc}</p>
+                <span className="text-xs font-mono tracking-wider text-ink-muted group-hover:text-neon-cyan transition-colors">
+                  {exploreLabel}
+                </span>
               </a>
             ))}
           </div>
@@ -152,13 +199,10 @@ export default async function HomePage({ params }: HomePageProps) {
             style={{ background: 'linear-gradient(135deg, rgba(255,211,122,0.04) 0%, rgba(93,242,255,0.04) 100%)' }}
           >
             <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl tracking-widest text-neon-yellow mb-2">
-              {loc === 'tr' ? 'RÜTBENI KAZAN' : loc === 'es' ? 'GANA TU RANGO' : loc === 'de' ? 'VERDIENE DEINEN RANG' : 'EARN YOUR RANK'}
+              {earnRankTitle}
             </h2>
             <p className="text-ink-muted max-w-md mx-auto mb-6 text-sm leading-relaxed">
-              {loc === 'tr' ? 'Her gönderi, teori ve oy XP kazandırır. 10 rütbeyi geç ve Vice Legend ol.'
-              : loc === 'es' ? 'Cada publicación, teoría y voto da XP. Sube 10 rangos y conviértete en Vice Legend.'
-              : loc === 'de' ? 'Jeder Post, jede Theorie und jede Abstimmung gibt XP. Steige 10 Ränge auf und werde Vice Legend.'
-              : 'Every post, theory, and vote earns XP. Climb 10 ranks on your path to Vice Legend.'}
+              {earnRankDesc}
             </p>
             <div className="flex items-center justify-center gap-1.5 sm:gap-2 flex-wrap mb-6">
               {rankLadder.map((rank, i) => (
@@ -174,7 +218,7 @@ export default async function HomePage({ params }: HomePageProps) {
               ))}
             </div>
             <a href={`/${loc}/auth/register`} className="btn-neon inline-block">
-              {loc === 'tr' ? 'XP Kazanmaya Başla' : loc === 'es' ? 'Empezar a Ganar XP' : loc === 'de' ? 'XP verdienen starten' : 'Start Earning XP'}
+              {startEarningLabel}
             </a>
           </div>
         </div>
