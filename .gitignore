@@ -3,10 +3,18 @@ node_modules/
 .pnp/
 .pnp.js
 
-# Astro / Vite
+# Next.js build output
+.next/
+out/
+build/
+
+# Astro / Vite (legacy)
 .astro/
 dist/
 .vite/
+
+# Supabase temp files
+supabase/.temp/
 
 # Logs
 *.log
@@ -15,7 +23,7 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
-# Environment
+# Environment — NEVER commit secrets
 .env
 .env.local
 .env.development.local
@@ -41,3 +49,6 @@ $RECYCLE.BIN/
 # TS build artifacts
 *.tsbuildinfo
 .cache/
+
+# Vercel
+.vercel/
