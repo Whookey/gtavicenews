@@ -10,39 +10,46 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "next": "^15.3.2",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0",
-    "next-intl": "^3.26.3",
-    "@supabase/supabase-js": "^2.45.4",
     "@supabase/ssr": "^0.5.2",
+    "@supabase/supabase-js": "^2.45.4",
+    "clsx": "^2.1.1",
+    "date-fns": "^3.6.0",
     "framer-motion": "^11.18.2",
     "gray-matter": "^4.0.3",
+    "lucide-react": "^0.454.0",
+    "next": "^15.3.2",
+    "next-intl": "^3.26.3",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "reading-time": "^1.5.0",
     "remark": "^15.0.1",
     "remark-gfm": "^4.0.1",
     "remark-html": "^16.0.1",
-    "reading-time": "^1.5.0",
-    "date-fns": "^3.6.0",
-    "lucide-react": "^0.454.0",
-    "clsx": "^2.1.1",
     "tailwind-merge": "^2.5.2",
     "zod": "^3.23.8"
   },
   "devDependencies": {
+    "@netlify/plugin-nextjs": "^5.15.11",
     "@types/node": "^20.17.6",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
-    "typescript": "^5.6.3",
-    "tailwindcss": "^3.4.15",
     "autoprefixer": "^10.4.20",
-    "postcss": "^8.4.49",
     "eslint": "^9.13.0",
-    "eslint-config-next": "^15.3.2"
+    "eslint-config-next": "^15.3.2",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.15",
+    "typescript": "^5.6.3"
   },
   "engines": {
     "node": ">=18.17.1"
   },
-  "keywords": ["gta6", "gta-6", "vice-city", "rockstar-games", "gaming-news"],
+  "keywords": [
+    "gta6",
+    "gta-6",
+    "vice-city",
+    "rockstar-games",
+    "gaming-news"
+  ],
   "author": "GTAViceNews Team",
   "license": "MIT"
 }

@@ -1,29 +1,27 @@
+# ─── Next.js on Netlify ────────────────────────────────────────────────────
 [build]
   command = "npm run build"
-  publish = "dist"
+  publish = ".next"
 
 [build.environment]
   NODE_VERSION = "20"
-  NPM_FLAGS = "--no-audit --no-fund"
+  NPM_FLAGS   = "--no-audit --no-fund"
 
-# Force www → non-www redirect (canonical host).
+# Netlify Next.js Runtime — handles SSR, API routes, ISR automatically
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
+
+# ─── Redirects ─────────────────────────────────────────────────────────────
+# www → non-www (canonical host)
 [[redirects]]
-  from = "https://www.gtavicenews.com/*"
-  to = "https://gtavicenews.com/:splat"
+  from   = "https://www.gtavicenews.com/*"
+  to     = "https://gtavicenews.com/:splat"
   status = 301
-  force = true
+  force  = true
 
-# Root redirect handled by /index.html (auto language detection).
-
-# Locale-specific 404 fallback to global WASTED page.
-[[redirects]]
-  from = "/*"
-  to = "/404"
-  status = 404
-
-# Long-term cache for static assets.
+# ─── Security & cache headers ──────────────────────────────────────────────
 [[headers]]
-  for = "/_astro/*"
+  for = "/_next/static/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
 
@@ -35,8 +33,8 @@
 [[headers]]
   for = "/*.svg"
   [headers.values]
-    Cache-Control = "public, max-age=86400"
-    Content-Type = "image/svg+xml"
+    Cache-Control   = "public, max-age=86400"
+    Content-Type    = "image/svg+xml"
 
 [[headers]]
   for = "/*.png"
@@ -48,22 +46,10 @@
   [headers.values]
     Cache-Control = "public, max-age=2592000"
 
-# Sensible security headers.
 [[headers]]
   for = "/*"
   [headers.values]
     X-Content-Type-Options = "nosniff"
-    X-Frame-Options = "DENY"
-    Referrer-Policy = "strict-origin-when-cross-origin"
-    Permissions-Policy = "geolocation=(), camera=(), microphone=()"
-
-# RSS / sitemap MIME types.
-[[headers]]
-  for = "/*/rss.xml"
-  [headers.values]
-    Content-Type = "application/rss+xml; charset=UTF-8"
-
-[[headers]]
-  for = "/sitemap-index.xml"
-  [headers.values]
-    Content-Type = "application/xml; charset=UTF-8"
+    X-Frame-Options        = "DENY"
+    Referrer-Policy        = "strict-origin-when-cross-origin"
+    Permissions-Policy     = "geolocation=(), camera=(), microphone=()"

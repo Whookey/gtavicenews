@@ -3,11 +3,14 @@ import type { Article, ArticleSource, DbArticleRow, DbGuideRow, Locale, Section 
 
 // ─── Supabase client (server-side, uses anon key — RLS handles access) ────
 function getClient() {
-  return createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    { auth: { persistSession: false } }
-  );
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !key) throw new Error('Supabase env vars not configured');
+  return createClient(url, key, { auth: { persistSession: false } });
+}
+
+function isConfigured(): boolean {
+  return Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
 }
 
 // ─── Estimate reading time from HTML content ──────────────────────────────
@@ -78,6 +81,7 @@ function dbGuideToArticle(row: DbGuideRow): Article {
 // ─── Public API ───────────────────────────────────────────────────────────
 
 export async function getArticlesByLocale(section: Section, locale: Locale): Promise<Article[]> {
+  if (!isConfigured()) return [];
   const sb = getClient();
 
   if (section === 'news') {
@@ -108,6 +112,7 @@ export async function getArticleBySlug(
   locale: Locale,
   slug: string
 ): Promise<Article | null> {
+  if (!isConfigured()) return null;
   const sb = getClient();
 
   if (section === 'news') {
@@ -136,6 +141,7 @@ export async function getArticleBySlug(
 }
 
 export async function getFeaturedArticle(locale: Locale): Promise<Article | null> {
+  if (!isConfigured()) return null;
   const sb = getClient();
 
   // Prefer official trust_label, then any published article
@@ -178,6 +184,7 @@ export async function getRelatedArticles(
 }
 
 export async function getAllSlugs(section: Section): Promise<{ locale: Locale; slug: string }[]> {
+  if (!isConfigured()) return [];
   const sb = getClient();
   const table = section === 'news' ? 'articles' : 'guides';
 
