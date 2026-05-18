@@ -54,16 +54,12 @@ export default function AdminDashboard() {
     setRunning(true);
     setRunResult('');
     try {
-      const secret = process.env.NEXT_PUBLIC_CRON_SECRET ?? '';
-      const res = await fetch('/api/pipeline/run', {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${secret}` },
-      });
+      const res = await fetch('/api/admin/pipeline/trigger', { method: 'POST' });
       const data = await res.json();
       if (res.ok) {
         setRunResult(`✅ Tamamlandı: ${data.articlesFound} makale bulundu, ${data.autoPublished} otomatik yayınlandı, ${data.sentToReview} incelemeye gönderildi`);
       } else {
-        setRunResult(`❌ Hata: ${data.error}`);
+        setRunResult(`❌ Hata: ${data.error ?? data.message}`);
       }
       loadData();
     } catch (e) {

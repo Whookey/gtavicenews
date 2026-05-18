@@ -228,8 +228,14 @@ export default async function CommunityHub({ locale }: Props) {
                       {locale === 'tr' ? 'Aktif Üyesin!' : locale === 'es' ? '¡Eres miembro activo!' : locale === 'de' ? 'Du bist aktives Mitglied!' : "You're an active member!"}
                     </p>
                     <div className="flex gap-2 mt-2">
-                      <a href={`/${locale}/${forumPath(locale)}/create`} className="btn-neon text-xs py-2 flex-1 text-center">
-                        {locale === 'tr' ? '+ Başlık Aç' : locale === 'es' ? '+ Nuevo Hilo' : locale === 'de' ? '+ Neuer Thread' : '+ New Thread'}
+                      <a
+                        href={`/${locale}/${locale === 'tr' ? 'teoriler' : locale === 'es' ? 'teorias' : locale === 'de' ? 'theorien' : 'theories'}`}
+                        className="btn-neon text-xs py-2 flex-1 text-center"
+                      >
+                        🔍 {locale === 'tr' ? 'Teoriler' : locale === 'es' ? 'Teorías' : locale === 'de' ? 'Theorien' : 'Theories'}
+                      </a>
+                      <a href={`/${locale}/${forumPath(locale)}/create`} className="btn-ghost text-xs py-2 flex-1 text-center">
+                        + {locale === 'tr' ? 'Başlık Aç' : locale === 'es' ? 'Nuevo Hilo' : locale === 'de' ? 'Thread' : 'New Thread'}
                       </a>
                     </div>
                   </div>

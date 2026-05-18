@@ -215,11 +215,11 @@ export default function Header({ locale, user: initialUser }: HeaderProps) {
                         <div className="text-xs text-ink-muted mt-0.5">{user.xp.toLocaleString()} XP</div>
                       </div>
                       {[
-                        { href: `/${locale}/profile/${user.username}`, label: '👤 My Profile' },
-                        { href: `/${locale}/profile/${user.username}/edit`, label: '⚙️ Settings' },
-                        { href: `/${locale}/${forumBase}/create`, label: '✍️ New Thread' },
-                        { href: `/${locale}/${theoriesBase}/create`, label: '🔍 Submit Theory' },
-                        { href: `/${locale}/${leaderboardBase}`, label: '🏆 Leaderboard' },
+                        { href: `/${locale}/profile/${user.username}`, label: `👤 ${t('auth.myProfile')}` },
+                        { href: `/${locale}/profile/${user.username}/edit`, label: `⚙️ ${t('auth.settings')}` },
+                        { href: `/${locale}/${forumBase}/create`, label: `✍️ ${t('forum.newThread')}` },
+                        { href: `/${locale}/${theoriesBase}/create`, label: `🔍 ${t('theories.newTheory')}` },
+                        { href: `/${locale}/${leaderboardBase}`, label: `🏆 ${t('nav.leaderboard')}` },
                       ].map(link => (
                         <a key={link.href} href={link.href} className="block px-4 py-2.5 text-sm text-ink hover:text-neon-yellow hover:bg-white/4 transition-colors">
                           {link.label}
@@ -227,7 +227,7 @@ export default function Header({ locale, user: initialUser }: HeaderProps) {
                       ))}
                       <div className="border-t border-white/8">
                         <button onClick={handleSignOut} className="w-full text-left px-4 py-2.5 text-sm text-ink-muted hover:text-red-400 hover:bg-red-500/5 transition-colors">
-                          🚪 Sign Out
+                          🚪 {t('auth.signOut')}
                         </button>
                       </div>
                     </div>
@@ -339,12 +339,12 @@ export default function Header({ locale, user: initialUser }: HeaderProps) {
                   <div className="text-xs text-neon-cyan">Lv.{user.level} · {user.xp.toLocaleString()} XP</div>
                 </div>
               </a>
-              <button onClick={handleSignOut} className="btn-ghost w-full text-sm py-2">Sign Out</button>
+              <button onClick={handleSignOut} className="btn-ghost w-full text-sm py-2">{t('auth.signOut')}</button>
             </div>
           ) : (
             <div className="mt-auto flex flex-col gap-2">
-              <a href={`/${locale}/auth/register`} className="btn-neon text-center">Create Account</a>
-              <a href={`/${locale}/auth/login`} className="btn-ghost text-center">Sign In</a>
+              <a href={`/${locale}/auth/register`} className="btn-neon text-center">{t('auth.createAccount')}</a>
+              <a href={`/${locale}/auth/login`} className="btn-ghost text-center">{t('auth.signIn')}</a>
             </div>
           )}
         </div>

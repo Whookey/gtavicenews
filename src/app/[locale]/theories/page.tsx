@@ -55,6 +55,14 @@ export default async function TheoriesPage({ params, searchParams }: Props) {
     url: `${SITE_URL}/${locale}/${theoriesBase}`,
   };
 
+  const sortTabs = [
+    { key: 'hot', label: t('sortHotLabel') },
+    { key: 'new', label: t('sortNewLabel') },
+    { key: 'top', label: t('sortTopLabel') },
+  ] as const;
+
+  const totalPages = Math.ceil(total / 18);
+
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(theorySchema) }} />
@@ -67,10 +75,10 @@ export default async function TheoriesPage({ params, searchParams }: Props) {
             <div>
               <div className="flex items-center gap-2 mb-3">
                 <span className="live-dot" aria-hidden />
-                <span className="font-mono text-[0.65rem] tracking-[0.35em] uppercase text-neon-yellow">Community Theories</span>
+                <span className="font-mono text-[0.65rem] tracking-[0.35em] uppercase text-neon-yellow">{t('communityLabel')}</span>
               </div>
               <h1 className="font-display text-5xl sm:text-6xl tracking-wider text-neon-yellow mb-2">
-                THEORY HUB
+                {t('hub')}
               </h1>
               <p className="text-ink-muted max-w-lg">{t('subtitle')}</p>
             </div>
@@ -93,7 +101,7 @@ export default async function TheoriesPage({ params, searchParams }: Props) {
             {featured.length > 0 && (
               <div className="mb-8">
                 <h2 className="font-display text-xl tracking-widest text-neon-cyan uppercase mb-4">
-                  ⭐ Featured Theories
+                  {t('featuredTitle')}
                 </h2>
                 <div className="grid gap-4">
                   {featured.map(theory => (
@@ -106,20 +114,20 @@ export default async function TheoriesPage({ params, searchParams }: Props) {
 
             {/* Sort tabs */}
             <div className="flex items-center gap-1 mb-6">
-              {(['hot', 'new', 'top'] as const).map(s => (
+              {sortTabs.map(s => (
                 <a
-                  key={s}
-                  href={`/${loc}/${theoriesBase}?sort=${s}`}
+                  key={s.key}
+                  href={`/${loc}/${theoriesBase}?sort=${s.key}`}
                   className={`px-4 py-1.5 rounded-full text-sm font-mono tracking-wider border transition-all ${
-                    sortVal === s
+                    sortVal === s.key
                       ? 'bg-neon-yellow/10 border-neon-yellow/40 text-neon-yellow'
                       : 'border-white/10 text-ink-muted hover:border-white/20 hover:text-ink'
                   }`}
                 >
-                  {s === 'hot' ? '🔥 Hot' : s === 'new' ? '🆕 New' : '⭐ Top Rated'}
+                  {s.label}
                 </a>
               ))}
-              <span className="ml-auto text-sm text-ink-muted">{total} theories</span>
+              <span className="ml-auto text-sm text-ink-muted">{total} {t('countSuffix')}</span>
             </div>
 
             {/* Grid */}
@@ -132,25 +140,25 @@ export default async function TheoriesPage({ params, searchParams }: Props) {
             ) : (
               <div className="glass rounded-2xl p-16 border border-white/8 text-center">
                 <p className="text-5xl mb-4">🔍</p>
-                <h2 className="font-display text-2xl text-neon-yellow mb-2">No Theories Yet</h2>
-                <p className="text-ink-muted mb-6">Be the first to post a GTA VI theory!</p>
+                <h2 className="font-display text-2xl text-neon-yellow mb-2">{t('noTheories')}</h2>
+                <p className="text-ink-muted mb-6">{t('noTheoriesText')}</p>
                 {user ? (
-                  <a href={`/${loc}/${theoriesBase}/create`} className="btn-neon">Submit First Theory</a>
+                  <a href={`/${loc}/${theoriesBase}/create`} className="btn-neon">{t('submitFirst')}</a>
                 ) : (
-                  <a href={`/${loc}/auth/register`} className="btn-neon">Join to Post</a>
+                  <a href={`/${loc}/auth/register`} className="btn-neon">{t('joinToPost')}</a>
                 )}
               </div>
             )}
 
             {/* Pagination */}
-            {total > 18 && (
+            {totalPages > 1 && (
               <div className="flex items-center justify-center gap-2 mt-8">
                 {pageNum > 1 && (
-                  <a href={`/${loc}/${theoriesBase}?sort=${sortVal}&page=${pageNum - 1}`} className="btn-ghost text-sm px-4 py-2">← Previous</a>
+                  <a href={`/${loc}/${theoriesBase}?sort=${sortVal}&page=${pageNum - 1}`} className="btn-ghost text-sm px-4 py-2">{t('prevPage')}</a>
                 )}
-                <span className="text-sm text-ink-muted px-4">Page {pageNum} of {Math.ceil(total / 18)}</span>
-                {pageNum < Math.ceil(total / 18) && (
-                  <a href={`/${loc}/${theoriesBase}?sort=${sortVal}&page=${pageNum + 1}`} className="btn-ghost text-sm px-4 py-2">Next →</a>
+                <span className="text-sm text-ink-muted px-4">{t('pageLabel')} {pageNum} {t('of')} {totalPages}</span>
+                {pageNum < totalPages && (
+                  <a href={`/${loc}/${theoriesBase}?sort=${sortVal}&page=${pageNum + 1}`} className="btn-ghost text-sm px-4 py-2">{t('nextPage')}</a>
                 )}
               </div>
             )}
@@ -161,55 +169,56 @@ export default async function TheoriesPage({ params, searchParams }: Props) {
             {/* Top Theorists */}
             <div className="glass rounded-xl border border-white/8 p-5">
               <h3 className="font-display text-lg tracking-widest text-neon-pink uppercase mb-4">
-                🏆 Top Theorists
+                {t('topTheorists')}
               </h3>
               {topTheorists.length > 0 ? (
                 <div className="space-y-3">
-                  {(topTheorists as UserProfile[]).map((user, i) => (
+                  {(topTheorists as UserProfile[]).map((u, i) => (
                     <a
-                      key={user.id}
-                      href={`/${loc}/profile/${user.username}`}
+                      key={u.id}
+                      href={`/${loc}/profile/${u.username}`}
                       className="flex items-center gap-3 hover:text-neon-yellow transition-colors group"
                     >
                       <span className="font-mono text-sm text-ink-muted w-5 tabular-nums">{i + 1}.</span>
-                      {user.avatar_url ? (
-                        <img src={user.avatar_url} alt={user.username} className="w-8 h-8 rounded-full object-cover ring-1 ring-white/10 group-hover:ring-neon-yellow/40 transition-all" />
+                      {u.avatar_url ? (
+                        <img src={u.avatar_url} alt={u.username} className="w-8 h-8 rounded-full object-cover ring-1 ring-white/10 group-hover:ring-neon-yellow/40 transition-all" />
                       ) : (
                         <span className="w-8 h-8 rounded-full bg-neon-gradient flex items-center justify-center text-xs font-bold text-bg">
-                          {(user.display_name ?? user.username)[0].toUpperCase()}
+                          {(u.display_name ?? u.username)[0].toUpperCase()}
                         </span>
                       )}
                       <div className="min-w-0">
                         <div className="text-sm font-medium text-ink group-hover:text-neon-yellow transition-colors truncate">
-                          {user.display_name ?? user.username}
+                          {u.display_name ?? u.username}
                         </div>
-                        <div className="text-xs text-neon-cyan">{user.theory_count} theories</div>
+                        <div className="text-xs text-neon-cyan">{getRankName(u.level)}</div>
+                        <div className="text-xs text-ink-muted">{u.theory_count} {t('countSuffix')}</div>
                       </div>
                     </a>
                   ))}
                 </div>
               ) : (
-                <p className="text-sm text-ink-muted text-center py-2">No theorists yet</p>
+                <p className="text-sm text-ink-muted text-center py-2">{t('noTheorists')}</p>
               )}
             </div>
 
             {/* How it works */}
             <div className="glass rounded-xl border border-white/8 p-5">
-              <h3 className="font-display text-lg tracking-widest text-neon-yellow uppercase mb-4">How It Works</h3>
+              <h3 className="font-display text-lg tracking-widest text-neon-yellow uppercase mb-4">{t('howItWorks')}</h3>
               <div className="space-y-3 text-sm text-ink-muted">
-                <p>🔍 Submit your GTA VI theory with evidence and reasoning.</p>
-                <p>✅ Community votes on credibility: Likely, Possible, or Unlikely.</p>
-                <p>⭐ The best theories get featured and earn you reputation.</p>
-                <p>🏆 Top theorists earn special badges and recognition.</p>
+                <p>{t('howStep1')}</p>
+                <p>{t('howStep2')}</p>
+                <p>{t('howStep3')}</p>
+                <p>{t('howStep4')}</p>
               </div>
             </div>
 
             {!user && (
               <div className="glass rounded-xl border border-neon-yellow/20 p-5 text-center">
-                <p className="text-sm text-ink-muted mb-3">Join to submit theories & vote</p>
+                <p className="text-sm text-ink-muted mb-3">{t('joinDesc')}</p>
                 <div className="flex flex-col gap-2">
-                  <a href={`/${loc}/auth/register`} className="btn-neon text-sm py-2">Create Account</a>
-                  <a href={`/${loc}/auth/login`} className="btn-ghost text-sm py-2">Sign In</a>
+                  <a href={`/${loc}/auth/register`} className="btn-neon text-sm py-2">{t('createAccount')}</a>
+                  <a href={`/${loc}/auth/login`} className="btn-ghost text-sm py-2">{t('signIn')}</a>
                 </div>
               </div>
             )}

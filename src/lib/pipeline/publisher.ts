@@ -1,4 +1,5 @@
 import { createAdminClient } from '@/lib/supabase/admin';
+import { findCoverImage } from '@/lib/image-finder';
 import type { PipelineArticle, PipelineOutput } from './schema';
 
 // Curated fallback images per category — used when pipeline cannot find a cover image.
@@ -88,6 +89,20 @@ export async function publishPipelineResults(
           .slice(0, 80)
           + '-' + Date.now().toString(36);
 
+        // If pipeline didn't extract an image, try AI web search before falling back to static
+        let coverUrl = article.cover_image_url;
+        let coverAlt = article.cover_alt;
+        if (!coverUrl) {
+          const found = await findCoverImage(article.title, article.category, article.tags);
+          if (found) {
+            coverUrl = found.url;
+            coverAlt = found.alt;
+          } else {
+            coverUrl = getFallbackImage(article.category);
+            coverAlt = `GTA VI ${article.category}`;
+          }
+        }
+
         const baseRow = {
           translation_group: translationGroupId,
           locale: article.locale,
@@ -95,8 +110,8 @@ export async function publishPipelineResults(
           title: article.title,
           summary: article.summary,
           body_html: article.body_html,
-          cover_url: article.cover_image_url ?? getFallbackImage(article.category),
-          cover_alt: article.cover_alt ?? `GTA VI ${article.category}`,
+          cover_url: coverUrl,
+          cover_alt: coverAlt ?? `GTA VI ${article.category}`,
           category: article.is_guide ? (article.category || 'beginner') : article.category,
           tags: article.tags,
           status: 'published',

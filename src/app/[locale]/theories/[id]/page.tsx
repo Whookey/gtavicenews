@@ -6,6 +6,7 @@ import { getTheory } from '@/lib/theories';
 import { getCurrentUser } from '@/lib/auth';
 import { SITE_URL } from '@/lib/seo';
 import CredibilityVoting from '@/components/theory/CredibilityVoting';
+import ExternalLinkWarning from '@/components/ui/ExternalLinkWarning';
 import { getRankName } from '@/types';
 import type { Locale } from '@/types';
 
@@ -57,6 +58,7 @@ export default async function TheoryDetailPage({ params }: Props) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(theorySchema) }} />
+      <ExternalLinkWarning locale={loc} />
 
       <div className="min-h-screen pt-20 pb-20">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">

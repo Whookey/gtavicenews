@@ -24,6 +24,8 @@ export default function CreateThreadForm({ categories, locale, defaultCategory }
   const [categoryId, setCat]    = useState(
     categories.find(c => c.slug === defaultCategory)?.id ?? categories[0]?.id ?? ''
   );
+  const [imageUrl, setImageUrl] = useState('');
+  const [sourceUrl, setSourceUrl] = useState('');
   const [loading, setLoading]   = useState(false);
   const [error, setError]       = useState<string | null>(null);
   const [authed, setAuthed]     = useState<boolean | null>(null);
@@ -34,7 +36,6 @@ export default function CreateThreadForm({ categories, locale, defaultCategory }
     createClient().auth.getSession().then(({ data: { session } }) => setAuthed(!!session));
   }, []);
 
-  /* ── helpers ─────────────────────────────────────────────────────── */
   const label = (tr: string, es: string, de: string, en: string) =>
     locale === 'tr' ? tr : locale === 'es' ? es : locale === 'de' ? de : en;
 
@@ -51,15 +52,33 @@ export default function CreateThreadForm({ categories, locale, defaultCategory }
       return;
     }
 
-    // Simple HTML: wrap each paragraph
-    const html = body.trim()
+    // Build HTML — prepend image if provided, append source link if provided
+    const paragraphs = body.trim()
       .split(/\n\n+/)
       .map(p => `<p>${p.replace(/\n/g, '<br>').trim()}</p>`)
       .join('\n');
 
+    const imageHtml = imageUrl.trim()
+      ? `<figure class="thread-cover"><img src="${imageUrl.trim()}" alt="${title.trim()}" loading="lazy" /></figure>\n`
+      : '';
+
+    const sourceHtml = sourceUrl.trim()
+      ? `\n<p class="thread-source"><strong>${label('Kaynak:', 'Fuente:', 'Quelle:', 'Source:')}</strong> <a href="${sourceUrl.trim()}" target="_blank" rel="noopener noreferrer" data-external="true">${sourceUrl.trim()}</a></p>`
+      : '';
+
+    const html = imageHtml + paragraphs + sourceHtml;
+
     const { data, error: err } = await sb
       .from('forum_threads')
-      .insert({ category_id: categoryId, author_id: user.id, locale, title: title.trim(), body_html: html, tags: [] })
+      .insert({
+        category_id: categoryId,
+        author_id: user.id,
+        locale,
+        title: title.trim(),
+        body_html: html,
+        tags: [],
+        status: 'published',
+      })
       .select('id')
       .single();
 
@@ -98,14 +117,12 @@ export default function CreateThreadForm({ categories, locale, defaultCategory }
     </div>
   );
 
-  /* ── loading skeleton ────────────────────────────────────────────── */
   if (authed === null) return (
     <div className="space-y-4 animate-pulse">
       {[1, 2, 3].map(i => <div key={i} className="h-12 glass rounded-xl border border-white/8" />)}
     </div>
   );
 
-  /* ── form ────────────────────────────────────────────────────────── */
   return (
     <form onSubmit={submit} className="space-y-4">
 
@@ -126,7 +143,7 @@ export default function CreateThreadForm({ categories, locale, defaultCategory }
       {/* Title */}
       <div>
         <label className="block text-xs font-mono uppercase tracking-widest text-ink-muted mb-1.5">
-          {label('Başlık', 'Título', 'Titel', 'Title')}
+          {label('Başlık *', 'Título *', 'Titel *', 'Title *')}
         </label>
         <input
           type="text"
@@ -143,7 +160,7 @@ export default function CreateThreadForm({ categories, locale, defaultCategory }
       {/* Body */}
       <div>
         <label className="block text-xs font-mono uppercase tracking-widest text-ink-muted mb-1.5">
-          {label('İçerik', 'Contenido', 'Inhalt', 'Content')}
+          {label('İçerik *', 'Contenido *', 'Inhalt *', 'Content *')}
         </label>
         <textarea
           value={body}
@@ -160,6 +177,42 @@ export default function CreateThreadForm({ categories, locale, defaultCategory }
           className={cn(FIELD, 'resize-y min-h-[180px] leading-relaxed')}
         />
         <p className="text-[0.65rem] text-ink-muted mt-1 text-right tabular-nums">{body.length}/20000</p>
+      </div>
+
+      {/* Image URL */}
+      <div>
+        <label className="block text-xs font-mono uppercase tracking-widest text-ink-muted mb-1.5">
+          {label('Görsel URL (isteğe bağlı)', 'URL de imagen (opcional)', 'Bild-URL (optional)', 'Image URL (optional)')}
+        </label>
+        <input
+          type="url"
+          value={imageUrl}
+          onChange={e => setImageUrl(e.target.value)}
+          placeholder="https://..."
+          className={FIELD}
+        />
+        {imageUrl && (
+          <div className="mt-2 rounded-xl overflow-hidden border border-white/8 max-h-48">
+            <img src={imageUrl} alt="Önizleme" className="w-full h-full object-cover max-h-48" onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }} />
+          </div>
+        )}
+      </div>
+
+      {/* Source URL */}
+      <div>
+        <label className="block text-xs font-mono uppercase tracking-widest text-ink-muted mb-1.5">
+          {label('Kaynak Bağlantısı (isteğe bağlı)', 'Enlace de fuente (opcional)', 'Quellen-Link (optional)', 'Source Link (optional)')}
+        </label>
+        <input
+          type="url"
+          value={sourceUrl}
+          onChange={e => setSourceUrl(e.target.value)}
+          placeholder="https://..."
+          className={FIELD}
+        />
+        <p className="text-[0.6rem] text-ink-muted mt-1">
+          {label('Dış bağlantılar için kullanıcılar uyarılacak.', 'Los usuarios serán avisados antes de salir del sitio.', 'Nutzer werden vor dem Verlassen der Seite gewarnt.', 'Users will be warned before leaving the site.')}
+        </p>
       </div>
 
       {/* Error */}

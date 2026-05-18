@@ -6,6 +6,7 @@ import { getThread, getThreadReplies } from '@/lib/forum';
 import { SITE_URL } from '@/lib/seo';
 import VoteButtons from '@/components/forum/VoteButtons';
 import ThreadRepliesSection from '@/components/forum/ThreadRepliesSection';
+import ExternalLinkWarning from '@/components/ui/ExternalLinkWarning';
 import { getRankName } from '@/types';
 import type { Locale } from '@/types';
 
@@ -60,9 +61,14 @@ export default async function ThreadPage({ params }: Props) {
     text: thread.body_html.replace(/<[^>]+>/g, '').slice(0, 500),
   };
 
+  const replyLabel = loc === 'tr' ? 'yanıt' : loc === 'es' ? 'respuestas' : loc === 'de' ? 'Antworten' : 'replies';
+  const viewLabel  = loc === 'tr' ? 'görüntülenme' : loc === 'es' ? 'vistas' : loc === 'de' ? 'Aufrufe' : 'views';
+  const editedLabel = loc === 'tr' ? 'düzenlendi' : loc === 'es' ? 'editado' : loc === 'de' ? 'bearbeitet' : 'edited';
+
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(threadSchema) }} />
+      <ExternalLinkWarning locale={loc} />
 
       <div className="min-h-screen pt-20 pb-20">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
@@ -133,7 +139,7 @@ export default async function ThreadPage({ params }: Props) {
                       {thread.updated_at !== thread.created_at && (
                         <>
                           <span>·</span>
-                          <span>edited {formatDistanceToNow(new Date(thread.updated_at), { addSuffix: true })}</span>
+                          <span>{editedLabel} {formatDistanceToNow(new Date(thread.updated_at), { addSuffix: true })}</span>
                         </>
                       )}
                     </div>
@@ -161,13 +167,13 @@ export default async function ThreadPage({ params }: Props) {
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
                     <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
                   </svg>
-                  {thread.reply_count} replies
+                  {thread.reply_count} {replyLabel}
                 </span>
                 <span className="flex items-center gap-1 text-sm text-ink-muted">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
                     <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
                   </svg>
-                  {thread.view_count} views
+                  {thread.view_count} {viewLabel}
                 </span>
               </div>
             </div>

@@ -69,6 +69,28 @@ export default function ArticleEditor({ initial, onSave, onCancel, saveLabel = '
   const [error, setError] = useState('');
   const [imageUrl, setImageUrl] = useState('');
   const [embedUrl, setEmbedUrl] = useState('');
+  const [findingImage, setFindingImage] = useState(false);
+  const [findImageError, setFindImageError] = useState('');
+
+  async function handleFindImage() {
+    if (!form.title) { setFindImageError('Önce başlık gir'); return; }
+    setFindingImage(true);
+    setFindImageError('');
+    try {
+      const res = await fetch('/api/admin/find-image', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title: form.title, category: form.category, tags: form.tags }),
+      });
+      if (!res.ok) { setFindImageError('Görsel bulunamadı'); return; }
+      const { url, alt } = await res.json();
+      setForm(f => ({ ...f, cover_url: url, cover_alt: alt }));
+    } catch {
+      setFindImageError('Hata oluştu');
+    } finally {
+      setFindingImage(false);
+    }
+  }
 
   const editor = useEditor({
     extensions: [
@@ -268,8 +290,19 @@ export default function ArticleEditor({ initial, onSave, onCancel, saveLabel = '
           {/* Cover image */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className={labelClass}>Kapak Görseli URL</label>
+              <div className="flex items-center justify-between mb-1.5">
+                <label className={labelClass} style={{ marginBottom: 0 }}>Kapak Görseli URL</label>
+                <button
+                  type="button"
+                  onClick={handleFindImage}
+                  disabled={findingImage}
+                  className="font-mono text-xs text-neon-cyan hover:text-neon-yellow disabled:opacity-50 disabled:cursor-wait transition-colors"
+                >
+                  {findingImage ? 'Aranıyor...' : 'AI ile Bul'}
+                </button>
+              </div>
               <input type="url" value={form.cover_url} onChange={e => set('cover_url', e.target.value)} className={inputClass} placeholder="https://..." />
+              {findImageError && <p className="mt-1 text-xs text-red-400 font-mono">{findImageError}</p>}
             </div>
             <div>
               <label className={labelClass}>Görsel Alt Text</label>
