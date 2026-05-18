@@ -5,6 +5,27 @@ import { routing } from '@/i18n/routing';
 
 const intlMiddleware = createMiddleware(routing);
 
+// Detect preferred locale from Accept-Language header
+function detectLocale(req: NextRequest): string {
+  const acceptLang = req.headers.get('accept-language') ?? '';
+  const supported = ['tr', 'es', 'de', 'en'];
+
+  // Parse Accept-Language header values like "tr-TR,tr;q=0.9,en;q=0.8"
+  const preferred = acceptLang
+    .split(',')
+    .map(part => {
+      const [lang, q] = part.trim().split(';q=');
+      return { lang: lang.split('-')[0].toLowerCase(), q: q ? parseFloat(q) : 1.0 };
+    })
+    .sort((a, b) => b.q - a.q);
+
+  for (const { lang } of preferred) {
+    if (supported.includes(lang)) return lang;
+  }
+
+  return 'en';
+}
+
 export default async function middleware(req: NextRequest) {
   const pathname = req.nextUrl.pathname;
 
@@ -29,22 +50,21 @@ export default async function middleware(req: NextRequest) {
     );
 
     const { data: { session } } = await supabase.auth.getSession();
-
     if (!session) {
       const loginUrl = new URL('/admin/login', req.url);
       loginUrl.searchParams.set('redirectTo', pathname);
       return NextResponse.redirect(loginUrl);
     }
-
     return res;
   }
 
-  // ── API routes: no intl middleware ─────────────────────────────────────
+  // ── API routes: skip ───────────────────────────────────────────────────
   if (pathname.startsWith('/api')) return NextResponse.next();
 
-  // ── Root redirect to default locale ────────────────────────────────────
+  // ── Root "/" → detect language and redirect ────────────────────────────
   if (pathname === '/') {
-    return NextResponse.redirect(new URL('/en', req.url));
+    const locale = detectLocale(req);
+    return NextResponse.redirect(new URL(`/${locale}`, req.url));
   }
 
   // ── All other routes: next-intl ────────────────────────────────────────

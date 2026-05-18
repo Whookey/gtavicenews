@@ -6,6 +6,7 @@ import type { Metadata } from 'next';
 import { routing } from '@/i18n/routing';
 import { getArticlesByLocale } from '@/lib/content';
 import { SITE_URL } from '@/lib/seo';
+import { guidesPath } from '@/lib/paths';
 import GuidesLayout from '@/components/guides/GuidesLayout';
 import type { Locale } from '@/types';
 
@@ -14,10 +15,6 @@ interface GuidesPageProps {
   searchParams: Promise<{ game?: string }>;
 }
 
-const GUIDES_PATH: Record<string, string> = {
-  tr: '/tr/rehber', es: '/es/guia', de: '/de/leitfaden',
-};
-
 export async function generateStaticParams() {
   return routing.locales.map(locale => ({ locale }));
 }
@@ -25,13 +22,14 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: GuidesPageProps): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale });
+  const gp = guidesPath(locale as Locale);
   return {
     title: t('nav.guides'),
     description: t('site.description'),
     alternates: {
-      canonical: `${SITE_URL}${GUIDES_PATH[locale] ?? `/${locale}/guides`}`,
+      canonical: `${SITE_URL}/${locale}/${gp}`,
       languages: Object.fromEntries(
-        routing.locales.map(l => [l, `${SITE_URL}${GUIDES_PATH[l] ?? `/${l}/guides`}`])
+        routing.locales.map(l => [l, `${SITE_URL}/${l}/${guidesPath(l as Locale)}`])
       ),
     },
   };
@@ -42,14 +40,9 @@ export default async function GuidesPage({ params, searchParams }: GuidesPagePro
   const { game } = await searchParams;
 
   if (!routing.locales.includes(locale as Locale)) notFound();
-
   const loc = locale as Locale;
-  const [t, allGuides] = await Promise.all([
-    getTranslations({ locale: loc }),
-    getArticlesByLocale('guides', loc),
-  ]);
 
-  // Filter by game tag if provided
+  const allGuides = await getArticlesByLocale('guides', loc);
   const filtered = game
     ? allGuides.filter(g => g.frontmatter.game_tag === game)
     : allGuides;
@@ -60,8 +53,6 @@ export default async function GuidesPage({ params, searchParams }: GuidesPagePro
       guides={filtered}
       allGuides={allGuides}
       activeGame={game ?? null}
-      guidesPath={GUIDES_PATH[loc]}
-      t={t}
     />
   );
 }

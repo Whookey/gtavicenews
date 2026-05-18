@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import { Bebas_Neue, Space_Grotesk, IBM_Plex_Mono } from 'next/font/google';
 import { headers } from 'next/headers';
+import { Suspense } from 'react';
 import '@/styles/globals.css';
+import PageProgress from '@/components/common/PageProgress';
 
 const bebasNeue = Bebas_Neue({
   subsets: ['latin'],
@@ -27,19 +29,17 @@ const ibmPlexMono = IBM_Plex_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL('https://gtavicenews.com'),
   title: {
-    default: 'GTAViceNews — GTA 6 News & Guides',
+    default: 'GTAViceNews — GTA VI Community Hub',
     template: '%s | GTAViceNews',
   },
-  description: 'GTA 6 news, guides, leaks, and character analysis. Vice City returns.',
+  description: 'The #1 GTA VI community. Forum, theories, news, leaks, and more.',
   robots: { index: true, follow: true },
   openGraph: {
     type: 'website',
     siteName: 'GTAViceNews',
     images: ['/og/default.svg'],
   },
-  twitter: {
-    card: 'summary_large_image',
-  },
+  twitter: { card: 'summary_large_image' },
   icons: {
     icon: [
       { url: '/favicon.svg', type: 'image/svg+xml' },
@@ -52,7 +52,7 @@ export const metadata: Metadata = {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const h = await headers();
-  const locale = h.get('x-next-intl-locale') ?? 'tr';
+  const locale = h.get('x-next-intl-locale') ?? 'en';
 
   return (
     <html
@@ -68,6 +68,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         >
           Skip to content
         </a>
+        {/* Page transition loading bar — Suspense needed for useSearchParams */}
+        <Suspense fallback={null}>
+          <PageProgress />
+        </Suspense>
         {children}
       </body>
     </html>
