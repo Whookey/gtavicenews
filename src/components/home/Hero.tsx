@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { useTranslations } from 'next-intl';
-import { forumPath, theoriesPath } from '@/lib/paths';
+import { forumPath } from '@/lib/paths';
 import type { Locale } from '@/types';
 import Countdown from './Countdown';
 import NeonParticles from '@/components/common/NeonParticles';
@@ -252,13 +252,10 @@ export default function Hero({ locale }: { locale: Locale }) {
           {t('hero.lead')}
         </p>
 
-        {/* CTAs — community-focused */}
+        {/* CTAs */}
         <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mb-10">
           <a href={`/${locale}/${forumPath(locale)}`} className="btn-neon w-full sm:w-auto">
             💬 {t('nav.forum')}
-          </a>
-          <a href={`/${locale}/${theoriesPath(locale)}`} className="btn-ghost w-full sm:w-auto">
-            🔍 {t('nav.theories')}
           </a>
           <a href={`/${locale}/auth/register`} className="btn-ghost w-full sm:w-auto border-neon-yellow/40 hover:bg-neon-yellow/10 hover:text-neon-yellow">
             ⚡ {t('nav.signUp')}

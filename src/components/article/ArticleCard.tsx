@@ -139,45 +139,105 @@ function getCategoryColor(category: string): 'yellow' | 'pink' | 'cyan' | 'ghost
   return map[category?.toLowerCase()] ?? 'ghost';
 }
 
-function PlaceholderImage({ category, gameTag }: { category: string; gameTag?: string }) {
-  const GAME_LABELS_LOCAL: Record<string, string> = {
-    gta_vi: 'GTA VI', gta_v: 'GTA V', gta_iv: 'GTA IV',
-    san_andreas: 'San Andreas', vice_city: 'Vice City',
-    liberty_city: 'Liberty City', gta_iii: 'GTA III', other: 'GTA',
-  };
-  const gradients: Record<string, string> = {
-    release: 'from-neon-yellow/20 to-neon-pink/20',
-    news: 'from-neon-pink/20 to-neon-purple/40',
-    leaks: 'from-neon-cyan/20 to-neon-purple/40',
-    gameplay: 'from-neon-pink/15 to-bg-card',
-    characters: 'from-neon-yellow/15 to-bg-card',
-    map: 'from-neon-cyan/15 to-bg-card',
-  };
-  const gradient = gradients[category?.toLowerCase()] ?? 'from-neon-purple/20 to-bg-card';
+function PlaceholderImage({ category }: { category: string; gameTag?: string }) {
+  const cat = category?.toLowerCase() ?? '';
 
-  const icons: Record<string, string> = {
-    release: '🗓️', news: '📰', leaks: '🔓',
-    gameplay: '🎮', characters: '👤', map: '🗺️', guides: '📖',
+  // Per-category accent color & sky tone
+  const accentMap: Record<string, { accent: string; sky: string; label: string }> = {
+    release:    { accent: '#ffd37a', sky: 'rgba(255,211,122,0.18)', label: 'RELEASE' },
+    news:       { accent: '#ff7d66', sky: 'rgba(255,125,102,0.16)', label: 'NEWS' },
+    leaks:      { accent: '#5df2ff', sky: 'rgba(93,242,255,0.14)',  label: 'LEAKS' },
+    gameplay:   { accent: '#ff7d66', sky: 'rgba(255,125,102,0.14)', label: 'GAMEPLAY' },
+    characters: { accent: '#ffd37a', sky: 'rgba(255,211,122,0.14)', label: 'CHARACTERS' },
+    map:        { accent: '#5df2ff', sky: 'rgba(93,242,255,0.12)',  label: 'MAP' },
+    guides:     { accent: '#a78bfa', sky: 'rgba(167,139,250,0.14)', label: 'GUIDE' },
   };
-  const icon = icons[category?.toLowerCase()] ?? '🎮';
+  const { accent, sky, label } = accentMap[cat] ?? { accent: '#5df2ff', sky: 'rgba(93,242,255,0.12)', label: 'GTA VI' };
 
-  // Vice City skyline SVG as placeholder
   return (
-    <div className={`w-full h-full flex flex-col items-center justify-center bg-gradient-to-br ${gradient} relative overflow-hidden`}>
-      <div className="absolute inset-0 grid-bg opacity-20" />
+    <div
+      className="w-full h-full relative overflow-hidden"
+      style={{ background: `linear-gradient(170deg, #07121e 0%, #0c1c2c 40%, #0a1520 100%)` }}
+      aria-hidden
+    >
+      {/* Ambient sky glow */}
       <div
-        className="absolute bottom-0 left-0 right-0 h-1/2 opacity-30"
+        className="absolute inset-0"
+        style={{ background: `radial-gradient(ellipse at 50% 0%, ${sky} 0%, transparent 65%)` }}
+      />
+
+      {/* Grid texture */}
+      <div
+        className="absolute inset-0 opacity-10"
         style={{
-          background: 'linear-gradient(to top, rgba(255,125,102,0.3), transparent)',
-          clipPath: 'polygon(0 100%,0 60%,5% 60%,5% 40%,10% 40%,10% 55%,15% 55%,15% 30%,20% 30%,20% 50%,25% 50%,25% 35%,30% 35%,30% 20%,35% 20%,35% 50%,40% 50%,40% 35%,45% 35%,45% 45%,50% 45%,50% 15%,55% 15%,55% 45%,60% 45%,60% 30%,65% 30%,65% 55%,70% 55%,70% 25%,75% 25%,75% 50%,80% 50%,80% 35%,85% 35%,85% 60%,90% 60%,90% 45%,95% 45%,95% 55%,100% 55%,100% 100%)',
+          backgroundImage: `linear-gradient(rgba(93,242,255,0.5) 1px, transparent 1px), linear-gradient(90deg, rgba(255,125,102,0.4) 1px, transparent 1px)`,
+          backgroundSize: '40px 40px',
         }}
       />
-      <span className="text-4xl opacity-40 relative z-10" aria-hidden>{icon}</span>
-      {gameTag && gameTag !== 'other' && (
-        <span className="font-display text-xs tracking-widest text-ink-dim/60 mt-2 relative z-10 uppercase">
-          {GAME_LABELS_LOCAL[gameTag] ?? gameTag}
+
+      {/* Compact SVG skyline */}
+      <svg
+        className="absolute bottom-0 left-0 right-0 w-full"
+        viewBox="0 0 400 100"
+        preserveAspectRatio="xMidYMax slice"
+        style={{ height: '55%' }}
+      >
+        <defs>
+          <linearGradient id={`ph-bld-${cat}`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#0d1e2e" stopOpacity="0.95" />
+            <stop offset="100%" stopColor="#060e18" stopOpacity="1" />
+          </linearGradient>
+        </defs>
+        <path
+          d="M0,100 L0,72 L8,72 L8,58 L14,58 L14,48 L18,48 L18,40 L22,40 L22,48 L26,48 L26,58 L32,58 L32,65 L40,65 L40,52 L46,52 L46,42 L50,42 L50,35 L54,35 L54,42 L58,42 L58,52 L66,52 L66,62 L74,62 L74,48 L80,48 L80,38 L84,38 L84,30 L88,30 L88,38 L92,38 L92,48 L100,48 L100,58 L110,58 L110,44 L116,44 L116,34 L120,34 L120,26 L124,26 L124,34 L128,34 L128,44 L136,44 L136,54 L146,54 L146,42 L152,42 L152,32 L156,32 L156,24 L160,24 L160,32 L164,32 L164,42 L172,42 L172,54 L182,54 L182,40 L188,40 L188,30 L192,30 L192,22 L196,22 L196,30 L200,30 L200,40 L208,40 L208,52 L218,52 L218,38 L224,38 L224,28 L228,28 L228,20 L232,20 L232,28 L236,28 L236,38 L244,38 L244,50 L254,50 L254,38 L260,38 L260,28 L264,28 L264,20 L268,20 L268,28 L272,28 L272,38 L280,38 L280,50 L290,50 L290,60 L300,60 L300,48 L306,48 L306,36 L310,36 L310,28 L314,28 L314,36 L318,36 L318,48 L326,48 L326,60 L336,60 L336,70 L350,70 L350,60 L360,60 L360,70 L374,70 L374,78 L400,78 L400,100 Z"
+          fill={`url(#ph-bld-${cat})`}
+        />
+        {/* Window lights */}
+        <g fill={accent} opacity="0.35">
+          <rect x="16" y="43" width="3" height="4" rx="0.5"/>
+          <rect x="52" y="37" width="3" height="4" rx="0.5"/>
+          <rect x="86" y="32" width="3" height="4" rx="0.5"/>
+          <rect x="122" y="28" width="3" height="4" rx="0.5"/>
+          <rect x="158" y="26" width="3" height="4" rx="0.5"/>
+          <rect x="194" y="24" width="3" height="4" rx="0.5"/>
+          <rect x="230" y="22" width="3" height="4" rx="0.5"/>
+          <rect x="266" y="22" width="3" height="4" rx="0.5"/>
+          <rect x="312" y="30" width="3" height="4" rx="0.5"/>
+        </g>
+      </svg>
+
+      {/* Horizon glow */}
+      <div
+        className="absolute left-0 right-0"
+        style={{
+          bottom: '50%',
+          height: '24px',
+          background: `radial-gradient(ellipse at 50% 100%, ${accent}22 0%, transparent 70%)`,
+          filter: 'blur(6px)',
+        }}
+      />
+
+      {/* GTA VI logotype */}
+      <div className="absolute inset-0 flex flex-col items-center justify-center pb-8">
+        <span
+          className="font-display text-3xl tracking-[0.18em] leading-none select-none"
+          style={{ color: accent, textShadow: `0 0 20px ${accent}60, 0 0 40px ${accent}28` }}
+        >
+          GTA VI
         </span>
-      )}
+        <span
+          className="font-mono text-[0.5rem] tracking-[0.4em] uppercase mt-1.5 select-none"
+          style={{ color: `${accent}80` }}
+        >
+          {label}
+        </span>
+      </div>
+
+      {/* Bottom fade */}
+      <div
+        className="absolute bottom-0 left-0 right-0 h-8"
+        style={{ background: 'linear-gradient(to bottom, transparent, #060e18)' }}
+      />
     </div>
   );
 }
