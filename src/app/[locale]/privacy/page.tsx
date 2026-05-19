@@ -43,6 +43,8 @@ export default async function PrivacyPage({ params }: PageProps) {
     { title: t('contactTitle'), text: t('contactText') },
   ];
 
+  const homeLabel = locale === 'tr' ? 'Ana Sayfa' : locale === 'es' ? 'Inicio' : locale === 'de' ? 'Startseite' : 'Home';
+
   return (
     <LegalPage
       title={t('title')}
@@ -51,6 +53,7 @@ export default async function PrivacyPage({ params }: PageProps) {
       lastUpdated={`${t('lastUpdated')}: ${LAST_UPDATED}`}
       siteName={tSite('name')}
       backHref={`/${locale}`}
+      backLabel={homeLabel}
     />
   );
 }
@@ -62,6 +65,7 @@ function LegalPage({
   lastUpdated,
   siteName,
   backHref,
+  backLabel = 'Home',
 }: {
   title: string;
   intro: string;
@@ -69,6 +73,7 @@ function LegalPage({
   lastUpdated: string;
   siteName: string;
   backHref: string;
+  backLabel?: string;
 }) {
   return (
     <div className="pt-20 pb-20">
@@ -113,7 +118,7 @@ function LegalPage({
             href={backHref}
             className="inline-flex items-center gap-2 font-mono text-xs tracking-widest uppercase text-neon-cyan hover:text-neon-yellow transition-colors"
           >
-            ← Ana Sayfa
+            ← {backLabel}
           </a>
         </div>
       </div>

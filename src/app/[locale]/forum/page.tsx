@@ -1,7 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 import type { Metadata } from 'next';
 import { routing } from '@/i18n/routing';
-import { getForumCategories, getThreadsByCategory, getRecentThreads } from '@/lib/forum';
+import { getForumCategories, getThreadsByCategory, getAllThreads } from '@/lib/forum';
 import { forumPath } from '@/lib/paths';
 import { SITE_URL } from '@/lib/seo';
 import ThreadCard from '@/components/forum/ThreadCard';
@@ -51,9 +51,9 @@ export default async function ForumPage({ params, searchParams }: Props) {
       total = res.total;
     }
   } else {
-    // All: merge hot threads from all categories
-    threads = await getRecentThreads(30);
-    total = threads.length;
+    const res = await getAllThreads(sortVal, 30);
+    threads = res.threads;
+    total = res.total;
   }
 
   const SORT_TABS = [

@@ -73,6 +73,32 @@ export async function getRecentThreads(limit = 10): Promise<ForumThread[]> {
   return (data as ForumThread[]) ?? [];
 }
 
+export async function getAllThreads(
+  sort: ThreadSort = 'hot',
+  limit = 30
+): Promise<{ threads: ForumThread[]; total: number }> {
+  const sb = getClient();
+
+  let query = sb
+    .from('forum_threads')
+    .select('*, author:profiles(*), category:forum_categories(*)', { count: 'exact' })
+    .eq('status', 'published')
+    .eq('is_shadow_banned', false);
+
+  if (sort === 'new') {
+    query = query.order('created_at', { ascending: false });
+  } else if (sort === 'top') {
+    query = query.order('vote_score', { ascending: false });
+  } else {
+    query = query
+      .order('is_pinned', { ascending: false })
+      .order('last_reply_at', { ascending: false });
+  }
+
+  const { data, count } = await query.limit(limit);
+  return { threads: (data as ForumThread[]) ?? [], total: count ?? 0 };
+}
+
 export async function getHotThreads(limit = 5): Promise<ForumThread[]> {
   const sb = getClient();
   const { data } = await sb

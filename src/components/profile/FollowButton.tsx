@@ -15,6 +15,10 @@ export default function FollowButton({ targetUserId, initialFollowing, locale }:
   const [following, setFollowing] = useState(initialFollowing);
   const [loading, setLoading] = useState(false);
 
+  function L(tr: string, es: string, de: string, en: string) {
+    return locale === 'tr' ? tr : locale === 'es' ? es : locale === 'de' ? de : en;
+  }
+
   async function toggle() {
     setLoading(true);
     const sb = createClient();
@@ -51,7 +55,12 @@ export default function FollowButton({ targetUserId, initialFollowing, locale }:
         loading && 'opacity-60'
       )}
     >
-      {following ? 'Following' : 'Follow'}
+      {loading
+        ? '...'
+        : following
+          ? L('Takip Ediliyor', 'Siguiendo', 'Folge ich', 'Following')
+          : L('Takip Et', 'Seguir', 'Folgen', 'Follow')
+      }
     </button>
   );
 }

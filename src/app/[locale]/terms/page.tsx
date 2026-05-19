@@ -31,6 +31,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default async function TermsPage({ params }: PageProps) {
   const { locale } = await params;
   if (!routing.locales.includes(locale as Locale)) notFound();
+  const homeLabel = locale === 'tr' ? 'Ana Sayfa' : locale === 'es' ? 'Inicio' : locale === 'de' ? 'Startseite' : 'Home';
 
   const t = await getTranslations({ locale, namespace: 'pages.terms' });
   const tSite = await getTranslations({ locale, namespace: 'site' });
@@ -86,7 +87,7 @@ export default async function TermsPage({ params }: PageProps) {
             href={`/${locale}`}
             className="inline-flex items-center gap-2 font-mono text-xs tracking-widest uppercase text-neon-cyan hover:text-neon-yellow transition-colors"
           >
-            ← Ana Sayfa
+            ← {homeLabel}
           </a>
         </div>
       </div>

@@ -14,7 +14,7 @@ interface ArticlePageProps {
 }
 
 const NEWS_PATH: Record<string, string> = {
-  tr: '/tr/haberler', es: '/es/noticias', de: '/de/nachrichten',
+  en: '/en/news', tr: '/tr/haberler', es: '/es/noticias', de: '/de/nachrichten',
 };
 
 export async function generateMetadata({ params }: ArticlePageProps): Promise<Metadata> {

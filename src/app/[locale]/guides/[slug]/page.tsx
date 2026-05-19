@@ -14,7 +14,7 @@ interface GuidePageProps {
 }
 
 const GUIDES_PATH: Record<string, string> = {
-  tr: '/tr/rehber', es: '/es/guia', de: '/de/leitfaden',
+  en: '/en/guides', tr: '/tr/rehber', es: '/es/guia', de: '/de/leitfaden',
 };
 
 export async function generateMetadata({ params }: GuidePageProps): Promise<Metadata> {

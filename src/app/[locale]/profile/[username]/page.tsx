@@ -2,8 +2,7 @@ import { notFound } from 'next/navigation';
 import { formatDistanceToNow } from 'date-fns';
 import type { Metadata } from 'next';
 import { routing } from '@/i18n/routing';
-import { getUserProfile } from '@/lib/auth';
-import { getCurrentUser } from '@/lib/auth';
+import { getUserProfile, getCurrentUser } from '@/lib/auth';
 import { createClient } from '@supabase/supabase-js';
 import { SITE_URL } from '@/lib/seo';
 import { getRankName, getLevelFromXP, getXPProgress, BADGES } from '@/types';
@@ -55,7 +54,6 @@ export default async function ProfilePage({ params, searchParams }: Props) {
   const xpProgress = getXPProgress(profile.xp);
   const rankName = getRankName(profile.level);
 
-  // Fetch user's posts and theories
   const [threadsRes, theoriesRes, achievementsRes, isFollowingRes] = await Promise.all([
     sb.from('forum_threads').select('*, category:forum_categories(slug, name_en, icon, color)')
       .eq('author_id', profile.id).eq('status', 'published').order('created_at', { ascending: false }).limit(10),
@@ -73,6 +71,13 @@ export default async function ProfilePage({ params, searchParams }: Props) {
   const achievements = achievementsRes.data ?? [];
   const isFollowing = isFollowingRes.data !== null;
 
+  function L(tr: string, es: string, de: string, en: string) {
+    return loc === 'tr' ? tr : loc === 'es' ? es : loc === 'de' ? de : en;
+  }
+
+  const forumBase = loc === 'es' ? 'foro' : 'forum';
+  const theoriesBase = loc === 'tr' ? 'teoriler' : loc === 'es' ? 'teorias' : loc === 'de' ? 'theorien' : 'theories';
+
   const profileSchema = {
     '@context': 'https://schema.org',
     '@type': 'Person',
@@ -81,6 +86,15 @@ export default async function ProfilePage({ params, searchParams }: Props) {
     image: profile.avatar_url,
     description: profile.bio,
   };
+
+  const statsRow = [
+    { label: L('Seviye', 'Nivel', 'Level', 'Level'), value: profile.level, color: '#ffd37a' },
+    { label: 'XP', value: profile.xp.toLocaleString(), color: '#5df2ff' },
+    { label: L('Gönderi', 'Publicaciones', 'Beiträge', 'Posts'), value: profile.post_count, color: '#ff7d66' },
+    { label: L('Teoriler', 'Teorías', 'Theorien', 'Theories'), value: profile.theory_count, color: '#a78bfa' },
+    { label: L('Takipçi', 'Seguidores', 'Follower', 'Followers'), value: profile.follower_count, color: '#22c55e' },
+    { label: L('İtibar', 'Reputación', 'Ruf', 'Reputation'), value: profile.reputation, color: '#ffd37a' },
+  ];
 
   return (
     <>
@@ -97,7 +111,6 @@ export default async function ProfilePage({ params, searchParams }: Props) {
           }}
         >
           <div className="absolute inset-0 bg-gradient-to-t from-bg-deep/80 to-transparent" />
-          {/* Grid overlay */}
           <div className="absolute inset-0 grid-bg opacity-20" aria-hidden />
         </div>
 
@@ -118,7 +131,6 @@ export default async function ProfilePage({ params, searchParams }: Props) {
                     {(profile.display_name ?? profile.username)[0].toUpperCase()}
                   </div>
                 )}
-                {/* Level badge */}
                 <span className="absolute -bottom-2 -right-2 flex items-center justify-center w-8 h-8 rounded-full bg-neon-gradient border-2 border-bg-deep text-bg text-xs font-bold font-mono">
                   {profile.level}
                 </span>
@@ -142,7 +154,7 @@ export default async function ProfilePage({ params, searchParams }: Props) {
                   <span>·</span>
                   <span className="text-neon-pink font-medium">{rankName}</span>
                   <span>·</span>
-                  <span>Joined {formatDistanceToNow(new Date(profile.joined_at), { addSuffix: true })}</span>
+                  <span>{L('Katıldı', 'Se unió', 'Beigetreten', 'Joined')} {formatDistanceToNow(new Date(profile.joined_at), { addSuffix: true })}</span>
                 </div>
               </div>
 
@@ -150,7 +162,7 @@ export default async function ProfilePage({ params, searchParams }: Props) {
               <div className="flex gap-2 pb-2">
                 {isOwn ? (
                   <a href={`/${loc}/profile/${username}/edit`} className="btn-ghost text-sm px-4 py-2">
-                    Edit Profile
+                    {L('Profili Düzenle', 'Editar Perfil', 'Profil Bearbeiten', 'Edit Profile')}
                   </a>
                 ) : currentUser ? (
                   <FollowButton
@@ -160,7 +172,7 @@ export default async function ProfilePage({ params, searchParams }: Props) {
                   />
                 ) : (
                   <a href={`/${loc}/auth/login`} className="btn-ghost text-sm px-4 py-2">
-                    Follow
+                    {L('Takip Et', 'Seguir', 'Folgen', 'Follow')}
                   </a>
                 )}
               </div>
@@ -187,21 +199,14 @@ export default async function ProfilePage({ params, searchParams }: Props) {
                 </a>
               )}
               {profile.favorite_character && (
-                <span className="flex items-center gap-1">🎮 Fav: {profile.favorite_character}</span>
+                <span className="flex items-center gap-1">🎮 {L('Fav:', 'Fav:', 'Fav:', 'Fav:')} {profile.favorite_character}</span>
               )}
             </div>
           </div>
 
           {/* Stats strip */}
           <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3 mb-8">
-            {[
-              { label: 'Level', value: profile.level, color: '#ffd37a' },
-              { label: 'XP', value: profile.xp.toLocaleString(), color: '#5df2ff' },
-              { label: 'Posts', value: profile.post_count, color: '#ff7d66' },
-              { label: 'Theories', value: profile.theory_count, color: '#a78bfa' },
-              { label: 'Followers', value: profile.follower_count, color: '#22c55e' },
-              { label: 'Reputation', value: profile.reputation, color: '#ffd37a' },
-            ].map(stat => (
+            {statsRow.map(stat => (
               <div key={stat.label} className="glass rounded-xl border border-white/8 p-3 text-center">
                 <div className="font-display text-2xl" style={{ color: stat.color }}>
                   {stat.value}
@@ -214,13 +219,13 @@ export default async function ProfilePage({ params, searchParams }: Props) {
           {/* XP bar */}
           <div className="glass rounded-xl border border-white/8 p-4 mb-8">
             <div className="flex items-center justify-between mb-2 text-sm">
-              <span className="text-neon-cyan font-mono font-bold">Level {profile.level} — {rankName}</span>
+              <span className="text-neon-cyan font-mono font-bold">{L('Seviye', 'Nivel', 'Level', 'Level')} {profile.level} — {rankName}</span>
               <span className="text-ink-muted tabular-nums">{xpProgress.current} / {xpProgress.needed} XP</span>
             </div>
             <XPProgressBar pct={xpProgress.pct} />
             {profile.level < 10 && (
               <p className="text-xs text-ink-muted mt-2 text-right">
-                Level {profile.level + 1}: {getRankName(profile.level + 1)}
+                {L('Seviye', 'Nivel', 'Level', 'Level')} {profile.level + 1}: {getRankName(profile.level + 1)}
               </p>
             )}
           </div>
@@ -228,7 +233,9 @@ export default async function ProfilePage({ params, searchParams }: Props) {
           {/* Badges */}
           {profile.badge_ids.length > 0 && (
             <div className="mb-8">
-              <h2 className="font-display text-xl tracking-widest text-neon-yellow uppercase mb-4">Badges</h2>
+              <h2 className="font-display text-xl tracking-widest text-neon-yellow uppercase mb-4">
+                {L('Rozetler', 'Insignias', 'Abzeichen', 'Badges')}
+              </h2>
               <div className="flex flex-wrap gap-3">
                 {profile.badge_ids.map(badgeId => {
                   const badge = BADGES[badgeId];
@@ -252,9 +259,9 @@ export default async function ProfilePage({ params, searchParams }: Props) {
           {/* Tabs */}
           <div className="flex gap-1 mb-6 border-b border-white/8 pb-0">
             {[
-              { id: 'posts', label: `Posts (${threads.length})` },
-              { id: 'theories', label: `Theories (${theories.length})` },
-              { id: 'achievements', label: `Achievements (${achievements.length})` },
+              { id: 'posts', label: `${L('Gönderiler', 'Publicaciones', 'Beiträge', 'Posts')} (${threads.length})` },
+              { id: 'theories', label: `${L('Teoriler', 'Teorías', 'Theorien', 'Theories')} (${theories.length})` },
+              { id: 'achievements', label: `${L('Başarılar', 'Logros', 'Erfolge', 'Achievements')} (${achievements.length})` },
             ].map(t => (
               <a
                 key={t.id}
@@ -275,7 +282,6 @@ export default async function ProfilePage({ params, searchParams }: Props) {
             <div className="space-y-3 pb-20">
               {threads.length > 0 ? threads.map((thread: Record<string, unknown>) => {
                 const cat = thread.category as { slug: string; name_en: string; icon: string; color: string } | null;
-                const forumBase = loc === 'es' ? 'foro' : 'forum';
                 return (
                   <div key={thread.id as string} className="glass rounded-xl border border-white/8 p-4 hover:border-neon-cyan/20 transition-colors">
                     <div className="flex items-start justify-between gap-3">
@@ -285,8 +291,10 @@ export default async function ProfilePage({ params, searchParams }: Props) {
                             {cat.icon} {cat.name_en}
                           </span>
                         )}
-                        <a href={`/${loc}/${forumBase}/${cat?.slug ?? 'general'}/${thread.id as string}`}
-                          className="font-medium text-ink hover:text-neon-yellow transition-colors">
+                        <a
+                          href={`/${loc}/${forumBase}/${cat?.slug ?? 'general'}/${thread.id as string}`}
+                          className="font-medium text-ink hover:text-neon-yellow transition-colors"
+                        >
                           {thread.title as string}
                         </a>
                       </div>
@@ -305,7 +313,7 @@ export default async function ProfilePage({ params, searchParams }: Props) {
                 );
               }) : (
                 <div className="glass rounded-xl p-10 border border-white/8 text-center text-ink-muted">
-                  No posts yet.
+                  {L('Henüz gönderi yok.', 'Sin publicaciones aún.', 'Noch keine Beiträge.', 'No posts yet.')}
                 </div>
               )}
             </div>
@@ -314,30 +322,29 @@ export default async function ProfilePage({ params, searchParams }: Props) {
           {/* Theories tab */}
           {tab === 'theories' && (
             <div className="space-y-3 pb-20">
-              {theories.length > 0 ? theories.map((theory: Record<string, unknown>) => {
-                const theoriesBase = loc === 'tr' ? 'teoriler' : loc === 'es' ? 'teorias' : loc === 'de' ? 'theorien' : 'theories';
-                return (
-                  <div key={theory.id as string} className="glass rounded-xl border border-white/8 p-4 hover:border-neon-yellow/20 transition-colors">
-                    <div className="flex items-start justify-between gap-3">
-                      <div>
-                        <a href={`/${loc}/${theoriesBase}/${theory.id as string}`}
-                          className="font-medium text-ink hover:text-neon-yellow transition-colors">
-                          {theory.title as string}
-                        </a>
-                        <p className="text-xs text-ink-muted mt-1 line-clamp-1">{theory.summary as string}</p>
-                      </div>
-                      <span className={`text-xs font-mono font-bold shrink-0 ${
-                        (theory.credibility_score as number) >= 70 ? 'text-emerald-400' :
-                        (theory.credibility_score as number) >= 40 ? 'text-neon-yellow' : 'text-red-400'
-                      }`}>
-                        {Math.round(theory.credibility_score as number)}%
-                      </span>
+              {theories.length > 0 ? theories.map((theory: Record<string, unknown>) => (
+                <div key={theory.id as string} className="glass rounded-xl border border-white/8 p-4 hover:border-neon-yellow/20 transition-colors">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <a
+                        href={`/${loc}/${theoriesBase}/${theory.id as string}`}
+                        className="font-medium text-ink hover:text-neon-yellow transition-colors"
+                      >
+                        {theory.title as string}
+                      </a>
+                      <p className="text-xs text-ink-muted mt-1 line-clamp-1">{theory.summary as string}</p>
                     </div>
+                    <span className={`text-xs font-mono font-bold shrink-0 ${
+                      (theory.credibility_score as number) >= 70 ? 'text-emerald-400' :
+                      (theory.credibility_score as number) >= 40 ? 'text-neon-yellow' : 'text-red-400'
+                    }`}>
+                      {Math.round(theory.credibility_score as number)}%
+                    </span>
                   </div>
-                );
-              }) : (
+                </div>
+              )) : (
                 <div className="glass rounded-xl p-10 border border-white/8 text-center text-ink-muted">
-                  No theories yet.
+                  {L('Henüz teori yok.', 'Sin teorías aún.', 'Noch keine Theorien.', 'No theories yet.')}
                 </div>
               )}
             </div>
@@ -352,6 +359,10 @@ export default async function ProfilePage({ params, searchParams }: Props) {
                     const ach = ua.achievement as { id: string; name: string; description: string; icon: string; xp_reward: number; rarity: string } | null;
                     if (!ach) return null;
                     const rarityColor = ach.rarity === 'legendary' ? '#ffd37a' : ach.rarity === 'epic' ? '#a78bfa' : ach.rarity === 'rare' ? '#5df2ff' : '#c5d0d7';
+                    const rarityLabel = ach.rarity === 'legendary' ? L('Efsanevi', 'Legendario', 'Legendär', 'Legendary')
+                      : ach.rarity === 'epic' ? L('Epik', 'Épico', 'Episch', 'Epic')
+                      : ach.rarity === 'rare' ? L('Nadir', 'Raro', 'Selten', 'Rare')
+                      : L('Yaygın', 'Común', 'Häufig', 'Common');
                     return (
                       <div key={ua.achievement_id as string} className="glass rounded-xl border border-white/8 p-4 flex items-center gap-3">
                         <span className="text-3xl">{ach.icon}</span>
@@ -359,7 +370,7 @@ export default async function ProfilePage({ params, searchParams }: Props) {
                           <div className="font-medium text-ink" style={{ color: rarityColor }}>{ach.name}</div>
                           <p className="text-xs text-ink-muted">{ach.description}</p>
                           <div className="flex items-center gap-2 mt-1">
-                            <span className="text-[0.6rem] font-mono uppercase tracking-wider" style={{ color: rarityColor }}>{ach.rarity}</span>
+                            <span className="text-[0.6rem] font-mono uppercase tracking-wider" style={{ color: rarityColor }}>{rarityLabel}</span>
                             <span className="text-[0.6rem] text-neon-cyan">+{ach.xp_reward} XP</span>
                           </div>
                         </div>
@@ -369,7 +380,7 @@ export default async function ProfilePage({ params, searchParams }: Props) {
                 </div>
               ) : (
                 <div className="glass rounded-xl p-10 border border-white/8 text-center text-ink-muted">
-                  No achievements yet. Keep posting to earn them!
+                  {L('Henüz başarı yok. Gönderi paylaşmaya devam et!', 'Sin logros aún. ¡Sigue publicando!', 'Noch keine Erfolge. Weiter posten!', 'No achievements yet. Keep posting to earn them!')}
                 </div>
               )}
             </div>

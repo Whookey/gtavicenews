@@ -128,7 +128,7 @@ export default async function ContactPage({ params }: PageProps) {
             href={`/${locale}`}
             className="inline-flex items-center gap-2 font-mono text-xs tracking-widest uppercase text-neon-cyan hover:text-neon-yellow transition-colors"
           >
-            ← Ana Sayfa
+            ← {locale === 'tr' ? 'Ana Sayfa' : locale === 'es' ? 'Inicio' : locale === 'de' ? 'Startseite' : 'Home'}
           </a>
         </div>
       </div>
