@@ -308,18 +308,12 @@ export default function Hero({ locale }: { locale: Locale }) {
               <text x="1065" y="151" fill="#5df2ff" opacity="0.85">HOTEL</text>
             </g>
 
-            {/* VICE CITY neon billboard — centerpiece */}
-            <g filter="url(#gf2)" transform="translate(640,60)">
-              {/* Billboard frame */}
-              <rect x="-62" y="-16" width="124" height="28" rx="3" fill="#0a0520" stroke="#ff2d78" strokeWidth="0.8" opacity="0.9"/>
-              <rect x="-60" y="-14" width="120" height="24" rx="2" fill="#0d0225" opacity="0.95"/>
-              {/* VICE CITY text */}
-              <text x="0" y="3" textAnchor="middle" fontSize="12" fontFamily="monospace" fontWeight="bold" fill="#ff2d78" opacity="0.95" letterSpacing="4">VICE CITY</text>
-              {/* Neon glow */}
-              <text x="0" y="3" textAnchor="middle" fontSize="12" fontFamily="monospace" fontWeight="bold" fill="#ff2d78" opacity="0.4" letterSpacing="4" filter="url(#gf2)">VICE CITY</text>
-              {/* Billboard legs */}
-              <line x1="-20" y1="12" x2="-18" y2="45" stroke="#0a0520" strokeWidth="2"/>
-              <line x1="20"  y1="12" x2="18"  y2="45" stroke="#0a0520" strokeWidth="2"/>
+            {/* VICE CITY neon billboard — atop center tower */}
+            <g filter="url(#gf2)" transform="translate(640,148)">
+              <rect x="-48" y="-13" width="96" height="22" rx="2" fill="#08021a" stroke="#ff2d78" strokeWidth="0.7" opacity="0.95"/>
+              <rect x="-46" y="-11" width="92" height="18" rx="1.5" fill="#0d0228" opacity="0.98"/>
+              <text x="0" y="1" textAnchor="middle" fontSize="9" fontFamily="monospace" fontWeight="bold" fill="#ff2d78" opacity="0.95" letterSpacing="3">VICE CITY</text>
+              <text x="0" y="1" textAnchor="middle" fontSize="9" fontFamily="monospace" fontWeight="bold" fill="#ff2d78" opacity="0.35" letterSpacing="3" filter="url(#gf2)">VICE CITY</text>
             </g>
 
             {/* Speedboat on water */}
