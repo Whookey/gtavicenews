@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import type { ForumReply, Locale } from '@/types';
 import ReplyCard from './ReplyCard';
@@ -25,8 +25,16 @@ export default function ThreadRepliesSection({
 }: Props) {
   const [replies, setReplies] = useState<ForumReply[]>(initialReplies);
   const [replyCount, setReplyCount] = useState(initialReplies.length);
+  const [currentUserId, setCurrentUserId] = useState<string | null>(null);
 
   const fp = locale === 'es' ? 'foro' : 'forum';
+
+  // Fetch current user once on mount
+  useEffect(() => {
+    createClient().auth.getUser().then(({ data: { user } }) => {
+      setCurrentUserId(user?.id ?? null);
+    });
+  }, []);
 
   const refreshReplies = useCallback(async () => {
     const sb = createClient();
@@ -39,7 +47,6 @@ export default function ThreadRepliesSection({
 
     if (!flat) return;
 
-    // Separate top-level and children
     const topLevel = (flat as ForumReply[]).filter(r => !r.parent_id);
     const children = (flat as ForumReply[]).filter(r => !!r.parent_id);
 
@@ -60,7 +67,7 @@ export default function ThreadRepliesSection({
     return locale === 'tr' ? tr : locale === 'es' ? es : locale === 'de' ? de : en;
   }
 
-  const replyLabel    = `${L('Yanıtlar','Respuestas','Antworten','Replies')} (${replyCount})`;
+  const replyLabel     = `${L('Yanıtlar','Respuestas','Antworten','Replies')} (${replyCount})`;
   const postReplyLabel = L('Yanıt Yaz','Publicar Respuesta','Antwort schreiben','Post a Reply');
   const noRepliesLabel = L('Henüz yanıt yok. İlk yanıtı sen yaz!','Sin respuestas aún. ¡Sé el primero!','Noch keine Antworten. Sei der Erste!','No replies yet. Be the first to respond!');
 
@@ -78,8 +85,10 @@ export default function ThreadRepliesSection({
               reply={reply}
               locale={locale}
               threadId={threadId}
+              currentUserId={currentUserId}
               isLocked={isLocked}
               onReplyAdded={refreshReplies}
+              onDeleted={refreshReplies}
             />
           ))}
         </div>
@@ -90,7 +99,7 @@ export default function ThreadRepliesSection({
         </div>
       )}
 
-      {/* Reply form — ReplyEditor handles its own auth state */}
+      {/* Reply form */}
       <div className="glass rounded-xl border border-white/10 p-5">
         <h3 className="font-display text-lg tracking-wide text-neon-yellow mb-4">{postReplyLabel}</h3>
         <ReplyEditor

@@ -6,6 +6,7 @@ import { getTheory } from '@/lib/theories';
 import { getCurrentUser } from '@/lib/auth';
 import { SITE_URL } from '@/lib/seo';
 import CredibilityVoting from '@/components/theory/CredibilityVoting';
+import TheoryOwnerActions from '@/components/theory/TheoryOwnerActions';
 import ExternalLinkWarning from '@/components/ui/ExternalLinkWarning';
 import { getRankName } from '@/types';
 import type { Locale } from '@/types';
@@ -44,6 +45,10 @@ export default async function TheoryDetailPage({ params }: Props) {
   const author = theory.author;
   const theoriesBase = loc === 'tr' ? 'teoriler' : loc === 'es' ? 'teorias' : loc === 'de' ? 'theorien' : 'theories';
 
+  function L(tr: string, es: string, de: string, en: string) {
+    return loc === 'tr' ? tr : loc === 'es' ? es : loc === 'de' ? de : en;
+  }
+
   const theorySchema = {
     '@context': 'https://schema.org',
     '@type': 'Article',
@@ -65,7 +70,9 @@ export default async function TheoryDetailPage({ params }: Props) {
 
           {/* Breadcrumb */}
           <nav className="flex items-center gap-2 text-sm text-ink-muted mb-6 flex-wrap" aria-label="Breadcrumb">
-            <a href={`/${loc}/${theoriesBase}`} className="hover:text-neon-cyan transition-colors">Theories</a>
+            <a href={`/${loc}/${theoriesBase}`} className="hover:text-neon-cyan transition-colors">
+              {L('Teoriler', 'Teorías', 'Theorien', 'Theories')}
+            </a>
             <span>›</span>
             <span className="text-ink truncate max-w-[240px]">{theory.title}</span>
           </nav>
@@ -84,13 +91,13 @@ export default async function TheoryDetailPage({ params }: Props) {
               {/* Badges */}
               <div className="flex flex-wrap gap-2 mb-4">
                 {theory.is_verified && (
-                  <span className="text-[0.6rem] font-mono tracking-widest bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 px-2 py-0.5 rounded-full">
-                    ✓ VERIFIED
+                  <span className="text-[0.6rem] font-mono tracking-widest bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 px-2 py-0.5 rounded-full uppercase">
+                    ✓ {L('Doğrulandı', 'Verificado', 'Verifiziert', 'Verified')}
                   </span>
                 )}
                 {theory.is_featured && (
-                  <span className="text-[0.6rem] font-mono tracking-widest bg-neon-yellow/15 border border-neon-yellow/40 text-neon-yellow px-2 py-0.5 rounded-full">
-                    ⭐ FEATURED
+                  <span className="text-[0.6rem] font-mono tracking-widest bg-neon-yellow/15 border border-neon-yellow/40 text-neon-yellow px-2 py-0.5 rounded-full uppercase">
+                    ⭐ {L('Öne Çıkan', 'Destacado', 'Vorgestellt', 'Featured')}
                   </span>
                 )}
                 {theory.tags.map(tag => (
@@ -154,20 +161,22 @@ export default async function TheoryDetailPage({ params }: Props) {
 
               {/* Stats */}
               <div className="glass rounded-xl border border-white/8 p-5">
-                <h3 className="font-display text-lg tracking-wide text-neon-yellow mb-3">Stats</h3>
+                <h3 className="font-display text-lg tracking-wide text-neon-yellow mb-3">
+                  {L('İstatistikler', 'Estadísticas', 'Statistiken', 'Stats')}
+                </h3>
                 <div className="space-y-2 text-sm">
                   <div className="flex justify-between text-ink-muted">
-                    <span>Views</span>
+                    <span>{L('Görüntülenme', 'Vistas', 'Aufrufe', 'Views')}</span>
                     <span className="text-ink font-mono">{theory.view_count}</span>
                   </div>
                   <div className="flex justify-between text-ink-muted">
-                    <span>Total Votes</span>
+                    <span>{L('Toplam Oy', 'Votos totales', 'Stimmen gesamt', 'Total Votes')}</span>
                     <span className="text-ink font-mono">
                       {theory.vote_likely + theory.vote_possible + theory.vote_fake}
                     </span>
                   </div>
                   <div className="flex justify-between text-ink-muted">
-                    <span>Credibility Score</span>
+                    <span>{L('İnanılırlık', 'Credibilidad', 'Glaubwürdigkeit', 'Credibility')}</span>
                     <span className={`font-mono font-bold ${
                       theory.credibility_score >= 70 ? 'text-emerald-400' :
                       theory.credibility_score >= 40 ? 'text-neon-yellow' : 'text-red-400'
@@ -180,8 +189,16 @@ export default async function TheoryDetailPage({ params }: Props) {
 
               {/* Navigate back */}
               <a href={`/${loc}/${theoriesBase}`} className="btn-ghost w-full text-sm py-2 text-center block">
-                ← All Theories
+                ← {L('Tüm Teoriler', 'Todas las Teorías', 'Alle Theorien', 'All Theories')}
               </a>
+
+              {/* Owner delete */}
+              <TheoryOwnerActions
+                theoryId={theory.id}
+                authorId={theory.author_id}
+                locale={loc}
+                theoriesBase={theoriesBase}
+              />
             </aside>
           </div>
         </div>

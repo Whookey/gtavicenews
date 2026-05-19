@@ -6,6 +6,7 @@ import { getThread, getThreadReplies } from '@/lib/forum';
 import { SITE_URL } from '@/lib/seo';
 import VoteButtons from '@/components/forum/VoteButtons';
 import ThreadRepliesSection from '@/components/forum/ThreadRepliesSection';
+import ThreadOwnerActions from '@/components/forum/ThreadOwnerActions';
 import ExternalLinkWarning from '@/components/ui/ExternalLinkWarning';
 import { getRankName } from '@/types';
 import type { Locale } from '@/types';
@@ -36,7 +37,6 @@ export default async function ThreadPage({ params }: Props) {
   if (!routing.locales.includes(locale as Locale)) notFound();
   const loc = locale as Locale;
 
-  // Public read — no auth needed to view. Auth for posting handled client-side.
   const [thread, replies] = await Promise.all([
     getThread(threadId),
     getThreadReplies(threadId),
@@ -51,6 +51,16 @@ export default async function ThreadPage({ params }: Props) {
     ? ((cat as Record<string, unknown>)[`name_${loc}`] as string ?? cat.name_en)
     : category;
 
+  function L(tr: string, es: string, de: string, en: string) {
+    return loc === 'tr' ? tr : loc === 'es' ? es : loc === 'de' ? de : en;
+  }
+
+  const pinnedLabel  = L('📌 Sabitlenmiş', '📌 Fijado', '📌 Angeheftet', '📌 Pinned');
+  const featuredLabel = L('⭐ Öne Çıkan', '⭐ Destacado', '⭐ Vorgestellt', '⭐ Featured');
+  const replyLabel   = L('yanıt', 'respuestas', 'Antworten', 'replies');
+  const viewLabel    = L('görüntülenme', 'vistas', 'Aufrufe', 'views');
+  const editedLabel  = L('düzenlendi', 'editado', 'bearbeitet', 'edited');
+
   const threadSchema = {
     '@context': 'https://schema.org',
     '@type': 'DiscussionForumPosting',
@@ -60,10 +70,6 @@ export default async function ThreadPage({ params }: Props) {
     author: author ? { '@type': 'Person', name: author.display_name ?? author.username } : undefined,
     text: thread.body_html.replace(/<[^>]+>/g, '').slice(0, 500),
   };
-
-  const replyLabel = loc === 'tr' ? 'yanıt' : loc === 'es' ? 'respuestas' : loc === 'de' ? 'Antworten' : 'replies';
-  const viewLabel  = loc === 'tr' ? 'görüntülenme' : loc === 'es' ? 'vistas' : loc === 'de' ? 'Aufrufe' : 'views';
-  const editedLabel = loc === 'tr' ? 'düzenlendi' : loc === 'es' ? 'editado' : loc === 'de' ? 'bearbeitet' : 'edited';
 
   return (
     <>
@@ -88,12 +94,12 @@ export default async function ThreadPage({ params }: Props) {
             <div className="px-6 pt-5 flex flex-wrap gap-2 mb-3">
               {thread.is_pinned && (
                 <span className="text-[0.6rem] font-mono tracking-widest bg-neon-yellow/10 border border-neon-yellow/30 text-neon-yellow px-2 py-0.5 rounded-full uppercase">
-                  📌 Pinned
+                  {pinnedLabel}
                 </span>
               )}
               {thread.is_featured && (
                 <span className="text-[0.6rem] font-mono tracking-widest bg-neon-pink/10 border border-neon-pink/30 text-neon-pink px-2 py-0.5 rounded-full uppercase">
-                  ⭐ Featured
+                  {featuredLabel}
                 </span>
               )}
               {cat && (
@@ -126,11 +132,11 @@ export default async function ThreadPage({ params }: Props) {
                       {(author.display_name ?? author.username)[0].toUpperCase()}
                     </span>
                   )}
-                  <div>
+                  <div className="flex-1 min-w-0">
                     <a href={`/${loc}/profile/${author.username}`} className="text-sm font-medium text-ink hover:text-neon-yellow transition-colors">
                       {author.display_name ?? author.username}
                     </a>
-                    <div className="flex items-center gap-2 text-xs text-ink-muted">
+                    <div className="flex items-center gap-2 text-xs text-ink-muted flex-wrap">
                       <span className="text-neon-cyan">{getRankName(author.level)}</span>
                       <span>·</span>
                       <time dateTime={thread.created_at}>
@@ -154,7 +160,7 @@ export default async function ThreadPage({ params }: Props) {
               />
 
               {/* Actions */}
-              <div className="flex items-center gap-4 mt-8 pt-5 border-t border-white/8">
+              <div className="flex items-center gap-4 mt-8 pt-5 border-t border-white/8 flex-wrap">
                 <VoteButtons
                   targetId={thread.id}
                   targetType="thread"
@@ -175,11 +181,20 @@ export default async function ThreadPage({ params }: Props) {
                   </svg>
                   {thread.view_count} {viewLabel}
                 </span>
+                {/* Delete button — only visible to thread owner (client-side auth check) */}
+                <div className="ml-auto">
+                  <ThreadOwnerActions
+                    threadId={thread.id}
+                    authorId={thread.author_id}
+                    locale={loc}
+                    forumBase={forumBase}
+                  />
+                </div>
               </div>
             </div>
           </div>
 
-          {/* Replies — client component handles live updates */}
+          {/* Replies */}
           <ThreadRepliesSection
             threadId={thread.id}
             locale={loc}

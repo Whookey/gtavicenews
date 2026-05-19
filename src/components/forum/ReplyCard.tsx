@@ -12,14 +12,49 @@ interface ReplyCardProps {
   reply: ForumReply;
   locale: Locale;
   threadId: string;
+  currentUserId?: string | null;
   isLocked?: boolean;
   depth?: number;
   onReplyAdded?: () => void;
+  onDeleted?: () => void;
 }
 
-export default function ReplyCard({ reply, locale, threadId, isLocked, depth = 0, onReplyAdded }: ReplyCardProps) {
+export default function ReplyCard({
+  reply, locale, threadId, currentUserId, isLocked, depth = 0, onReplyAdded, onDeleted,
+}: ReplyCardProps) {
   const [showReplyEditor, setShowReplyEditor] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const author = reply.author;
+
+  const isOwner = currentUserId && reply.author_id === currentUserId;
+
+  function L(tr: string, es: string, de: string, en: string) {
+    return locale === 'tr' ? tr : locale === 'es' ? es : locale === 'de' ? de : en;
+  }
+
+  async function handleDelete() {
+    const confirmed = window.confirm(L(
+      'Bu yanıtı silmek istediğinden emin misin? Bu işlem geri alınamaz.',
+      '¿Seguro que quieres eliminar esta respuesta? Esta acción no se puede deshacer.',
+      'Bist du sicher, dass du diese Antwort löschen möchtest? Diese Aktion kann nicht rückgängig gemacht werden.',
+      'Are you sure you want to delete this reply? This cannot be undone.'
+    ));
+    if (!confirmed) return;
+
+    setDeleting(true);
+    try {
+      const res = await fetch(`/api/forum/replies/${reply.id}`, { method: 'DELETE' });
+      if (res.ok) {
+        onDeleted?.();
+        onReplyAdded?.(); // refresh parent list
+      } else {
+        const d = await res.json();
+        alert(d.error ?? L('Silinemedi.', 'No se pudo eliminar.', 'Konnte nicht gelöscht werden.', 'Could not delete.'));
+      }
+    } finally {
+      setDeleting(false);
+    }
+  }
 
   return (
     <div className={cn(depth > 0 && 'ml-4 sm:ml-6 pl-3 sm:pl-4 border-l border-white/8')}>
@@ -56,7 +91,7 @@ export default function ReplyCard({ reply, locale, threadId, isLocked, depth = 0
                 </div>
               </a>
             ) : (
-              <span className="text-sm text-ink-muted italic">[deleted]</span>
+              <span className="text-sm text-ink-muted italic">[{L('silindi','eliminado','gelöscht','deleted')}]</span>
             )}
           </div>
           <time dateTime={reply.created_at} className="text-[0.65rem] text-ink-muted shrink-0">
@@ -89,12 +124,24 @@ export default function ReplyCard({ reply, locale, threadId, isLocked, depth = 0
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
                 <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
               </svg>
-              Reply
+              {L('Yanıtla', 'Responder', 'Antworten', 'Reply')}
+            </button>
+          )}
+          {isOwner && (
+            <button
+              onClick={handleDelete}
+              disabled={deleting}
+              className="text-xs text-red-400/70 hover:text-red-400 transition-colors flex items-center gap-1 py-1 disabled:opacity-50 ml-auto"
+            >
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+                <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/>
+              </svg>
+              {deleting ? '...' : L('Sil', 'Eliminar', 'Löschen', 'Delete')}
             </button>
           )}
           {reply.is_accepted && (
-            <span className="ml-auto text-xs text-emerald-400 flex items-center gap-1 shrink-0">
-              ✓ {locale === 'tr' ? 'En İyi Yanıt' : locale === 'es' ? 'Mejor Respuesta' : locale === 'de' ? 'Beste Antwort' : 'Best Answer'}
+            <span className={cn('text-xs text-emerald-400 flex items-center gap-1 shrink-0', !isOwner && 'ml-auto')}>
+              ✓ {L('En İyi Yanıt', 'Mejor Respuesta', 'Beste Antwort', 'Best Answer')}
             </span>
           )}
         </div>
@@ -107,7 +154,7 @@ export default function ReplyCard({ reply, locale, threadId, isLocked, depth = 0
               locale={locale}
               onSuccess={() => { setShowReplyEditor(false); onReplyAdded?.(); }}
               onCancel={() => setShowReplyEditor(false)}
-              placeholder={`Reply to ${author?.display_name ?? author?.username ?? 'this comment'}...`}
+              placeholder={`${L('Yanıtla:', 'Responder a', 'Antworten auf', 'Reply to')} ${author?.display_name ?? author?.username ?? ''}...`}
             />
           </div>
         )}
@@ -121,9 +168,11 @@ export default function ReplyCard({ reply, locale, threadId, isLocked, depth = 0
               reply={child}
               locale={locale}
               threadId={threadId}
+              currentUserId={currentUserId}
               isLocked={isLocked}
               depth={depth + 1}
               onReplyAdded={onReplyAdded}
+              onDeleted={onReplyAdded}
             />
           ))}
         </div>
