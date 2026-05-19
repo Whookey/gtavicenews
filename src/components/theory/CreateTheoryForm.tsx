@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { createClient } from '@/lib/supabase/client';
 import { cn } from '@/lib/utils';
 import ImageUploader from '@/components/ui/ImageUploader';
 import type { Locale } from '@/types';
@@ -9,20 +8,19 @@ import type { Locale } from '@/types';
 interface Props { locale: Locale }
 
 export default function CreateTheoryForm({ locale }: Props) {
-  const [title, setTitle] = useState('');
-  const [summary, setSummary] = useState('');
-  const [body, setBody] = useState('');
-  const [coverUrl, setCoverUrl] = useState('');
+  const [title, setTitle]         = useState('');
+  const [summary, setSummary]     = useState('');
+  const [body, setBody]           = useState('');
+  const [coverUrl, setCoverUrl]   = useState('');
   const [sourceUrl, setSourceUrl] = useState('');
-  const [tagInput, setTagInput] = useState('');
-  const [tags, setTags] = useState<string[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [tagInput, setTagInput]   = useState('');
+  const [tags, setTags]           = useState<string[]>([]);
+  const [loading, setLoading]     = useState(false);
+  const [error, setError]         = useState<string | null>(null);
 
-  const theoriesBase = locale === 'tr' ? 'teoriler' : locale === 'es' ? 'teorias' : locale === 'de' ? 'theorien' : 'theories';
-
-  const label = (tr: string, es: string, de: string, en: string) =>
-    locale === 'tr' ? tr : locale === 'es' ? es : locale === 'de' ? de : en;
+  function L(tr: string, es: string, de: string, en: string) {
+    return locale === 'tr' ? tr : locale === 'es' ? es : locale === 'de' ? de : en;
+  }
 
   function addTag() {
     const cleaned = tagInput.trim().toLowerCase().replace(/[^a-z0-9-_]/g, '');
@@ -38,36 +36,50 @@ export default function CreateTheoryForm({ locale }: Props) {
     setLoading(true);
     setError(null);
 
-    const sb = createClient();
-    const { data: { user } } = await sb.auth.getUser();
-    if (!user) { window.location.href = `/${locale}/auth/login`; return; }
+    // Build HTML body
+    const bodyHtml = body.split('\n\n')
+      .map(p => `<p>${p.replace(/\n/g, '<br>')}</p>`)
+      .join('');
 
-    const bodyHtml = body.split('\n\n').map(p => `<p>${p.replace(/\n/g, '<br>')}</p>`).join('');
     const sourceHtml = sourceUrl.trim()
-      ? `\n<p class="theory-source"><strong>${label('Kaynak:', 'Fuente:', 'Quelle:', 'Source:')}</strong> <a href="${sourceUrl.trim()}" target="_blank" rel="noopener noreferrer" data-external="true">${sourceUrl.trim()}</a></p>`
+      ? `\n<p class="theory-source"><strong>${L('Kaynak:', 'Fuente:', 'Quelle:', 'Source:')}</strong> <a href="${sourceUrl.trim()}" target="_blank" rel="noopener noreferrer" data-external="true">${sourceUrl.trim()}</a></p>`
       : '';
 
-    const { data, error: err } = await sb
-      .from('theories')
-      .insert({
-        author_id: user.id,
-        locale,
-        title: title.trim(),
-        summary: summary.trim(),
-        body_html: bodyHtml + sourceHtml,
-        cover_url: coverUrl.trim() || null,
-        tags,
-      })
-      .select('id')
-      .single();
+    try {
+      const res = await fetch('/api/theories', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          locale,
+          title: title.trim(),
+          summary: summary.trim(),
+          bodyHtml: bodyHtml + sourceHtml,
+          coverUrl: coverUrl.trim() || null,
+          tags,
+        }),
+      });
 
-    if (err || !data) {
-      setError(label('Teori gönderilemedi. Lütfen tekrar dene.', 'No se pudo enviar la teoría. Inténtalo de nuevo.', 'Theorie konnte nicht eingereicht werden. Versuche es erneut.', 'Failed to create theory. Please try again.'));
+      const data = await res.json();
+
+      if (!res.ok) {
+        if (res.status === 401) {
+          window.location.href = `/${locale}/auth/login`;
+          return;
+        }
+        setError(data.error ?? L('Teori gönderilemedi. Tekrar dene.', 'Error al enviar. Inténtalo de nuevo.', 'Fehler beim Einreichen.', 'Failed to submit. Try again.'));
+        return;
+      }
+
+      const { theoryId } = data as { theoryId: string };
+
+      // Always use internal /theories/ path — works for all locales
+      window.location.href = `/${locale}/theories/${theoryId}`;
+
+    } catch {
+      setError(L('Bağlantı hatası. Tekrar dene.', 'Error de conexión.', 'Verbindungsfehler.', 'Connection error. Try again.'));
+    } finally {
       setLoading(false);
-      return;
     }
-
-    window.location.href = `/${locale}/${theoriesBase}/${(data as { id: string }).id}`;
   }
 
   const inputClass = cn(
@@ -82,7 +94,7 @@ export default function CreateTheoryForm({ locale }: Props) {
       {/* Title */}
       <div>
         <label className="block text-xs font-mono uppercase tracking-widest text-ink-muted mb-1.5">
-          {label('Teori Başlığı *', 'Título *', 'Titel *', 'Title *')}
+          {L('Teori Başlığı *', 'Título *', 'Titel *', 'Title *')}
         </label>
         <input
           type="text"
@@ -90,7 +102,7 @@ export default function CreateTheoryForm({ locale }: Props) {
           onChange={e => setTitle(e.target.value)}
           maxLength={200}
           required
-          placeholder={label('İlgi çekici bir teori başlığı...', 'Un título de teoría convincente...', 'Ein überzeugender Theorietitel...', 'Your compelling theory title...')}
+          placeholder={L('İlgi çekici bir teori başlığı...', 'Un título convincente...', 'Ein überzeugender Titel...', 'Your compelling theory title...')}
           className={inputClass}
         />
         <p className="text-xs text-ink-muted mt-1 text-right tabular-nums">{title.length}/200</p>
@@ -99,7 +111,7 @@ export default function CreateTheoryForm({ locale }: Props) {
       {/* Summary */}
       <div>
         <label className="block text-xs font-mono uppercase tracking-widest text-ink-muted mb-1.5">
-          {label('Kısa Özet *', 'Resumen *', 'Zusammenfassung *', 'Summary *')}
+          {L('Kısa Özet *', 'Resumen *', 'Zusammenfassung *', 'Summary *')}
         </label>
         <textarea
           value={summary}
@@ -107,7 +119,7 @@ export default function CreateTheoryForm({ locale }: Props) {
           rows={3}
           maxLength={500}
           required
-          placeholder={label('Teorinin kısa özeti (maks 500 karakter)...', 'Un TL;DR de tu teoría (máx 500 caracteres)...', 'Kurze Zusammenfassung (max. 500 Zeichen)...', 'A brief TL;DR of your theory (max 500 chars)...')}
+          placeholder={L('Teorinin kısa özeti (maks 500 karakter)...', 'Un TL;DR (máx 500 caracteres)...', 'Kurze Zusammenfassung (max. 500 Zeichen)...', 'A brief TL;DR (max 500 chars)...')}
           className={cn(inputClass, 'resize-none')}
         />
         <p className="text-xs text-ink-muted mt-1 text-right tabular-nums">{summary.length}/500</p>
@@ -116,7 +128,7 @@ export default function CreateTheoryForm({ locale }: Props) {
       {/* Cover Image */}
       <div>
         <label className="block text-xs font-mono uppercase tracking-widest text-ink-muted mb-1.5">
-          {label('Kapak Görseli (isteğe bağlı)', 'Imagen de portada (opcional)', 'Titelbild (optional)', 'Cover Image (optional)')}
+          {L('Kapak Görseli (isteğe bağlı)', 'Imagen de portada (opcional)', 'Titelbild (optional)', 'Cover Image (optional)')}
         </label>
         <ImageUploader value={coverUrl} onChange={setCoverUrl} locale={locale} bucket="posts" />
       </div>
@@ -124,7 +136,7 @@ export default function CreateTheoryForm({ locale }: Props) {
       {/* Full Theory */}
       <div>
         <label className="block text-xs font-mono uppercase tracking-widest text-ink-muted mb-1.5">
-          {label('Teori Detayı *', 'Teoría completa *', 'Vollständige Theorie *', 'Full Theory *')}
+          {L('Teori Detayı *', 'Teoría completa *', 'Vollständige Theorie *', 'Full Theory *')}
         </label>
         <textarea
           value={body}
@@ -132,11 +144,11 @@ export default function CreateTheoryForm({ locale }: Props) {
           required
           rows={14}
           maxLength={50000}
-          placeholder={label(
-            'Teorini burada detaylıca anlat. Kanıtlar, fragman referansları, Rockstar ipuçları ve analizlerini ekle...',
-            'Escribe tu teoría completa aquí. Incluye evidencia, referencias del tráiler, pistas de Rockstar...',
-            'Schreibe deine vollständige Theorie. Füge Beweise, Trailer-Referenzen, Rockstar-Hinweise hinzu...',
-            'Write your full theory here. Include evidence, trailer references, Rockstar hints, and your analysis...'
+          placeholder={L(
+            'Teorini burada detaylıca anlat. Kanıtlar, fragman referansları, Rockstar ipuçları...',
+            'Escribe tu teoría completa. Incluye evidencia, referencias del tráiler...',
+            'Schreibe deine vollständige Theorie. Füge Beweise, Trailer-Referenzen hinzu...',
+            'Write your full theory. Include evidence, trailer references, Rockstar hints...'
           )}
           className={cn(inputClass, 'resize-y min-h-[300px]')}
         />
@@ -146,7 +158,7 @@ export default function CreateTheoryForm({ locale }: Props) {
       {/* Source URL */}
       <div>
         <label className="block text-xs font-mono uppercase tracking-widest text-ink-muted mb-1.5">
-          {label('Kaynak Bağlantısı (isteğe bağlı)', 'Enlace de fuente (opcional)', 'Quellen-Link (optional)', 'Source Link (optional)')}
+          {L('Kaynak Bağlantısı (isteğe bağlı)', 'Enlace de fuente (opcional)', 'Quellen-Link (optional)', 'Source Link (optional)')}
         </label>
         <input
           type="url"
@@ -155,15 +167,12 @@ export default function CreateTheoryForm({ locale }: Props) {
           placeholder="https://..."
           className={inputClass}
         />
-        <p className="text-[0.6rem] text-ink-muted mt-1">
-          {label('Dış bağlantılar için kullanıcılar uyarılacak.', 'Los usuarios serán avisados antes de salir del sitio.', 'Nutzer werden vor dem Verlassen der Seite gewarnt.', 'Users will be warned before leaving the site.')}
-        </p>
       </div>
 
       {/* Tags */}
       <div>
         <label className="block text-xs font-mono uppercase tracking-widest text-ink-muted mb-1.5">
-          {label('Etiketler', 'Etiquetas', 'Tags', 'Tags')}
+          {L('Etiketler', 'Etiquetas', 'Tags', 'Tags')}
         </label>
         <div className="flex flex-wrap gap-1.5 mb-2">
           {tags.map(tag => (
@@ -181,11 +190,11 @@ export default function CreateTheoryForm({ locale }: Props) {
               onChange={e => setTagInput(e.target.value)}
               onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addTag(); } }}
               maxLength={30}
-              placeholder={label('Etiket ekle...', 'Añadir etiqueta...', 'Tag hinzufügen...', 'Add tag...')}
+              placeholder={L('Etiket ekle...', 'Añadir etiqueta...', 'Tag hinzufügen...', 'Add tag...')}
               className={cn(inputClass, 'flex-1 py-2.5')}
             />
             <button type="button" onClick={addTag} className="btn-ghost text-sm px-4 py-2">
-              {label('Ekle', 'Añadir', 'Hinzufügen', 'Add')}
+              {L('Ekle', 'Añadir', 'Hinzufügen', 'Add')}
             </button>
           </div>
         )}
@@ -204,12 +213,12 @@ export default function CreateTheoryForm({ locale }: Props) {
           {loading ? (
             <span className="flex items-center justify-center gap-2">
               <span className="w-4 h-4 rounded-full border-2 border-bg/30 border-t-bg animate-spin" />
-              {label('Gönderiliyor...', 'Enviando...', 'Wird eingereicht...', 'Submitting...')}
+              {L('Gönderiliyor...', 'Enviando...', 'Wird eingereicht...', 'Submitting...')}
             </span>
-          ) : `🔍 ${label('Teori Gönder', 'Enviar Teoría', 'Theorie einreichen', 'Submit Theory')}`}
+          ) : `🔍 ${L('Teori Gönder', 'Enviar Teoría', 'Theorie einreichen', 'Submit Theory')}`}
         </button>
-        <a href={`/${locale}/${theoriesBase}`} className="btn-ghost px-6 py-3">
-          {label('Vazgeç', 'Cancelar', 'Abbrechen', 'Cancel')}
+        <a href={`/${locale}/theories`} className="btn-ghost px-6 py-3">
+          {L('Vazgeç', 'Cancelar', 'Abbrechen', 'Cancel')}
         </a>
       </div>
     </form>

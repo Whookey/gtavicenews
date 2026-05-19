@@ -53,13 +53,14 @@ export async function getFeaturedTheories(limit = 3): Promise<Theory[]> {
 
 export async function getTheory(id: string, userId?: string): Promise<Theory | null> {
   const sb = getClient();
-  const { data } = await sb
+  const { data, error } = await sb
     .from('theories')
     .select('*, author:profiles(*)')
     .eq('id', id)
     .eq('status', 'published')
-    .single();
+    .maybeSingle();
 
+  if (error) console.error('[getTheory] error:', error.message);
   if (!data) return null;
   const theory = data as Theory;
 
@@ -69,7 +70,7 @@ export async function getTheory(id: string, userId?: string): Promise<Theory | n
       .select('verdict')
       .eq('theory_id', id)
       .eq('user_id', userId)
-      .single();
+      .maybeSingle();
     theory.user_verdict = (vote as { verdict: TheoryVerdict } | null)?.verdict ?? null;
   }
 

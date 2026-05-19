@@ -3,7 +3,6 @@
 import { useState, useEffect } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { cn } from '@/lib/utils';
-import { forumPath } from '@/lib/paths';
 import ImageUploader from '@/components/ui/ImageUploader';
 import type { ForumCategory, Locale } from '@/types';
 
@@ -20,25 +19,24 @@ const FIELD = cn(
 );
 
 export default function CreateThreadForm({ categories, locale, defaultCategory }: Props) {
-  const [title, setTitle]       = useState('');
-  const [body, setBody]         = useState('');
-  const [categoryId, setCat]    = useState(
+  const [title, setTitle]         = useState('');
+  const [body, setBody]           = useState('');
+  const [categoryId, setCat]      = useState(
     categories.find(c => c.slug === defaultCategory)?.id ?? categories[0]?.id ?? ''
   );
-  const [imageUrl, setImageUrl] = useState('');
+  const [imageUrl, setImageUrl]   = useState('');
   const [sourceUrl, setSourceUrl] = useState('');
-  const [loading, setLoading]   = useState(false);
-  const [error, setError]       = useState<string | null>(null);
-  const [authed, setAuthed]     = useState<boolean | null>(null);
-
-  const fp = forumPath(locale);
+  const [loading, setLoading]     = useState(false);
+  const [error, setError]         = useState<string | null>(null);
+  const [authed, setAuthed]       = useState<boolean | null>(null);
 
   useEffect(() => {
     createClient().auth.getSession().then(({ data: { session } }) => setAuthed(!!session));
   }, []);
 
-  const label = (tr: string, es: string, de: string, en: string) =>
-    locale === 'tr' ? tr : locale === 'es' ? es : locale === 'de' ? de : en;
+  function L(tr: string, es: string, de: string, en: string) {
+    return locale === 'tr' ? tr : locale === 'es' ? es : locale === 'de' ? de : en;
+  }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -46,14 +44,7 @@ export default function CreateThreadForm({ categories, locale, defaultCategory }
     setLoading(true);
     setError(null);
 
-    const sb = createClient();
-    const { data: { user } } = await sb.auth.getUser();
-    if (!user) {
-      window.location.href = `/${locale}/auth/login?redirectTo=/${locale}/${fp}/create`;
-      return;
-    }
-
-    // Build HTML — prepend image if provided, append source link if provided
+    // Build HTML body
     const paragraphs = body.trim()
       .split(/\n\n+/)
       .map(p => `<p>${p.replace(/\n/g, '<br>').trim()}</p>`)
@@ -64,37 +55,40 @@ export default function CreateThreadForm({ categories, locale, defaultCategory }
       : '';
 
     const sourceHtml = sourceUrl.trim()
-      ? `\n<p class="thread-source"><strong>${label('Kaynak:', 'Fuente:', 'Quelle:', 'Source:')}</strong> <a href="${sourceUrl.trim()}" target="_blank" rel="noopener noreferrer" data-external="true">${sourceUrl.trim()}</a></p>`
+      ? `\n<p class="thread-source"><strong>${L('Kaynak:', 'Fuente:', 'Quelle:', 'Source:')}</strong> <a href="${sourceUrl.trim()}" target="_blank" rel="noopener noreferrer" data-external="true">${sourceUrl.trim()}</a></p>`
       : '';
 
-    const html = imageHtml + paragraphs + sourceHtml;
+    const bodyHtml = imageHtml + paragraphs + sourceHtml;
 
-    const { data, error: err } = await sb
-      .from('forum_threads')
-      .insert({
-        category_id: categoryId,
-        author_id: user.id,
-        locale,
-        title: title.trim(),
-        body_html: html,
-        tags: [],
-        status: 'published',
-      })
-      .select('id')
-      .single();
+    try {
+      const res = await fetch('/api/forum/threads', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ categoryId, locale, title: title.trim(), bodyHtml, tags: [] }),
+      });
 
-    if (err || !data) {
-      setError(err?.message?.includes('row-level')
-        ? label('İzin reddedildi. Giriş yaptığından emin ol.', 'Permiso denegado.', 'Berechtigung verweigert.', 'Permission denied. Make sure you are signed in.')
-        : label('Gönderilemedi. Tekrar dene.', 'Error al publicar.', 'Fehler beim Posten.', 'Failed to post. Try again.')
-      );
+      const data = await res.json();
+
+      if (!res.ok) {
+        // 401 → redirect to login
+        if (res.status === 401) {
+          window.location.href = `/${locale}/auth/login?redirectTo=/${locale}/forum/create`;
+          return;
+        }
+        setError(data.error ?? L('Gönderilemedi. Tekrar dene.', 'Error al publicar.', 'Fehler beim Posten.', 'Failed to post. Try again.'));
+        return;
+      }
+
+      const { threadId, categorySlug } = data as { threadId: string; categorySlug: string };
+
+      // Always use internal /forum/ path — works for all locales
+      window.location.href = `/${locale}/forum/${categorySlug}/${threadId}`;
+
+    } catch {
+      setError(L('Bağlantı hatası. Tekrar dene.', 'Error de conexión.', 'Verbindungsfehler.', 'Connection error. Try again.'));
+    } finally {
       setLoading(false);
-      return;
     }
-
-    const { data: cat } = await sb.from('forum_categories').select('slug').eq('id', categoryId).single();
-    const slug = (cat as { slug: string } | null)?.slug ?? 'general';
-    window.location.href = `/${locale}/${fp}/${slug}/${(data as { id: string }).id}`;
   }
 
   /* ── not-authed gate ─────────────────────────────────────────────── */
@@ -102,17 +96,17 @@ export default function CreateThreadForm({ categories, locale, defaultCategory }
     <div className="glass rounded-2xl border border-neon-cyan/20 p-10 text-center">
       <div className="text-4xl mb-3">🔒</div>
       <h2 className="font-display text-2xl text-neon-yellow mb-2">
-        {label('Giriş Gerekiyor', 'Inicia sesión', 'Anmeldung erforderlich', 'Sign in to Post')}
+        {L('Giriş Gerekiyor', 'Inicia sesión', 'Anmeldung erforderlich', 'Sign in to Post')}
       </h2>
       <p className="text-ink-muted mb-6 text-sm">
-        {label('Başlık açmak için hesabın olması gerekiyor.', 'Necesitas una cuenta para publicar.', 'Du brauchst ein Konto zum Posten.', 'You need an account to create threads.')}
+        {L('Başlık açmak için hesabın olması gerekiyor.', 'Necesitas una cuenta para publicar.', 'Du brauchst ein Konto zum Posten.', 'You need an account to create threads.')}
       </p>
       <div className="flex gap-3 justify-center">
-        <a href={`/${locale}/auth/login?redirectTo=/${locale}/${fp}/create`} className="btn-ghost px-5 py-2.5 text-sm">
-          {label('Giriş Yap', 'Iniciar sesión', 'Anmelden', 'Sign In')}
+        <a href={`/${locale}/auth/login?redirectTo=/${locale}/forum/create`} className="btn-ghost px-5 py-2.5 text-sm">
+          {L('Giriş Yap', 'Iniciar sesión', 'Anmelden', 'Sign In')}
         </a>
         <a href={`/${locale}/auth/register`} className="btn-neon px-5 py-2.5 text-sm">
-          {label('Üye Ol', 'Registrarse', 'Registrieren', 'Create Account')}
+          {L('Üye Ol', 'Registrarse', 'Registrieren', 'Create Account')}
         </a>
       </div>
     </div>
@@ -130,7 +124,7 @@ export default function CreateThreadForm({ categories, locale, defaultCategory }
       {/* Category */}
       <div>
         <label className="block text-xs font-mono uppercase tracking-widest text-ink-muted mb-1.5">
-          {label('Kategori', 'Categoría', 'Kategorie', 'Category')}
+          {L('Kategori', 'Categoría', 'Kategorie', 'Category')}
         </label>
         <select value={categoryId} onChange={e => setCat(e.target.value)} required className={FIELD}>
           {categories.map(cat => (
@@ -144,7 +138,7 @@ export default function CreateThreadForm({ categories, locale, defaultCategory }
       {/* Title */}
       <div>
         <label className="block text-xs font-mono uppercase tracking-widest text-ink-muted mb-1.5">
-          {label('Başlık *', 'Título *', 'Titel *', 'Title *')}
+          {L('Başlık *', 'Título *', 'Titel *', 'Title *')}
         </label>
         <input
           type="text"
@@ -152,7 +146,7 @@ export default function CreateThreadForm({ categories, locale, defaultCategory }
           onChange={e => setTitle(e.target.value)}
           maxLength={200}
           required
-          placeholder={label('Ne hakkında konuşmak istiyorsun?', '¿De qué quieres hablar?', 'Worüber möchtest du sprechen?', "What's on your mind?")}
+          placeholder={L('Ne hakkında konuşmak istiyorsun?', '¿De qué quieres hablar?', 'Worüber möchtest du sprechen?', "What's on your mind?")}
           className={FIELD}
         />
         <p className="text-[0.65rem] text-ink-muted mt-1 text-right tabular-nums">{title.length}/200</p>
@@ -161,7 +155,7 @@ export default function CreateThreadForm({ categories, locale, defaultCategory }
       {/* Body */}
       <div>
         <label className="block text-xs font-mono uppercase tracking-widest text-ink-muted mb-1.5">
-          {label('İçerik *', 'Contenido *', 'Inhalt *', 'Content *')}
+          {L('İçerik *', 'Contenido *', 'Inhalt *', 'Content *')}
         </label>
         <textarea
           value={body}
@@ -169,7 +163,7 @@ export default function CreateThreadForm({ categories, locale, defaultCategory }
           required
           rows={8}
           maxLength={20000}
-          placeholder={label(
+          placeholder={L(
             'Düşüncelerini paylaş. Boş satırla yeni paragraf açılır.',
             'Comparte tus ideas. Una línea en blanco crea un nuevo párrafo.',
             'Teile deine Gedanken. Leerzeile = neuer Absatz.',
@@ -180,10 +174,10 @@ export default function CreateThreadForm({ categories, locale, defaultCategory }
         <p className="text-[0.65rem] text-ink-muted mt-1 text-right tabular-nums">{body.length}/20000</p>
       </div>
 
-      {/* Image Upload */}
+      {/* Image */}
       <div>
         <label className="block text-xs font-mono uppercase tracking-widest text-ink-muted mb-1.5">
-          {label('Görsel (isteğe bağlı)', 'Imagen (opcional)', 'Bild (optional)', 'Image (optional)')}
+          {L('Görsel (isteğe bağlı)', 'Imagen (opcional)', 'Bild (optional)', 'Image (optional)')}
         </label>
         <ImageUploader value={imageUrl} onChange={setImageUrl} locale={locale} bucket="posts" />
       </div>
@@ -191,7 +185,7 @@ export default function CreateThreadForm({ categories, locale, defaultCategory }
       {/* Source URL */}
       <div>
         <label className="block text-xs font-mono uppercase tracking-widest text-ink-muted mb-1.5">
-          {label('Kaynak Bağlantısı (isteğe bağlı)', 'Enlace de fuente (opcional)', 'Quellen-Link (optional)', 'Source Link (optional)')}
+          {L('Kaynak Bağlantısı (isteğe bağlı)', 'Enlace de fuente (opcional)', 'Quellen-Link (optional)', 'Source Link (optional)')}
         </label>
         <input
           type="url"
@@ -201,7 +195,7 @@ export default function CreateThreadForm({ categories, locale, defaultCategory }
           className={FIELD}
         />
         <p className="text-[0.6rem] text-ink-muted mt-1">
-          {label('Dış bağlantılar için kullanıcılar uyarılacak.', 'Los usuarios serán avisados antes de salir del sitio.', 'Nutzer werden vor dem Verlassen der Seite gewarnt.', 'Users will be warned before leaving the site.')}
+          {L('Dış bağlantılar için kullanıcılar uyarılacak.', 'Los usuarios serán avisados antes de salir.', 'Nutzer werden vor dem Verlassen gewarnt.', 'Users will be warned before leaving the site.')}
         </p>
       </div>
 
@@ -222,12 +216,12 @@ export default function CreateThreadForm({ categories, locale, defaultCategory }
           {loading ? (
             <span className="flex items-center justify-center gap-2">
               <span className="w-4 h-4 rounded-full border-2 border-bg/30 border-t-bg animate-spin" />
-              {label('Gönderiliyor...', 'Publicando...', 'Wird gepostet...', 'Posting...')}
+              {L('Gönderiliyor...', 'Publicando...', 'Wird gepostet...', 'Posting...')}
             </span>
-          ) : label('Paylaş', 'Publicar', 'Posten', 'Post Thread')}
+          ) : L('Paylaş', 'Publicar', 'Posten', 'Post Thread')}
         </button>
-        <a href={`/${locale}/${fp}`} className="btn-ghost text-sm px-5 py-2.5">
-          {label('Vazgeç', 'Cancelar', 'Abbrechen', 'Cancel')}
+        <a href={`/${locale}/forum`} className="btn-ghost text-sm px-5 py-2.5">
+          {L('Vazgeç', 'Cancelar', 'Abbrechen', 'Cancel')}
         </a>
       </div>
     </form>

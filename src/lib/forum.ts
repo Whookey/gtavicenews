@@ -114,13 +114,14 @@ export async function getHotThreads(limit = 5): Promise<ForumThread[]> {
 
 export async function getThread(threadId: string, userId?: string): Promise<ForumThread | null> {
   const sb = getClient();
-  const { data } = await sb
+  const { data, error } = await sb
     .from('forum_threads')
     .select('*, author:profiles(*), category:forum_categories(*)')
     .eq('id', threadId)
     .eq('status', 'published')
-    .single();
+    .maybeSingle();
 
+  if (error) console.error('[getThread] error:', error.message);
   if (!data) return null;
   const thread = data as ForumThread;
 
