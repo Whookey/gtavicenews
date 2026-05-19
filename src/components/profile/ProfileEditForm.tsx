@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { cn } from '@/lib/utils';
+import ImageUploader from '@/components/ui/ImageUploader';
 import type { UserProfile, Locale } from '@/types';
 
 interface Props {
@@ -139,31 +140,13 @@ export default function ProfileEditForm({ profile, locale }: Props) {
       </div>
 
       <div>
-        <label className={labelClass}>{L('Avatar URL', 'URL del avatar', 'Avatar-URL', 'Avatar URL')}</label>
-        <input
-          type="url"
-          value={avatarUrl}
-          onChange={e => setAvatarUrl(e.target.value)}
-          className={inputClass}
-          placeholder="https://..."
-        />
-        {avatarUrl && (
-          <div className="mt-2 flex items-center gap-3">
-            <img src={avatarUrl} alt="Avatar" className="w-12 h-12 rounded-full object-cover ring-2 ring-neon-cyan/20" onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }} />
-            <span className="text-xs text-ink-muted">{L('Önizleme', 'Vista previa', 'Vorschau', 'Preview')}</span>
-          </div>
-        )}
+        <label className={labelClass}>{L('Avatar Görseli', 'Imagen de avatar', 'Avatar-Bild', 'Avatar Image')}</label>
+        <ImageUploader value={avatarUrl} onChange={setAvatarUrl} locale={locale} bucket="avatars" />
       </div>
 
       <div>
-        <label className={labelClass}>{L('Banner URL', 'URL del banner', 'Banner-URL', 'Banner URL')}</label>
-        <input
-          type="url"
-          value={bannerUrl}
-          onChange={e => setBannerUrl(e.target.value)}
-          className={inputClass}
-          placeholder="https://..."
-        />
+        <label className={labelClass}>{L('Banner Görseli', 'Imagen de banner', 'Banner-Bild', 'Banner Image')}</label>
+        <ImageUploader value={bannerUrl} onChange={setBannerUrl} locale={locale} bucket="avatars" />
       </div>
 
       {error && (

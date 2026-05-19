@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { cn } from '@/lib/utils';
 import { forumPath } from '@/lib/paths';
+import ImageUploader from '@/components/ui/ImageUploader';
 import type { ForumCategory, Locale } from '@/types';
 
 interface Props {
@@ -179,23 +180,12 @@ export default function CreateThreadForm({ categories, locale, defaultCategory }
         <p className="text-[0.65rem] text-ink-muted mt-1 text-right tabular-nums">{body.length}/20000</p>
       </div>
 
-      {/* Image URL */}
+      {/* Image Upload */}
       <div>
         <label className="block text-xs font-mono uppercase tracking-widest text-ink-muted mb-1.5">
-          {label('Görsel URL (isteğe bağlı)', 'URL de imagen (opcional)', 'Bild-URL (optional)', 'Image URL (optional)')}
+          {label('Görsel (isteğe bağlı)', 'Imagen (opcional)', 'Bild (optional)', 'Image (optional)')}
         </label>
-        <input
-          type="url"
-          value={imageUrl}
-          onChange={e => setImageUrl(e.target.value)}
-          placeholder="https://..."
-          className={FIELD}
-        />
-        {imageUrl && (
-          <div className="mt-2 rounded-xl overflow-hidden border border-white/8 max-h-48">
-            <img src={imageUrl} alt="Önizleme" className="w-full h-full object-cover max-h-48" onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }} />
-          </div>
-        )}
+        <ImageUploader value={imageUrl} onChange={setImageUrl} locale={locale} bucket="posts" />
       </div>
 
       {/* Source URL */}

@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { cn } from '@/lib/utils';
+import ImageUploader from '@/components/ui/ImageUploader';
 import type { Locale } from '@/types';
 
 interface Props { locale: Locale }
@@ -115,20 +116,9 @@ export default function CreateTheoryForm({ locale }: Props) {
       {/* Cover Image */}
       <div>
         <label className="block text-xs font-mono uppercase tracking-widest text-ink-muted mb-1.5">
-          {label('Kapak Görseli URL (isteğe bağlı)', 'URL de imagen (opcional)', 'Titelbild-URL (optional)', 'Cover Image URL (optional)')}
+          {label('Kapak Görseli (isteğe bağlı)', 'Imagen de portada (opcional)', 'Titelbild (optional)', 'Cover Image (optional)')}
         </label>
-        <input
-          type="url"
-          value={coverUrl}
-          onChange={e => setCoverUrl(e.target.value)}
-          placeholder="https://..."
-          className={inputClass}
-        />
-        {coverUrl && (
-          <div className="mt-2 rounded-xl overflow-hidden border border-white/8 max-h-48">
-            <img src={coverUrl} alt="Önizleme" className="w-full h-full object-cover max-h-48" onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }} />
-          </div>
-        )}
+        <ImageUploader value={coverUrl} onChange={setCoverUrl} locale={locale} bucket="posts" />
       </div>
 
       {/* Full Theory */}
