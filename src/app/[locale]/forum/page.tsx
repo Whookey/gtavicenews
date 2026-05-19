@@ -6,6 +6,7 @@ import { forumPath } from '@/lib/paths';
 import { SITE_URL } from '@/lib/seo';
 import ThreadCard from '@/components/forum/ThreadCard';
 import AuthAwareCTA from '@/components/auth/AuthAwareCTA';
+import MiamiPageBanner from '@/components/ui/MiamiPageBanner';
 import { cn } from '@/lib/utils';
 import type { Locale, ForumCategory, ForumThread } from '@/types';
 
@@ -72,14 +73,19 @@ export default async function ForumPage({ params, searchParams }: Props) {
 
   return (
     <div className="min-h-screen pt-20 pb-20">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <MiamiPageBanner
+        eyebrow="GTA VI COMMUNITY"
+        title={t('title')}
+        subtitle={t('subtitle')}
+        accent="#5df2ff"
+        accent2="#a78bfa"
+        size="sm"
+      />
 
-        {/* Header */}
-        <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
-          <div>
-            <h1 className="font-display text-3xl sm:text-4xl tracking-wider text-neon-yellow">{t('title')}</h1>
-            <p className="text-sm text-ink-muted mt-0.5">{t('subtitle')}</p>
-          </div>
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 mt-8">
+
+        {/* Header CTA */}
+        <div className="flex justify-end mb-6">
           <AuthAwareCTA
             locale={loc}
             guestContent={

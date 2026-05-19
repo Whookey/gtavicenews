@@ -4,6 +4,7 @@ import { routing } from '@/i18n/routing';
 import { createClient } from '@supabase/supabase-js';
 import { SITE_URL } from '@/lib/seo';
 import { getRankName } from '@/types';
+import MiamiPageBanner from '@/components/ui/MiamiPageBanner';
 import type { Locale, UserProfile } from '@/types';
 
 interface Props {
@@ -84,28 +85,19 @@ export default async function LeaderboardPage({ params, searchParams }: Props) {
 
   return (
     <div className="min-h-screen pt-20 pb-20">
-      {/* Hero */}
-      <section className="pb-10 overflow-hidden relative">
-        <div className="absolute inset-0 grid-bg opacity-8 pointer-events-none" aria-hidden />
-        <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-2 mb-2">
-            <span className="font-mono text-[0.62rem] tracking-[0.35em] uppercase text-neon-yellow">
-              {L('Topluluk', 'Comunidad', 'Community', 'Community')}
-            </span>
-          </div>
-          <h1 className="font-display text-5xl sm:text-6xl tracking-wider text-neon-yellow mb-2">
-            {L('LİDERLİK', 'CLASIFICACIÓN', 'BESTENLISTE', 'LEADERBOARD')}
-          </h1>
-          <p className="text-ink-muted text-sm">
-            {L(
-              'En iyi GTA VI topluluk üyeleri katkı ve aktiviteye göre sıralanıyor.',
-              'Los mejores miembros de la comunidad GTA VI clasificados por contribución.',
-              'Die besten GTA VI Community-Mitglieder nach Beitrag und Aktivität.',
-              'Top GTA VI community members, ranked by contribution and activity.'
-            )}
-          </p>
-        </div>
-      </section>
+      <MiamiPageBanner
+        eyebrow={L('Topluluk', 'Comunidad', 'Community', 'Community')}
+        title={L('LİDERLİK', 'CLASIFICACIÓN', 'BESTENLISTE', 'LEADERBOARD')}
+        subtitle={L(
+          'En iyi GTA VI topluluk üyeleri katkı ve aktiviteye göre sıralanıyor.',
+          'Los mejores miembros de la comunidad GTA VI clasificados por contribución.',
+          'Die besten GTA VI Community-Mitglieder nach Beitrag und Aktivität.',
+          'Top GTA VI community members, ranked by contribution and activity.'
+        )}
+        accent="#ffd37a"
+        accent2="#ff7d66"
+        size="sm"
+      />
 
       <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
         {/* Tabs */}

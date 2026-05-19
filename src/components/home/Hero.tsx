@@ -65,19 +65,20 @@ export default function Hero({ locale }: { locale: Locale }) {
         style={{
           background: `
             linear-gradient(180deg,
-              #020408 0%,
-              #06091a 12%,
-              #0d0b28 24%,
-              #1a0835 34%,
-              #320840 44%,
-              #6b0a4a 54%,
-              #c42848 62%,
-              #e8541a 70%,
-              #f58a18 76%,
-              #d4620a 82%,
-              #6a2808 88%,
-              #200d12 93%,
-              #080d14 100%
+              #010205 0%,
+              #040618 10%,
+              #0a0824 20%,
+              #180730 30%,
+              #380842 40%,
+              #720a50 50%,
+              #d02040 58%,
+              #f04010 65%,
+              #ff7010 71%,
+              #e05008 77%,
+              #802010 83%,
+              #280808 89%,
+              #0a0610 95%,
+              #050410 100%
             )
           `,
           transform: 'translateY(var(--parallax-y, 0px))',
@@ -111,14 +112,26 @@ export default function Hero({ locale }: { locale: Locale }) {
         aria-hidden
       />
 
-      {/* Sun glow on horizon */}
+      {/* Sun disc */}
+      <div
+        className="absolute pointer-events-none"
+        style={{
+          bottom: '32%', left: '50%', transform: 'translateX(-50%)',
+          width: '160px', height: '160px',
+          background: 'radial-gradient(circle, rgba(255,220,80,0.9) 0%, rgba(255,140,20,0.7) 35%, rgba(255,60,0,0.3) 65%, transparent 80%)',
+          filter: 'blur(6px)',
+          borderRadius: '50%',
+        }}
+        aria-hidden
+      />
+      {/* Sun corona / rays */}
       <div
         className="absolute pointer-events-none"
         style={{
           bottom: '28%', left: '50%', transform: 'translateX(-50%)',
-          width: '900px', height: '220px',
-          background: 'radial-gradient(ellipse at 50% 100%, rgba(255,180,0,0.55) 0%, rgba(255,80,20,0.35) 30%, rgba(200,20,60,0.15) 60%, transparent 80%)',
-          filter: 'blur(18px)',
+          width: '1100px', height: '280px',
+          background: 'radial-gradient(ellipse at 50% 100%, rgba(255,180,0,0.65) 0%, rgba(255,80,20,0.4) 25%, rgba(220,20,80,0.2) 55%, transparent 80%)',
+          filter: 'blur(20px)',
         }}
         aria-hidden
       />
@@ -126,10 +139,31 @@ export default function Hero({ locale }: { locale: Locale }) {
       <div
         className="absolute pointer-events-none"
         style={{
-          bottom: '25%', left: '50%', transform: 'translateX(-50%)',
-          width: '1400px', height: '120px',
-          background: 'radial-gradient(ellipse at 50% 100%, rgba(255,0,100,0.25) 0%, rgba(180,0,80,0.08) 50%, transparent 70%)',
-          filter: 'blur(30px)',
+          bottom: '24%', left: '50%', transform: 'translateX(-50%)',
+          width: '1440px', height: '150px',
+          background: 'radial-gradient(ellipse at 50% 100%, rgba(255,0,120,0.3) 0%, rgba(180,0,80,0.1) 50%, transparent 70%)',
+          filter: 'blur(35px)',
+        }}
+        aria-hidden
+      />
+      {/* Light ray streaks */}
+      <div
+        className="absolute pointer-events-none"
+        style={{
+          bottom: '30%', left: '50%', transform: 'translateX(-50%) rotate(-12deg)',
+          width: '3px', height: '35%',
+          background: 'linear-gradient(to top, rgba(255,200,50,0.4), transparent)',
+          filter: 'blur(2px)',
+        }}
+        aria-hidden
+      />
+      <div
+        className="absolute pointer-events-none"
+        style={{
+          bottom: '30%', left: '50%', transform: 'translateX(-50%) rotate(12deg)',
+          width: '3px', height: '35%',
+          background: 'linear-gradient(to top, rgba(255,200,50,0.4), transparent)',
+          filter: 'blur(2px)',
         }}
         aria-hidden
       />
@@ -272,6 +306,29 @@ export default function Hero({ locale }: { locale: Locale }) {
               <text x="763"  y="139" fill="#ffd37a" opacity="0.9">GRAND</text>
               <text x="917"  y="139" fill="#ff2d78" opacity="0.85">MARINA</text>
               <text x="1065" y="151" fill="#5df2ff" opacity="0.85">HOTEL</text>
+            </g>
+
+            {/* VICE CITY neon billboard — centerpiece */}
+            <g filter="url(#gf2)" transform="translate(640,60)">
+              {/* Billboard frame */}
+              <rect x="-62" y="-16" width="124" height="28" rx="3" fill="#0a0520" stroke="#ff2d78" strokeWidth="0.8" opacity="0.9"/>
+              <rect x="-60" y="-14" width="120" height="24" rx="2" fill="#0d0225" opacity="0.95"/>
+              {/* VICE CITY text */}
+              <text x="0" y="3" textAnchor="middle" fontSize="12" fontFamily="monospace" fontWeight="bold" fill="#ff2d78" opacity="0.95" letterSpacing="4">VICE CITY</text>
+              {/* Neon glow */}
+              <text x="0" y="3" textAnchor="middle" fontSize="12" fontFamily="monospace" fontWeight="bold" fill="#ff2d78" opacity="0.4" letterSpacing="4" filter="url(#gf2)">VICE CITY</text>
+              {/* Billboard legs */}
+              <line x1="-20" y1="12" x2="-18" y2="45" stroke="#0a0520" strokeWidth="2"/>
+              <line x1="20"  y1="12" x2="18"  y2="45" stroke="#0a0520" strokeWidth="2"/>
+            </g>
+
+            {/* Speedboat on water */}
+            <g transform="translate(1250,258)" filter="url(#gf2)" opacity="0.75">
+              <path d="M-30,0 Q-15,-8 0,-10 Q15,-10 30,-6 L25,0 Z" fill="#0a0520"/>
+              <path d="M-25,0 L25,0 Q22,4 0,5 Q-20,5 -25,0Z" fill="#120830"/>
+              <line x1="-2" y1="-10" x2="-2" y2="-26" stroke="#ff2d78" strokeWidth="1" opacity="0.8"/>
+              <path d="M-2,-26 L-2,-18 L10,-22 Z" fill="#ff2d78" opacity="0.7"/>
+              <path d="M-30,2 Q-40,1 -55,3" stroke="#5df2ff" strokeWidth="0.8" fill="none" opacity="0.5"/>
             </g>
             {/* Neon window lights (front) */}
             <g opacity="0.8">

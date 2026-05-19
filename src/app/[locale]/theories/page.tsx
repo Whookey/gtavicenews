@@ -6,6 +6,7 @@ import { getTheories, getFeaturedTheories, getTopTheorists } from '@/lib/theorie
 import { getCurrentUser } from '@/lib/auth';
 import { SITE_URL } from '@/lib/seo';
 import TheoryCard from '@/components/theory/TheoryCard';
+import MiamiPageBanner from '@/components/ui/MiamiPageBanner';
 import { getRankName } from '@/types';
 import type { Locale, UserProfile } from '@/types';
 
@@ -68,28 +69,21 @@ export default async function TheoriesPage({ params, searchParams }: Props) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(theorySchema) }} />
 
       {/* Hero */}
-      <section className="relative pt-20 pb-12 overflow-hidden">
-        <div className="absolute inset-0 grid-bg opacity-10 pointer-events-none" aria-hidden />
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex items-start justify-between gap-4 flex-wrap">
-            <div>
-              <div className="flex items-center gap-2 mb-3">
-                <span className="live-dot" aria-hidden />
-                <span className="font-mono text-[0.65rem] tracking-[0.35em] uppercase text-neon-yellow">{t('communityLabel')}</span>
-              </div>
-              <h1 className="font-display text-5xl sm:text-6xl tracking-wider text-neon-yellow mb-2">
-                {t('hub')}
-              </h1>
-              <p className="text-ink-muted max-w-lg">{t('subtitle')}</p>
-            </div>
-            {user && (
-              <a href={`/${loc}/${theoriesBase}/create`} className="btn-neon mt-4">
-                🔍 {t('newTheory')}
-              </a>
-            )}
-          </div>
-        </div>
-      </section>
+      <div className="pt-20">
+        <MiamiPageBanner
+          eyebrow={t('communityLabel')}
+          title={t('hub')}
+          subtitle={t('subtitle')}
+          accent="#a78bfa"
+          accent2="#ff2d78"
+        >
+          {user && (
+            <a href={`/${loc}/${theoriesBase}/create`} className="btn-neon inline-block">
+              🔍 {t('newTheory')}
+            </a>
+          )}
+        </MiamiPageBanner>
+      </div>
 
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pb-20">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">

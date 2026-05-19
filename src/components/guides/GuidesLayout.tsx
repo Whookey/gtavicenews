@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import ArticleGrid from '@/components/article/ArticleGrid';
+import MiamiPageBanner from '@/components/ui/MiamiPageBanner';
 import type { Article, Locale } from '@/types';
 import { cn } from '@/lib/utils';
 import { guidesPath } from '@/lib/paths';
@@ -83,34 +84,17 @@ export default function GuidesLayout({ locale, guides, allGuides, activeGame }: 
     : 'Guides contain real game information. GTA VI guides will be updated after release.';
 
   return (
-    <div className="pt-24 pb-20">
+    <div className="pt-20 pb-20">
       {/* Header */}
-      <div className="relative overflow-hidden mb-8 sm:mb-10">
-        <div
-          className="absolute inset-0 opacity-20"
-          style={{ background: `radial-gradient(ellipse at 50% 0%, ${activeInfo.accent}44 0%, transparent 70%)` }}
-          aria-hidden
-        />
-        <div className="absolute inset-0 grid-bg opacity-15 pointer-events-none" aria-hidden />
-        <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 py-10 sm:py-14 text-center">
-          <p className="font-mono text-xs tracking-[0.35em] uppercase mb-3" style={{ color: activeInfo.accent }}>
-            GTAViceNews {t('nav.guides')}
-          </p>
-          <h1 className="font-display text-4xl sm:text-5xl md:text-6xl tracking-wide neon-text-yellow mb-3">
-            {currentGame === 'all' ? t('sections.allGuides') : activeInfo.title}
-          </h1>
-          {activeInfo.subtitle && (
-            <p className="font-mono text-sm text-ink-muted tracking-widest mb-1">{activeInfo.subtitle}</p>
-          )}
-          {activeInfo.year && (
-            <p className="font-mono text-xs text-ink-dim tracking-widest">
-              {activeInfo.year === 2026
-                ? `2026 — ${upcomingLabel}`
-                : `${activeInfo.year}`}
-            </p>
-          )}
-        </div>
-      </div>
+      <MiamiPageBanner
+        eyebrow={`GTAViceNews ${t('nav.guides')}`}
+        title={currentGame === 'all' ? t('sections.allGuides') : activeInfo.title}
+        subtitle={activeInfo.subtitle ?? undefined}
+        meta={activeInfo.year ? (activeInfo.year === 2026 ? `2026 — ${upcomingLabel}` : String(activeInfo.year)) : undefined}
+        accent={activeInfo.accent}
+        accent2="#ffd37a"
+        size="sm"
+      />
 
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="flex flex-col lg:flex-row gap-8">

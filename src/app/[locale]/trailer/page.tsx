@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { routing } from '@/i18n/routing';
 import { SITE_URL } from '@/lib/seo';
 import TrailerAnalyzer from '@/components/trailer/TrailerAnalyzer';
+import MiamiPageBanner from '@/components/ui/MiamiPageBanner';
 import type { Locale } from '@/types';
 
 interface Props {
@@ -45,24 +46,20 @@ export default async function TrailerPage({ params }: Props) {
 
   return (
     <div className="min-h-screen pt-20 pb-20">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mb-8">
-          <div className="flex items-center gap-2 mb-2">
-            <span className="live-dot" aria-hidden />
-            <span className="font-mono text-[0.65rem] tracking-[0.35em] uppercase text-neon-cyan">GTA VI</span>
-          </div>
-          <h1 className="font-display text-5xl sm:text-6xl tracking-wider text-neon-yellow mb-2">
-            {L('FRAGMAN ANALİZÖRÜ', 'ANALIZADOR DE TRÁILER', 'TRAILER-ANALYZER', 'TRAILER ANALYZER')}
-          </h1>
-          <p className="text-ink-muted max-w-2xl">
-            {L(
-              'GTA VI fragmanlarını kare kare incele. Detayları yakınlaştır, gizli sırları etiketle ve topluluğun keşiflerini tartış.',
-              'Analiza los tráilers de GTA VI fotograma a fotograma. Acerca los detalles, etiqueta secretos ocultos y debate los descubrimientos de la comunidad.',
-              'Analysiere GTA VI Trailer Bild für Bild. Zoome in Details, markiere versteckte Geheimnisse und diskutiere Entdeckungen mit der Community.',
-              'Scrub through GTA VI trailers frame by frame. Zoom in on details, tag easter eggs, and collaborate with the community to uncover every hidden secret.'
-            )}
-          </p>
-        </div>
+      <MiamiPageBanner
+        eyebrow="GTA VI"
+        title={L('FRAGMAN ANALİZÖRÜ', 'ANALIZADOR DE TRÁILER', 'TRAILER-ANALYZER', 'TRAILER ANALYZER')}
+        subtitle={L(
+          'GTA VI fragmanlarını kare kare incele. Gizli sırları etiketle ve topluluğun keşiflerini tartış.',
+          'Analiza los tráilers de GTA VI fotograma a fotograma. Etiqueta secretos ocultos y debate los descubrimientos.',
+          'Analysiere GTA VI Trailer Bild für Bild. Versteckte Geheimnisse markieren und mit der Community diskutieren.',
+          'Scrub through GTA VI trailers frame by frame. Tag easter eggs and discuss discoveries.'
+        )}
+        accent="#a78bfa"
+        accent2="#5df2ff"
+        size="sm"
+      />
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 mt-10">
         <TrailerAnalyzer locale={loc} />
       </div>
     </div>
