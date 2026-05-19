@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { forumPath } from '@/lib/paths';
+import { forumPath, theoriesPath } from '@/lib/paths';
+import { createClient } from '@/lib/supabase/client';
 import type { Locale } from '@/types';
 import Countdown from './Countdown';
 import NeonParticles from '@/components/common/NeonParticles';
@@ -11,6 +12,13 @@ export default function Hero({ locale }: { locale: Locale }) {
   const t = useTranslations();
   const heroRef = useRef<HTMLElement>(null);
   const skylineRef = useRef<HTMLDivElement>(null);
+  const [authed, setAuthed] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    createClient().auth.getSession().then(({ data: { session } }) => {
+      setAuthed(!!session);
+    });
+  }, []);
 
   useEffect(() => {
     const hero = heroRef.current;
@@ -437,9 +445,17 @@ export default function Hero({ locale }: { locale: Locale }) {
           <a href={`/${locale}/${forumPath(locale)}`} className="btn-neon w-full sm:w-auto">
             💬 {t('nav.forum')}
           </a>
-          <a href={`/${locale}/auth/register`} className="btn-ghost w-full sm:w-auto border-neon-yellow/40 hover:bg-neon-yellow/10 hover:text-neon-yellow">
-            ⚡ {t('nav.signUp')}
-          </a>
+          {/* Only show register CTA to guests; logged-in users see Theories link */}
+          {authed === false && (
+            <a href={`/${locale}/auth/register`} className="btn-ghost w-full sm:w-auto border-neon-yellow/40 hover:bg-neon-yellow/10 hover:text-neon-yellow">
+              ⚡ {t('nav.signUp')}
+            </a>
+          )}
+          {authed === true && (
+            <a href={`/${locale}/${theoriesPath(locale)}`} className="btn-ghost w-full sm:w-auto border-neon-yellow/40 hover:bg-neon-yellow/10 hover:text-neon-yellow">
+              🔍 {t('nav.theories')}
+            </a>
+          )}
         </div>
 
         <Countdown />
