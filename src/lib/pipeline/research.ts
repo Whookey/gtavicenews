@@ -33,16 +33,19 @@ export async function researchTopic(
 
   for (const model of models) {
     try {
+      const isSearchModel = model === 'gpt-4o-search-preview';
+
       const completion = await openai.chat.completions.create({
         model,
         messages: [
           { role: 'system', content: systemPrompt },
           { role: 'user',   content: buildUserPrompt(topic) },
         ],
-        response_format: model === 'gpt-4o-search-preview'
-          ? undefined
-          : { type: 'json_object' },
-        temperature: 0.3,
+        // search-preview doesn't support temperature or response_format
+        ...(isSearchModel ? {} : {
+          response_format: { type: 'json_object' as const },
+          temperature: 0.3,
+        }),
         max_tokens: 5000,
       });
 
