@@ -8,8 +8,8 @@ export const PipelineSourceSchema = z.object({
 
 export const PipelineArticleSchema = z.object({
   locale: z.enum(['tr', 'es', 'de']),
-  title: z.string().min(5).max(150),
-  summary: z.string().min(30).max(350),
+  title: z.string().min(5).max(200),
+  summary: z.string().min(20).max(400),
   body_html: z.string().min(100),
   category: z.enum(['news', 'leaks', 'gameplay', 'characters', 'map', 'release', 'other']),
   tags: z.array(z.string()).default([]),
@@ -31,6 +31,6 @@ export const PipelineOutputSchema = z.object({
   articles: z.array(PipelineArticleSchema),
 });
 
-export type PipelineSource = z.infer<typeof PipelineSourceSchema>;
+export type PipelineSource  = z.infer<typeof PipelineSourceSchema>;
 export type PipelineArticle = z.infer<typeof PipelineArticleSchema>;
-export type PipelineOutput = z.infer<typeof PipelineOutputSchema>;
+export type PipelineOutput  = z.infer<typeof PipelineOutputSchema>;

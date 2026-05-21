@@ -35,10 +35,11 @@ interface IncomingArticle {
   sources?: ArticleSource[];
 }
 
-const VALID_LOCALES   = ['en', 'tr', 'es', 'de'];
+const VALID_LOCALES    = ['en', 'tr', 'es', 'de'];
 const VALID_CATEGORIES = ['news', 'leaks', 'gameplay', 'characters', 'map', 'release', 'other'];
-const VALID_TRUST     = ['official', 'trusted_source', 'rumor', 'speculation'];
-const VALID_QUALITY   = ['high', 'medium', 'low'];
+const VALID_TRUST      = ['official', 'trusted_source', 'rumor', 'speculation'];
+const VALID_QUALITY    = ['high', 'medium', 'low'];
+const VALID_GAME_KEYS  = ['gta6', 'gta_online', 'gta5', 'gta4', 'gta_sa', 'gta_vc', 'gta3', 'gta_series'];
 
 // ── POST /api/external/articles ────────────────────────────────────────────
 export async function POST(req: NextRequest) {
@@ -87,6 +88,8 @@ export async function POST(req: NextRequest) {
       errors.push(`${prefix}.trust_label must be one of: ${VALID_TRUST.join(', ')}`);
     if (a.source_quality && !VALID_QUALITY.includes(a.source_quality))
       errors.push(`${prefix}.source_quality must be one of: ${VALID_QUALITY.join(', ')}`);
+    if ((a as IncomingArticle & { game_key?: string }).game_key && !VALID_GAME_KEYS.includes((a as IncomingArticle & { game_key?: string }).game_key!))
+      errors.push(`${prefix}.game_key must be one of: ${VALID_GAME_KEYS.join(', ')}`);
     if (a.confidence_score !== undefined && (typeof a.confidence_score !== 'number' || a.confidence_score < 0 || a.confidence_score > 1))
       errors.push(`${prefix}.confidence_score must be a number between 0 and 1`);
   }
@@ -104,7 +107,9 @@ export async function POST(req: NextRequest) {
   const insertErrors: string[] = [];
 
   for (const article of articles) {
-    const row = {
+    const articleGameKey = (article as IncomingArticle & { game_key?: string }).game_key ?? 'gta6';
+
+    const baseRow = {
       translation_group: translationGroup,
       locale: article.locale,
       slug: article.slug.trim(),
@@ -121,18 +126,28 @@ export async function POST(req: NextRequest) {
       author_name: article.author_name ?? 'External AI',
       confidence_score: article.confidence_score ?? null,
       source_quality: article.source_quality ?? null,
-      is_ai_generated: article.is_ai_generated !== false,   // default true
+      is_ai_generated: article.is_ai_generated !== false,
       published_at: article.published_at ?? now,
     };
 
-    const { data: inserted, error } = await sbAdmin
-      .from('articles')
-      .insert(row)
-      .select('id')
-      .single();
+    // Try with game_key first; if column doesn't exist fall back without it
+    let inserted: { id: string } | null = null;
+    let insertErr: { message: string } | null = null;
 
-    if (error || !inserted) {
-      insertErrors.push(`[${article.locale}/${article.slug}] ${error?.message ?? 'Insert failed'}`);
+    const withGameKey = { ...baseRow, game_key: articleGameKey };
+    const r1 = await sbAdmin.from('articles').insert(withGameKey).select('id').single();
+    if (r1.error?.message?.includes('game_key')) {
+      // Column doesn't exist yet — insert without it
+      const r2 = await sbAdmin.from('articles').insert(baseRow).select('id').single();
+      inserted = r2.data;
+      insertErr = r2.error;
+    } else {
+      inserted = r1.data;
+      insertErr = r1.error;
+    }
+
+    if (insertErr || !inserted) {
+      insertErrors.push(`[${article.locale}/${article.slug}] ${insertErr?.message ?? 'Insert failed'}`);
       continue;
     }
 

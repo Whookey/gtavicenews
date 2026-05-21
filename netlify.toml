@@ -11,6 +11,19 @@
 [functions]
   directory = "netlify/functions"
 
+# ─── Cron schedules ────────────────────────────────────────────────────────
+[functions."cron-gta6"]
+  schedule = "0 9 * * *"       # Every day 09:00 UTC — GTA VI (6 articles)
+
+[functions."cron-gtaonline"]
+  schedule = "0 12 * * *"      # Every day 12:00 UTC — GTA Online (3 articles)
+
+[functions."cron-classic"]
+  schedule = "0 18 * * *"      # Every day 18:00 UTC — Classic GTA rotation (3 articles)
+
+[functions."cron-strategy"]
+  schedule = "0 8 * * 1"       # Every Monday 08:00 UTC — Weekly strategy + GTA Series
+
 # ─── Netlify Next.js Runtime (SSR, API routes, ISR) ──────────────────────
 [[plugins]]
   package = "@netlify/plugin-nextjs"

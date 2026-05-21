@@ -26,10 +26,11 @@ export async function GET(req: NextRequest) {
   // GET is read-only — keep open for admin panel stats, but add key support
   const sb = createAdminClient();
   const { searchParams } = new URL(req.url);
-  const status = searchParams.get('status') ?? 'all';
-  const locale = searchParams.get('locale');
-  const limit = Math.min(parseInt(searchParams.get('limit') ?? '50'), 100);
-  const offset = parseInt(searchParams.get('offset') ?? '0');
+  const status  = searchParams.get('status') ?? 'all';
+  const locale  = searchParams.get('locale');
+  const gameKey = searchParams.get('game_key');
+  const limit   = Math.min(parseInt(searchParams.get('limit') ?? '50'), 100);
+  const offset  = parseInt(searchParams.get('offset') ?? '0');
 
   let query = sb
     .from('articles')
@@ -38,7 +39,8 @@ export async function GET(req: NextRequest) {
     .range(offset, offset + limit - 1);
 
   if (status !== 'all') query = query.eq('review_status', status);
-  if (locale) query = query.eq('locale', locale);
+  if (locale)  query = query.eq('locale', locale);
+  if (gameKey) query = query.eq('game_key', gameKey);
 
   const { data, count, error } = await query;
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
