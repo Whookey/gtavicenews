@@ -76,18 +76,15 @@ export async function publishPipelineResults(
           .slice(0, 80)
           + '-' + Date.now().toString(36);
 
-        // Cover image: pipeline URL → AI search → static fallback
+        // Cover image: pipeline URL → AI+Wikipedia search → static fallback
         let coverUrl = article.cover_image_url;
         let coverAlt = article.cover_alt;
         if (!coverUrl) {
-          const found = await findCoverImage(article.title, article.category, article.tags);
-          if (found) {
-            coverUrl = found.url;
-            coverAlt = found.alt;
-          } else {
-            coverUrl = getFallbackImage(article.category);
-            coverAlt = `${gameKey.toUpperCase()} ${article.category}`;
-          }
+          // Pass body text so AI can find a contextually relevant image
+          const bodyText = article.body_html.replace(/<[^>]+>/g, '').slice(0, 500);
+          const found = await findCoverImage(article.title, article.category, article.tags, bodyText);
+          coverUrl = found.url;
+          coverAlt = found.alt || `${gameKey.toUpperCase()} ${article.category}`;
         }
 
         const baseRow = {

@@ -1,183 +1,168 @@
 import OpenAI from 'openai';
 
-const IMAGE_URL_PATTERN = /\.(jpg|jpeg|png|webp)(\?[^"'\s]*)?$/i;
+const IMAGE_URL_PATTERN = /\.(jpg|jpeg|png|webp|gif)(\?[^"'\s]*)?$/i;
 
-// Gaming CDNs that use hotlink protection — avoid these in responses
 const BLOCKED_DOMAINS = [
   'gamespot.com', 'gamerant.com', 'ign.com', 'eurogamer.net',
   'gamesradar.com', 'pcgamesn.com', 'kotaku.com', 'polygon.com',
   'screen_kubrick', 'futurecdn.net', 'static0.',
 ];
 
-function isHotlinkBlocked(url: string): boolean {
+function isBlocked(url: string): boolean {
   return BLOCKED_DOMAINS.some(d => url.includes(d));
 }
 
-/**
- * GTA / Vice City / Miami themed Unsplash pool.
- * All images: neon night city, luxury cars, Miami beach, dark urban, action.
- * Hotlink-friendly (Unsplash allows embedding with attribution).
- */
-const UNSPLASH_POOL: Record<string, string[]> = {
-  // Gameplay: sports cars, neon streets, night driving, action
+export interface FoundImage { url: string; alt: string }
+
+// ── GTA Vice City themed fallback pool (hotlink-friendly Unsplash) ─────────
+const POOL: Record<string, string[]> = {
   gameplay: [
-    'https://images.unsplash.com/photo-1533929736458-ca588d08c8be?auto=format&fit=crop&w=1200&q=80', // neon city at night
-    'https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&w=1200&q=80', // sports car night
-    'https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&w=1200&q=80', // luxury car
-    'https://images.unsplash.com/photo-1503892236801-a2c0698b5d0e?auto=format&fit=crop&w=1200&q=80', // night city driving
-    'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=1200&q=80', // city blur night lights
-    'https://images.unsplash.com/photo-1574879948818-cbe09139cb41?auto=format&fit=crop&w=1200&q=80', // car headlights night
-    'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=1200&q=80', // city neon glow
+    'https://images.unsplash.com/photo-1533929736458-ca588d08c8be?auto=format&fit=crop&w=1200&q=80',
+    'https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&w=1200&q=80',
+    'https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&w=1200&q=80',
+    'https://images.unsplash.com/photo-1503892236801-a2c0698b5d0e?auto=format&fit=crop&w=1200&q=80',
+    'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=1200&q=80',
+    'https://images.unsplash.com/photo-1574879948818-cbe09139cb41?auto=format&fit=crop&w=1200&q=80',
   ],
-  // News: Vice City / Miami vibes, neon signs, sunset
   news: [
-    'https://images.unsplash.com/photo-1503891450247-ee5f8ec46dc3?auto=format&fit=crop&w=1200&q=80', // Miami neon night
-    'https://images.unsplash.com/photo-1605117882932-f9e32b03fea9?auto=format&fit=crop&w=1200&q=80', // Miami beach sunset
-    'https://images.unsplash.com/photo-1533929736458-ca588d08c8be?auto=format&fit=crop&w=1200&q=80', // neon city night
-    'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=1200&q=80', // city skyline at night
-    'https://images.unsplash.com/photo-1444723121867-7a241cacace9?auto=format&fit=crop&w=1200&q=80', // downtown night lights
-    'https://images.unsplash.com/photo-1514890547357-a9ee288728e0?auto=format&fit=crop&w=1200&q=80', // neon street walk
-    'https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=1200&q=80', // aerial night city
+    'https://images.unsplash.com/photo-1503891450247-ee5f8ec46dc3?auto=format&fit=crop&w=1200&q=80',
+    'https://images.unsplash.com/photo-1605117882932-f9e32b03fea9?auto=format&fit=crop&w=1200&q=80',
+    'https://images.unsplash.com/photo-1533929736458-ca588d08c8be?auto=format&fit=crop&w=1200&q=80',
+    'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=1200&q=80',
+    'https://images.unsplash.com/photo-1444723121867-7a241cacace9?auto=format&fit=crop&w=1200&q=80',
+    'https://images.unsplash.com/photo-1514890547357-a9ee288728e0?auto=format&fit=crop&w=1200&q=80',
   ],
-  // Leaks: dark, mysterious, digital underground
   leaks: [
-    'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=1200&q=80', // dark code matrix
-    'https://images.unsplash.com/photo-1563013544-824ae1b704d3?auto=format&fit=crop&w=1200&q=80', // dark terminal screen
-    'https://images.unsplash.com/photo-1555066931-bf19f8fd1085?auto=format&fit=crop&w=1200&q=80', // dark code monitor
-    'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1200&q=80', // dark digital network
-    'https://images.unsplash.com/photo-1504639725590-34d0984388bd?auto=format&fit=crop&w=1200&q=80', // hacker dark room
-    'https://images.unsplash.com/photo-1533929736458-ca588d08c8be?auto=format&fit=crop&w=1200&q=80', // neon night (mystery)
+    'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=1200&q=80',
+    'https://images.unsplash.com/photo-1563013544-824ae1b704d3?auto=format&fit=crop&w=1200&q=80',
+    'https://images.unsplash.com/photo-1555066931-bf19f8fd1085?auto=format&fit=crop&w=1200&q=80',
+    'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1200&q=80',
   ],
-  // Characters: urban style, night, mysterious figures
   characters: [
-    'https://images.unsplash.com/photo-1514890547357-a9ee288728e0?auto=format&fit=crop&w=1200&q=80', // neon street night
-    'https://images.unsplash.com/photo-1503891450247-ee5f8ec46dc3?auto=format&fit=crop&w=1200&q=80', // Miami neon
-    'https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&w=1200&q=80', // car night
-    'https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&w=1200&q=80', // luxury car
-    'https://images.unsplash.com/photo-1533929736458-ca588d08c8be?auto=format&fit=crop&w=1200&q=80', // neon city
+    'https://images.unsplash.com/photo-1514890547357-a9ee288728e0?auto=format&fit=crop&w=1200&q=80',
+    'https://images.unsplash.com/photo-1503891450247-ee5f8ec46dc3?auto=format&fit=crop&w=1200&q=80',
+    'https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&w=1200&q=80',
   ],
-  // Map: aerial city, Miami from above, city layout
   map: [
-    'https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=1200&q=80', // aerial night city
-    'https://images.unsplash.com/photo-1480714378408-67cf0d13bc1b?auto=format&fit=crop&w=1200&q=80', // aerial city day
-    'https://images.unsplash.com/photo-1605117882932-f9e32b03fea9?auto=format&fit=crop&w=1200&q=80', // Miami beach aerial
-    'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=1200&q=80', // city skyline
-    'https://images.unsplash.com/photo-1444723121867-7a241cacace9?auto=format&fit=crop&w=1200&q=80', // downtown
+    'https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=1200&q=80',
+    'https://images.unsplash.com/photo-1480714378408-67cf0d13bc1b?auto=format&fit=crop&w=1200&q=80',
+    'https://images.unsplash.com/photo-1605117882932-f9e32b03fea9?auto=format&fit=crop&w=1200&q=80',
   ],
-  // Release: hype, countdown, night event
   release: [
-    'https://images.unsplash.com/photo-1533929736458-ca588d08c8be?auto=format&fit=crop&w=1200&q=80', // neon city
-    'https://images.unsplash.com/photo-1514890547357-a9ee288728e0?auto=format&fit=crop&w=1200&q=80', // neon street night
-    'https://images.unsplash.com/photo-1444723121867-7a241cacace9?auto=format&fit=crop&w=1200&q=80', // downtown night
-    'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=1200&q=80', // skyline night
-    'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=1200&q=80', // city neon glow
+    'https://images.unsplash.com/photo-1533929736458-ca588d08c8be?auto=format&fit=crop&w=1200&q=80',
+    'https://images.unsplash.com/photo-1514890547357-a9ee288728e0?auto=format&fit=crop&w=1200&q=80',
+    'https://images.unsplash.com/photo-1444723121867-7a241cacace9?auto=format&fit=crop&w=1200&q=80',
   ],
-  // Other: general GTA Vice City vibes
   other: [
-    'https://images.unsplash.com/photo-1503891450247-ee5f8ec46dc3?auto=format&fit=crop&w=1200&q=80', // Miami neon
-    'https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&w=1200&q=80', // car night
-    'https://images.unsplash.com/photo-1533929736458-ca588d08c8be?auto=format&fit=crop&w=1200&q=80', // neon city
-    'https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&w=1200&q=80', // luxury car
-    'https://images.unsplash.com/photo-1605117882932-f9e32b03fea9?auto=format&fit=crop&w=1200&q=80', // Miami beach
+    'https://images.unsplash.com/photo-1503891450247-ee5f8ec46dc3?auto=format&fit=crop&w=1200&q=80',
+    'https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&w=1200&q=80',
+    'https://images.unsplash.com/photo-1533929736458-ca588d08c8be?auto=format&fit=crop&w=1200&q=80',
+    'https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&w=1200&q=80',
   ],
 };
 
-let _poolIndex = 0;
-
-function getPoolImage(category: string): string {
-  const pool = UNSPLASH_POOL[category?.toLowerCase()] ?? UNSPLASH_POOL.other;
-  const url = pool[_poolIndex % pool.length];
-  _poolIndex++;
-  return url;
+let _idx = 0;
+function poolImage(cat: string): FoundImage {
+  const pool = POOL[cat?.toLowerCase()] ?? POOL.other;
+  const url  = pool[_idx % pool.length];
+  _idx++;
+  return { url, alt: `GTA ${cat}` };
 }
 
-function getOpenAI(): OpenAI {
+// ── Step 1: Use gpt-4o to extract Wikipedia search term ───────────────────
+async function getWikipediaTerm(title: string, bodyText: string): Promise<string | null> {
   const key = process.env.OPENAI_API_KEY;
-  if (!key) throw new Error('OPENAI_API_KEY not set');
-  return new OpenAI({ apiKey: key });
+  if (!key) return null;
+
+  try {
+    const openai = new OpenAI({ apiKey: key });
+    const completion = await openai.chat.completions.create({
+      model: 'gpt-4o',
+      response_format: { type: 'json_object' },
+      temperature: 0.1,
+      max_tokens: 150,
+      messages: [
+        {
+          role: 'system',
+          content: `You are an image search assistant for a GTA gaming site.
+Given an article title and snippet, output the best Wikipedia article title
+that would have a relevant thumbnail image for this article.
+Return ONLY valid JSON: {"wikipedia_title":"Article Title Here","alt":"short image description"}
+Examples:
+- GTA VI Miami map → {"wikipedia_title":"Miami","alt":"Miami city aerial view"}
+- GTA Online sports car → {"wikipedia_title":"Sports car","alt":"sports car"}
+- Vice City neon lights → {"wikipedia_title":"South Beach, Miami","alt":"Miami neon night"}
+- Police pursuit GTA → {"wikipedia_title":"Police pursuit","alt":"police car pursuit"}
+- GTA VI Lucia character → {"wikipedia_title":"Grand Theft Auto VI","alt":"GTA VI key art"}`,
+        },
+        {
+          role: 'user',
+          content: `Article title: "${title}"\nContent snippet: "${bodyText.slice(0, 300)}"`,
+        },
+      ],
+    });
+
+    const raw = completion.choices[0]?.message?.content ?? '';
+    const result = JSON.parse(raw.trim()) as { wikipedia_title?: string; alt?: string };
+    return result.wikipedia_title ?? null;
+  } catch {
+    return null;
+  }
 }
 
-export interface FoundImage {
-  url: string;
-  alt: string;
+// ── Step 2: Fetch thumbnail from Wikipedia REST API ───────────────────────
+async function fetchWikipediaImage(term: string): Promise<FoundImage | null> {
+  try {
+    const encoded  = encodeURIComponent(term);
+    const url      = `https://en.wikipedia.org/api/rest_v1/page/summary/${encoded}`;
+    const response = await fetch(url, {
+      headers: { 'User-Agent': 'GTAViceNews/1.0 (contact@gtavicenews.com)' },
+      signal: AbortSignal.timeout(5000),
+    });
+
+    if (!response.ok) return null;
+    const data = await response.json() as { thumbnail?: { source?: string }; title?: string };
+    const imgUrl = data?.thumbnail?.source;
+
+    if (!imgUrl || !IMAGE_URL_PATTERN.test(imgUrl) || isBlocked(imgUrl)) return null;
+    return { url: imgUrl, alt: data.title ?? term };
+  } catch {
+    return null;
+  }
 }
 
 /**
- * Find a cover image for an article.
- * First tries AI web search (for hotlink-friendly URLs only),
- * then falls back to curated GTA-themed Unsplash pool.
+ * Find a cover image relevant to the article content.
+ * Strategy:
+ *   1. Ask gpt-4o for the best Wikipedia article to use as image source
+ *   2. Fetch that Wikipedia page thumbnail (hotlink-friendly, Wikimedia CDN)
+ *   3. If that fails, fall back to GTA-themed Unsplash pool
  */
 export async function findCoverImage(
   title: string,
   category: string,
   tags: string[],
+  bodyText = '',
 ): Promise<FoundImage> {
-  // Always return something (never null) so articles always have an image
-  const fallback: FoundImage = {
-    url: getPoolImage(category),
-    alt: `GTA ${category} - Vice City`,
-  };
-
-  const key = process.env.OPENAI_API_KEY;
-  if (!key) return fallback;
+  const fallback = poolImage(category);
 
   try {
-    const openai = getOpenAI();
-    const completion = await openai.chat.completions.create({
-      model: 'gpt-4o-search-preview',
-      // temperature NOT supported by gpt-4o-search-preview
-      messages: [
-        {
-          role: 'system',
-          content: `You are an image finder for a GTA gaming news website.
-Find a cover image URL for the article.
+    // Step 1: Get Wikipedia search term from article context
+    const wikiTerm = await getWikipediaTerm(title, bodyText || tags.join(' '));
+    if (!wikiTerm) return fallback;
 
-ONLY return URLs from these allowed hotlink-friendly sources:
-- images.unsplash.com
-- upload.wikimedia.org
-- media.rockstargames.com
-- assets.rockstargames.com
+    // Step 2: Fetch Wikimedia thumbnail (always hotlink-friendly)
+    const wikiImage = await fetchWikipediaImage(wikiTerm);
+    if (wikiImage) return wikiImage;
 
-NEVER return URLs from: gamespot.com, gamerant.com, ign.com, eurogamer.net,
-gamesradar.com, pcgamesn.com, kotaku.com, polygon.com, futurecdn.net
+    // Try English Wikipedia with GTA prefix
+    const gtaTerm   = `Grand Theft Auto ${title.split(' ').slice(-2).join(' ')}`;
+    const gtaImage  = await fetchWikipediaImage(gtaTerm);
+    if (gtaImage) return gtaImage;
 
-Return ONLY valid JSON (no markdown, no explanation):
-{"url":"https://images.unsplash.com/photo-XXXX.jpg","alt":"description"}
-
-If you cannot find a valid URL from the allowed sources, return:
-{"url":null,"alt":null}`,
-        },
-        {
-          role: 'user',
-          content: `Find a cover image for this GTA gaming article:
-Title: "${title}"
-Category: ${category}
-Tags: ${tags.join(', ')}`,
-        },
-      ],
-      max_tokens: 200,
-    });
-
-    const raw = completion.choices[0]?.message?.content ?? '';
-    const result = parseImageResult(raw);
-
-    if (
-      result?.url &&
-      IMAGE_URL_PATTERN.test(result.url) &&
-      !isHotlinkBlocked(result.url)
-    ) {
-      return { url: result.url, alt: result.alt ?? fallback.alt };
-    }
   } catch {
-    // silently fall through to pool fallback
+    // fall through to pool
   }
 
   return fallback;
-}
-
-function parseImageResult(text: string): { url: string | null; alt: string | null } | null {
-  try { return JSON.parse(text.trim()); } catch { /* */ }
-  const match = text.match(/\{[\s\S]*?\}/);
-  if (match) { try { return JSON.parse(match[0]); } catch { /* */ } }
-  return null;
 }

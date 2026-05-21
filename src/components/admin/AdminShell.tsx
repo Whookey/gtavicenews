@@ -6,12 +6,14 @@ import { createClient } from '@/lib/supabase/client';
 import { cn } from '@/lib/utils';
 
 const NAV = [
-  { href: '/admin', label: 'Dashboard', icon: '◈' },
-  { href: '/admin/pending', label: 'Review Queue', icon: '◎', badge: true },
-  { href: '/admin/articles', label: 'Articles', icon: '◆' },
-  { href: '/admin/articles/new', label: 'New Article', icon: '+' },
-  { href: '/admin/forum', label: 'Forum Mod', icon: '💬' },
-  { href: '/admin/pipeline', label: 'Pipeline', icon: '⟳' },
+  { href: '/admin',              label: 'Dashboard',       icon: '◈' },
+  { href: '/admin/pending',      label: 'İnceleme Kuyruğu', icon: '◎', badge: true },
+  { href: '/admin/articles',     label: 'Haberler',        icon: '◆' },
+  { href: '/admin/articles/new', label: 'Yeni Haber',      icon: '+' },
+  { href: '/admin/guides',       label: 'Rehberler',       icon: '📖' },
+  { href: '/admin/guides/new',   label: 'Yeni Rehber',     icon: '+' },
+  { href: '/admin/forum',        label: 'Forum Yönetimi',  icon: '💬' },
+  { href: '/admin/pipeline',     label: 'Pipeline',        icon: '⟳' },
 ];
 
 export default function AdminShell({ children }: { children: React.ReactNode }) {
