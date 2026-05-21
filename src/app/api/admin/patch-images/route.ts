@@ -2,21 +2,18 @@ import { NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { findCoverImage } from '@/lib/image-finder';
 
-const FALLBACK_IMAGES: Record<string, string> = {
-  news:       'https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=1200&q=80',
-  leaks:      'https://images.unsplash.com/photo-1514236203432-44fe5abb85f9?auto=format&fit=crop&w=1200&q=80',
-  gameplay:   'https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=1200&q=80',
-  characters: 'https://images.unsplash.com/photo-1604872441539-ef1db9b25f92?auto=format&fit=crop&w=1200&q=80',
-  map:        'https://images.unsplash.com/photo-1480714378408-67cf0d13bc1b?auto=format&fit=crop&w=1200&q=80',
-  release:    'https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=1200&q=80',
-  other:      'https://images.unsplash.com/photo-1538648795929-05ed87dc9f4e?auto=format&fit=crop&w=1200&q=80',
-};
+// Domains that use hotlink protection — images won't load on external sites
+const BLOCKED_DOMAINS = [
+  'gamespot.com', 'gamerant.com', 'ign.com', 'eurogamer.net',
+  'gamesradar.com', 'pcgamesn.com', 'kotaku.com', 'polygon.com',
+  'screen_kubrick', 'futurecdn.net', 'static0.',
+];
 
-function getFallback(category: string): string {
-  return FALLBACK_IMAGES[category?.toLowerCase()] ?? FALLBACK_IMAGES.other;
+function isBlocked(url: string | null): boolean {
+  if (!url) return false;
+  return BLOCKED_DOMAINS.some(d => url.includes(d));
 }
 
-// Delay helper to avoid hammering the OpenAI API
 function delay(ms: number): Promise<void> {
   return new Promise(resolve => setTimeout(resolve, ms));
 }
@@ -28,61 +25,61 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
-  // ?limit=N caps how many articles are patched per run (default 10 to control AI costs)
-  const limit = Math.min(parseInt(url.searchParams.get('limit') ?? '10', 10), 50);
-  // ?smart=false disables AI search and uses static fallbacks only
+  const limit = Math.min(parseInt(url.searchParams.get('limit') ?? '20', 10), 100);
   const smart = url.searchParams.get('smart') !== 'false';
 
   const sb = createAdminClient();
 
+  // Fetch articles that have NULL cover or a hotlink-blocked URL
   const [articlesRes, guidesRes] = await Promise.all([
-    sb.from('articles').select('id, title, category, tags').is('cover_url', null).limit(limit),
-    sb.from('guides').select('id, title, category, tags').is('cover_url', null).limit(limit),
+    sb.from('articles').select('id, title, category, tags, cover_url').limit(limit * 2),
+    sb.from('guides').select('id, title, category, tags, cover_url').limit(limit),
   ]);
 
-  const articles = articlesRes.data ?? [];
-  const guides   = guidesRes.data ?? [];
+  type Row = { id: string; title: string; category: string; tags: string[]; cover_url: string | null };
+
+  const articles = (articlesRes.data ?? [] as Row[]).filter(
+    a => !a.cover_url || isBlocked(a.cover_url)
+  ).slice(0, limit) as Row[];
+
+  const guides = (guidesRes.data ?? [] as Row[]).filter(
+    g => !g.cover_url || isBlocked(g.cover_url)
+  ).slice(0, limit) as Row[];
 
   let patched = 0;
   let aiFound = 0;
   const errors: string[] = [];
 
-  async function patchRow(table: 'articles' | 'guides', row: { id: string; title: string; category: string; tags: string[] }) {
-    let coverUrl = getFallback(row.category);
-    let coverAlt = `GTA VI ${row.category}`;
+  async function patchRow(table: 'articles' | 'guides', row: Row) {
+    const found = await findCoverImage(
+      row.title,
+      row.category,
+      Array.isArray(row.tags) ? row.tags : [],
+    );
 
-    if (smart) {
-      const found = await findCoverImage(row.title, row.category, row.tags ?? []);
-      if (found) {
-        coverUrl = found.url;
-        coverAlt = found.alt;
-        aiFound++;
-      }
-      // Small delay between AI calls to avoid rate limits
-      await delay(500);
+    if (found) {
+      if (smart && !found.url.includes('unsplash.com')) aiFound++;
+
+      const { error } = await sb
+        .from(table)
+        .update({ cover_url: found.url, cover_alt: found.alt })
+        .eq('id', row.id);
+
+      if (error) errors.push(`${table} ${row.id}: ${error.message}`);
+      else patched++;
     }
 
-    const { error } = await sb
-      .from(table)
-      .update({ cover_url: coverUrl, cover_alt: coverAlt })
-      .eq('id', row.id);
-
-    if (error) errors.push(`${table} ${row.id}: ${error.message}`);
-    else patched++;
+    await delay(300);
   }
 
-  // Process sequentially to respect OpenAI rate limits
-  for (const row of articles) {
-    await patchRow('articles', row as { id: string; title: string; category: string; tags: string[] });
-  }
-  for (const row of guides) {
-    await patchRow('guides', row as { id: string; title: string; category: string; tags: string[] });
-  }
+  for (const row of articles) await patchRow('articles', row);
+  for (const row of guides)   await patchRow('guides', row);
 
   return NextResponse.json({
+    checked: articles.length + guides.length,
     patched,
     aiFound,
-    staticFallback: patched - aiFound,
+    usedFallback: patched - aiFound,
     skipped: errors.length,
     errors: errors.slice(0, 10),
   });
