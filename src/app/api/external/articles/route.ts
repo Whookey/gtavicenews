@@ -115,7 +115,7 @@ export async function POST(req: NextRequest) {
       tags: Array.isArray(article.tags) ? article.tags : [],
       trust_label: article.trust_label ?? 'trusted_source',
       status: 'published',
-      review_status: 'approved',
+      review_status: 'published',
       cover_url: article.cover_url ?? null,
       cover_alt: article.cover_alt ?? null,
       author_name: article.author_name ?? 'External AI',
