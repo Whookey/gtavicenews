@@ -71,9 +71,6 @@ export async function POST(req: Request) {
     );
   }
 
-  // Increment post_count on user profile (best-effort)
-  try { await sbAdmin.rpc('increment_post_count', { user_id: user.id }); } catch { /* ignore */ }
-
   return NextResponse.json({
     threadId: thread.id,
     categorySlug: cat.slug,

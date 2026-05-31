@@ -135,8 +135,8 @@ export async function getThread(threadId: string, userId?: string): Promise<Foru
     thread.user_vote = (vote as { value: number } | null)?.value ?? null;
   }
 
-  // Increment view count (best-effort)
-  try { await sb.rpc('increment_thread_views', { thread_id: threadId }); } catch {}
+  // Increment view count (best-effort, uses SECURITY DEFINER RPC to bypass RLS)
+  sb.rpc('increment_thread_views', { thread_id: threadId }).then(undefined, () => {});
 
   return thread;
 }

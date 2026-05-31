@@ -100,7 +100,7 @@ export async function publishPipelineResults(
           tags: article.tags,
           game_key: gameKey,
           status: 'published',
-          published_at: autoPublish ? new Date().toISOString() : null,
+          published_at: new Date().toISOString(),
           pipeline_run_id: runId,
           confidence_score: article.confidence_score,
           source_quality: article.source_quality,
