@@ -92,7 +92,15 @@
     "shareReddit": "Compartir en Reddit",
     "copyLink": "Copiar enlace",
     "copied": "¡Copiado!",
-    "minutes": "minutos"
+    "minutes": "minutos",
+    "search": "Buscar",
+    "searchPlaceholder": "Buscar noticias, teorías, debates...",
+    "noResults": "No se encontraron resultados",
+    "searchNews": "Noticias",
+    "searchGuides": "Guías",
+    "searchTheories": "Teorías",
+    "searchForum": "Foro",
+    "searchHint": "Escribe al menos 2 caracteres"
   },
   "pages": {
     "privacy": {
@@ -101,9 +109,9 @@
       "dataTitle": "Datos que Recopilamos",
       "dataText": "Cuando visitas nuestro sitio, podemos recopilar datos de uso anónimos (dirección IP, tipo de navegador, páginas visitadas) a través de registros del servidor. Estos datos se utilizan únicamente para analizar el rendimiento y la seguridad del sitio.",
       "cookiesTitle": "Cookies",
-      "cookiesText": "El sitio puede utilizar cookies para funcionalidad básica y análisis. Puedes desactivar las cookies en la configuración de tu navegador. Las redes publicitarias de terceros pueden utilizar sus propias cookies.",
-      "thirdPartyTitle": "Servicios de Terceros",
-      "thirdPartyText": "El sitio puede incluir servicios de terceros como Google Analytics y botones para compartir en redes sociales. Se aplican las políticas de privacidad de dichos servicios.",
+      "cookiesText": "El sitio utiliza cookies para funcionalidad básica, análisis y publicidad. Proveedores externos, incluido Google, utilizan cookies para mostrar anuncios basados en tus visitas anteriores a este y otros sitios web. Puedes desactivar la publicidad personalizada visitando la Configuración de anuncios de Google en adssettings.google.com, o desactivar las cookies por completo en la configuración de tu navegador.",
+      "thirdPartyTitle": "Servicios de Terceros y Publicidad",
+      "thirdPartyText": "Este sitio utiliza Google AdSense para mostrar publicidad, junto con Google Analytics y botones para compartir en redes sociales. Google AdSense puede utilizar cookies (incluida la cookie de DoubleClick) para mostrar anuncios basados en tus visitas a este sitio y a otros sitios de Internet. Puedes desactivar el uso de la cookie de DoubleClick para publicidad basada en intereses visitando la Configuración de anuncios de Google.",
       "disclaimerTitle": "Descargo de Responsabilidad",
       "disclaimerText": "GTAViceNews no es un sitio oficial afiliado con Rockstar Games ni Take-Two Interactive. GTA, Grand Theft Auto y Vice City son marcas registradas de Take-Two Interactive.",
       "contactTitle": "Contacto",

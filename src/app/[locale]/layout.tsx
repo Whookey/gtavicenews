@@ -7,6 +7,7 @@ import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import ScrollReveal from '@/components/common/ScrollReveal';
 import RouteBackground from '@/components/common/RouteBackground';
+import CookieConsent from '@/components/common/CookieConsent';
 import type { Locale } from '@/types';
 import type { Metadata } from 'next';
 
@@ -32,8 +33,22 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
       languages: Object.fromEntries(
         routing.locales.map(l => [l, `/${l}`])
       ),
+      types: {
+        'application/rss+xml': `/${locale}/feed.xml`,
+      },
     },
     metadataBase: new URL('https://gtavicenews.com'),
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: {
+        index: true,
+        follow: true,
+        'max-image-preview': 'large',
+        'max-snippet': -1,
+        'max-video-preview': -1,
+      },
+    },
   };
 }
 
@@ -57,6 +72,7 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
         {children}
       </main>
       <Footer locale={locale as Locale} />
+      <CookieConsent locale={locale as Locale} />
       <ScrollReveal />
     </NextIntlClientProvider>
   );

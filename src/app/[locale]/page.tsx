@@ -7,8 +7,10 @@ import type { Metadata } from 'next';
 import { routing } from '@/i18n/routing';
 import { buildWebsiteSchema, buildOrganizationSchema, SITE_URL } from '@/lib/seo';
 import Hero from '@/components/home/Hero';
+import BreakingTicker from '@/components/home/BreakingTicker';
 import CommunityHub from '@/components/home/CommunityHub';
 import HomepageContent from '@/components/home/HomepageContent';
+import PulseSection from '@/components/home/PulseSection';
 import type { Locale } from '@/types';
 
 interface HomePageProps {
@@ -60,8 +62,16 @@ export default async function HomePage({ params }: HomePageProps) {
 
       <Hero locale={loc} />
 
+      <Suspense fallback={null}>
+        <BreakingTicker locale={loc} />
+      </Suspense>
+
       <Suspense fallback={<ContentSkeleton />}>
         <HomepageContent locale={loc} />
+      </Suspense>
+
+      <Suspense fallback={null}>
+        <PulseSection locale={loc} />
       </Suspense>
 
       <Suspense fallback={<CommunitySkeleton />}>

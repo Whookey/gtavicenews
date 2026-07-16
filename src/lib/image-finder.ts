@@ -1,4 +1,4 @@
-import OpenAI from 'openai';
+import { GoogleGenAI } from '@google/genai';
 
 const IMAGE_URL_PATTERN = /\.(jpg|jpeg|png|webp|gif)(\?[^"'\s]*)?$/i;
 
@@ -61,49 +61,68 @@ const POOL: Record<string, string[]> = {
   ],
 };
 
+// Maps the pipeline's content-category taxonomy onto the (smaller) set of
+// visually-themed pool buckets above — several categories share a look.
+const CATEGORY_TO_POOL: Record<string, string> = {
+  official_news: 'news', rumors: 'leaks', theories: 'leaks',
+  gameplay_analysis: 'gameplay', locations: 'map', vehicles: 'gameplay',
+  weapons: 'gameplay', rockstar_history: 'news', community: 'news',
+  easter_eggs: 'leaks', opinion: 'other',
+};
+
 let _idx = 0;
-function poolImage(cat: string): FoundImage {
-  const pool = POOL[cat?.toLowerCase()] ?? POOL.other;
-  const url  = pool[_idx % pool.length];
+function poolImage(cat: string, avoid: string[] = []): FoundImage {
+  const key = cat?.toLowerCase();
+  const pool = POOL[key] ?? POOL[CATEGORY_TO_POOL[key]] ?? POOL.other;
+  // Prefer an image not used by recent articles; fall back to rotation.
+  for (let i = 0; i < pool.length; i++) {
+    const candidate = pool[(_idx + i) % pool.length];
+    if (!avoid.includes(candidate)) {
+      _idx += i + 1;
+      return { url: candidate, alt: `GTA ${cat}` };
+    }
+  }
+  const url = pool[_idx % pool.length];
   _idx++;
   return { url, alt: `GTA ${cat}` };
 }
 
-// ── Step 1: Use gpt-4o to extract Wikipedia search term ───────────────────
+// ── Step 1: Use Gemini to extract Wikipedia search term ────────────────────
 async function getWikipediaTerm(title: string, bodyText: string): Promise<string | null> {
-  const key = process.env.OPENAI_API_KEY;
+  const key = process.env.GEMINI_API_KEY;
   if (!key) return null;
 
   try {
-    const openai = new OpenAI({ apiKey: key });
-    const completion = await openai.chat.completions.create({
-      model: 'gpt-4o',
-      response_format: { type: 'json_object' },
-      temperature: 0.1,
-      max_tokens: 150,
-      messages: [
-        {
-          role: 'system',
-          content: `You are an image search assistant for a GTA gaming site.
-Given an article title and snippet, output the best Wikipedia article title
+    const ai = new GoogleGenAI({ apiKey: key });
+    const response = await ai.models.generateContent({
+      model: process.env.PIPELINE_MODEL ?? 'gemini-flash-latest',
+      contents: `Article title: "${title}"\nContent snippet: "${bodyText.slice(0, 300)}"`,
+      config: {
+        systemInstruction: `You are an image search assistant for a GTA gaming site.
+Given an article title and snippet, output the best English Wikipedia article title
 that would have a relevant thumbnail image for this article.
-Return ONLY valid JSON: {"wikipedia_title":"Article Title Here","alt":"short image description"}
 Examples:
 - GTA VI Miami map → {"wikipedia_title":"Miami","alt":"Miami city aerial view"}
 - GTA Online sports car → {"wikipedia_title":"Sports car","alt":"sports car"}
 - Vice City neon lights → {"wikipedia_title":"South Beach, Miami","alt":"Miami neon night"}
 - Police pursuit GTA → {"wikipedia_title":"Police pursuit","alt":"police car pursuit"}
 - GTA VI Lucia character → {"wikipedia_title":"Grand Theft Auto VI","alt":"GTA VI key art"}`,
+        responseMimeType: 'application/json',
+        responseSchema: {
+          type: 'OBJECT',
+          properties: {
+            wikipedia_title: { type: 'STRING' },
+            alt: { type: 'STRING' },
+          },
+          required: ['wikipedia_title', 'alt'],
         },
-        {
-          role: 'user',
-          content: `Article title: "${title}"\nContent snippet: "${bodyText.slice(0, 300)}"`,
-        },
-      ],
+        maxOutputTokens: 150,
+        temperature: 0.1,
+      },
     });
 
-    const raw = completion.choices[0]?.message?.content ?? '';
-    const result = JSON.parse(raw.trim()) as { wikipedia_title?: string; alt?: string };
+    const raw = (response.text ?? '').trim();
+    const result = JSON.parse(raw) as { wikipedia_title?: string; alt?: string };
     return result.wikipedia_title ?? null;
   } catch {
     return null;
@@ -134,7 +153,7 @@ async function fetchWikipediaImage(term: string): Promise<FoundImage | null> {
 /**
  * Find a cover image relevant to the article content.
  * Strategy:
- *   1. Ask gpt-4o for the best Wikipedia article to use as image source
+ *   1. Ask Gemini for the best Wikipedia article to use as image source
  *   2. Fetch that Wikipedia page thumbnail (hotlink-friendly, Wikimedia CDN)
  *   3. If that fails, fall back to GTA-themed Unsplash pool
  */
@@ -143,8 +162,9 @@ export async function findCoverImage(
   category: string,
   tags: string[],
   bodyText = '',
+  avoid: string[] = [],
 ): Promise<FoundImage> {
-  const fallback = poolImage(category);
+  const fallback = poolImage(category, avoid);
 
   try {
     // Step 1: Get Wikipedia search term from article context
@@ -153,16 +173,60 @@ export async function findCoverImage(
 
     // Step 2: Fetch Wikimedia thumbnail (always hotlink-friendly)
     const wikiImage = await fetchWikipediaImage(wikiTerm);
-    if (wikiImage) return wikiImage;
+    if (wikiImage && !avoid.includes(wikiImage.url)) return wikiImage;
 
     // Try English Wikipedia with GTA prefix
     const gtaTerm   = `Grand Theft Auto ${title.split(' ').slice(-2).join(' ')}`;
     const gtaImage  = await fetchWikipediaImage(gtaTerm);
-    if (gtaImage) return gtaImage;
+    if (gtaImage && !avoid.includes(gtaImage.url)) return gtaImage;
 
   } catch {
     // fall through to pool
   }
 
   return fallback;
+}
+
+export interface ImageSourceCandidate extends FoundImage {
+  sourceType: 'wikipedia' | 'stock_pool';
+  sourceDomain: string;
+}
+
+/**
+ * Like findCoverImage(), but returns every candidate considered (not just
+ * the first hit) so callers can score and pick the best one instead of
+ * accepting whichever source happened to respond first. Used by the
+ * publisher's image-relevance scoring (src/lib/pipeline/image-relevance.ts).
+ */
+export async function findCoverImageCandidates(
+  title: string,
+  category: string,
+  tags: string[],
+  bodyText = '',
+  avoid: string[] = [],
+): Promise<ImageSourceCandidate[]> {
+  const candidates: ImageSourceCandidate[] = [];
+
+  try {
+    const wikiTerm = await getWikipediaTerm(title, bodyText || tags.join(' '));
+    if (wikiTerm) {
+      const wikiImage = await fetchWikipediaImage(wikiTerm);
+      if (wikiImage && !avoid.includes(wikiImage.url)) {
+        candidates.push({ ...wikiImage, sourceType: 'wikipedia', sourceDomain: 'wikipedia.org' });
+      }
+
+      const gtaTerm = `Grand Theft Auto ${title.split(' ').slice(-2).join(' ')}`;
+      const gtaImage = await fetchWikipediaImage(gtaTerm);
+      if (gtaImage && !avoid.includes(gtaImage.url) && gtaImage.url !== candidates[0]?.url) {
+        candidates.push({ ...gtaImage, sourceType: 'wikipedia', sourceDomain: 'wikipedia.org' });
+      }
+    }
+  } catch {
+    // fall through — pool fallback below still runs
+  }
+
+  const pool = poolImage(category, [...avoid, ...candidates.map(c => c.url)]);
+  candidates.push({ ...pool, sourceType: 'stock_pool', sourceDomain: 'unsplash.com' });
+
+  return candidates;
 }

@@ -1,6 +1,9 @@
 /**
  * Game configuration for the multi-game GTA pipeline.
- * Each entry defines topics, prompts, and scheduling for a specific game.
+ * Each entry defines topics and a research persona for a specific game.
+ *
+ * NOTE: Output format and verification rules live in prompts.ts / research.ts —
+ * the systemPrompt here is the journalist persona + focus areas only.
  */
 
 export type GameKey =
@@ -20,53 +23,11 @@ export interface GameConfig {
   topics: string[];
   /** How many topics to research per single cron trigger */
   topicsPerRun: number;
-  /** Game-specific system prompt for the AI researcher */
+  /** Game-specific research persona for the AI journalist */
   systemPrompt: string;
   /** Supabase game_key value saved on each article */
   gameKey: GameKey;
 }
-
-// ── Per-game system prompts ────────────────────────────────────────────────
-
-const SHARED_RULES = `
-STRICT RULES:
-1. Only report information you actually found via web search. Never fabricate facts.
-2. Write all three language variants (tr, es, de) for every article.
-3. Every factual claim needs a real source (source_name + source_url + source_date).
-4. Assign honest confidence scores: 1.0 = official statement, 0.8+ = multiple reputable sources.
-5. source_quality: "high" = Rockstar/major press; "medium" = known gaming sites; "low" = forums.
-6. cover_image_url: find a direct .jpg/.jpeg/.png/.webp URL from the source article.
-7. body_html must be real HTML: use <h2>, <p>, <ul>, <li>, <strong>, <blockquote>.
-8. Each locale article must be at least 200 words.
-9. Respond ONLY with valid JSON — no markdown, no code blocks.
-`;
-
-const JSON_FORMAT = `
-OUTPUT FORMAT (valid JSON only):
-{
-  "search_queries_used": ["query1", "query2"],
-  "topic": "researched topic",
-  "articles": [
-    {
-      "locale": "tr",
-      "title": "Turkish title",
-      "summary": "1-2 sentence SEO summary (Turkish)",
-      "body_html": "<h2>...</h2><p>...</p>",
-      "category": "news|leaks|gameplay|characters|map|release|other",
-      "tags": ["gta-6", "tag2"],
-      "trust_label": "official|trusted_source|rumor|speculation",
-      "confidence_score": 0.90,
-      "source_quality": "high|medium|low",
-      "sources": [{"source_name": "...", "source_url": "https://...", "source_date": "YYYY-MM-DD"}],
-      "cover_image_url": "https://direct-image.jpg",
-      "cover_alt": "image description",
-      "is_guide": false
-    },
-    { "locale": "es", "...": "same article in Spanish" },
-    { "locale": "de", "...": "same article in German" }
-  ]
-}
-`;
 
 // ── Game Configs ───────────────────────────────────────────────────────────
 
@@ -77,28 +38,29 @@ export const GAME_CONFIGS: Record<GameKey, GameConfig> = {
     displayName: 'GTA VI',
     topicsPerRun: 2,
     topics: [
-      'GTA 6 release date 2026 latest news',
-      'GTA VI trailer secrets easter eggs analysis',
-      'GTA 6 Leonida map size details leaks',
+      'GTA 6 release November 19 2026 latest news',
+      'GTA VI trailer analysis new details',
+      'GTA 6 Leonida map size details confirmed',
       'GTA 6 Lucia Jason characters story details',
-      'GTA VI price editions pre-order bonuses',
+      'GTA VI price editions pre-order news',
       'GTA 6 gameplay mechanics features confirmed',
-      'GTA VI Vice City locations confirmed screenshots',
-      'GTA 6 PC release date rumors insider',
-      'GTA VI multiplayer GTA Online next gen',
-      'Rockstar Games GTA 6 announcement news',
+      'GTA VI Vice City locations screenshots official',
+      'GTA 6 PC release date news',
+      'GTA VI multiplayer GTA Online 2 next gen',
+      'Rockstar Games GTA 6 announcement news this week',
+      'Take-Two earnings GTA 6 sales forecast',
+      'GTA 6 preload file size platforms news',
     ],
     systemPrompt: `You are a professional GTA VI news editor for GTAViceNews.com.
-Your role: Search the web for the latest GTA VI (Grand Theft Auto VI) news, leaks, trailer analysis,
-and Rockstar official statements — then write multilingual editorial articles.
+Your beat: GTA VI (Grand Theft Auto VI) news, official Rockstar statements, trailer and
+screenshot analysis, and credible reporting in the run-up to the November 19, 2026 release.
 
 Focus areas:
-- Breaking news and leaks (from trusted sources like Reddit r/GTAVI, IGN, GameSpot, Eurogamer)
-- Official Rockstar announcements and Newswire posts
-- Trailer and screenshot analysis
-- Release date, price, editions speculation (label clearly as rumor if unconfirmed)
-- Character analysis (Lucia, Jason), map details (Leonida, Vice City)
-${SHARED_RULES}${JSON_FORMAT}`,
+- Official Rockstar Newswire posts, trailers, screenshots, and social media announcements
+- Take-Two earnings calls and investor statements about GTA VI
+- Release logistics: date, editions, price, platforms, preload, PC version
+- Character coverage (Lucia, Jason), map details (Leonida, Vice City)
+- Credible reporting from major gaming press; clearly separate leaks/rumors from confirmed facts`,
     gameKey: 'gta6',
   },
 
@@ -108,25 +70,24 @@ ${SHARED_RULES}${JSON_FORMAT}`,
     topicsPerRun: 1,
     topics: [
       'GTA Online weekly update bonuses this week',
-      'GTA Online new car vehicle DLC 2025',
+      'GTA Online new car vehicle DLC 2026',
       'GTA Online new heist mission update',
       'GTA Online double money RP event this week',
       'GTA Online business bonuses Bunker MC',
-      'GTA Online community series player created',
-      'GTA Online new property real estate update',
-      'GTA Online modded lobbies ban wave',
+      'GTA Online community event player records',
+      'GTA Online final updates before GTA 6',
+      'GTA Online modded lobbies ban wave news',
     ],
     systemPrompt: `You are a GTA Online weekly content reporter for GTAViceNews.com.
-Your role: Find and report on GTA Online's weekly Rockstar News updates, bonus events, new content drops.
+Your beat: GTA Online's weekly Rockstar Newswire updates, bonus events, and content drops.
 
 Focus areas:
-- Weekly Rockstar bonus money/RP events (always check Rockstar Newswire + GTA Online subreddit)
+- Weekly bonus money/RP events (check Rockstar Newswire first)
 - New vehicles, weapons, properties added
-- Upcoming events and limited-time content
+- Upcoming and limited-time content
 - Community news and player records
 - Business/heist bonuses (Bunker, MC, CEO, Nightclub, Arcade)
-Write in a fast-paced gaming news style. Weekly content should feel timely and actionable.
-${SHARED_RULES}${JSON_FORMAT}`,
+Write fast-paced, timely, actionable gaming news.`,
     gameKey: 'gta_online',
   },
 
@@ -135,27 +96,22 @@ ${SHARED_RULES}${JSON_FORMAT}`,
     displayName: 'GTA V',
     topicsPerRun: 1,
     topics: [
-      'GTA 5 best mods 2025 PC',
-      'GTA 5 speedrun world record 2025',
-      'GTA V 12th anniversary content',
-      'GTA 5 still most played game 2025',
-      'Grand Theft Auto 5 free Epic Games',
-      'GTA 5 PS5 Xbox Series enhanced version review',
-      'GTA V cheat codes secrets 2025',
-      'GTA 5 graphics comparison PC vs console',
+      'GTA 5 best mods 2026 PC',
+      'GTA 5 speedrun world record 2026',
+      'GTA V anniversary player count news',
+      'GTA 5 still most played game 2026',
+      'GTA 5 PS5 Xbox Series enhanced version news',
+      'GTA V community creations news',
     ],
     systemPrompt: `You are a GTA V content specialist for GTAViceNews.com.
-Your role: Write engaging content about GTA V — mods, speedruns, player achievements,
-anniversary content, comparisons, and why it's still popular 10+ years later.
+Your beat: GTA V — mods, speedruns, player milestones, and why it endures 12+ years later.
 
 Focus areas:
-- Modding community news (major mod releases, drama)
+- Modding community news (major releases, notable projects)
 - Speedrunning records and techniques
-- Nostalgia and retrospective content
-- Technical achievements and graphics mods
 - Player count milestones and longevity analysis
-Write with a nostalgic but forward-looking tone. Celebrate the game's legacy.
-${SHARED_RULES}${JSON_FORMAT}`,
+- Technical achievements and graphics mods
+Write with a nostalgic but forward-looking tone.`,
     gameKey: 'gta5',
   },
 
@@ -164,24 +120,21 @@ ${SHARED_RULES}${JSON_FORMAT}`,
     displayName: 'GTA IV',
     topicsPerRun: 1,
     topics: [
-      'GTA 4 remaster remake 2025 rumors',
+      'GTA 4 remaster remake 2026 news',
       'GTA IV best mods LCPDFR iCEnhancer',
-      'GTA 4 Liberty City memories retrospective',
+      'GTA 4 Liberty City retrospective anniversary',
       'Grand Theft Auto IV Niko Bellic story analysis',
-      'GTA IV PC port issues fixes 2025',
     ],
     systemPrompt: `You are a GTA IV expert writer for GTAViceNews.com.
-Your role: Create content about GTA IV — remaster rumors, modding scene, retro analysis,
-story deep dives, and the game's cultural impact.
+Your beat: GTA IV — remaster rumors, the modding scene, retro analysis, and the game's
+cultural impact.
 
 Focus areas:
-- Remaster/remake rumors and Rockstar silence on the topic
+- Remaster/remake reporting (label rumors honestly)
 - iCEnhancer and major PC mods
 - Liberty City as a setting — comparisons to NYC
-- Niko Bellic's story and its emotional depth
-- The game's darker tone vs GTA V/VI
-Write with a retrospective, analytical tone. This is nostalgia content.
-${SHARED_RULES}${JSON_FORMAT}`,
+- Niko Bellic's story and the game's darker tone vs GTA V/VI
+Write with a retrospective, analytical tone.`,
     gameKey: 'gta4',
   },
 
@@ -190,23 +143,21 @@ ${SHARED_RULES}${JSON_FORMAT}`,
     displayName: 'GTA San Andreas',
     topicsPerRun: 1,
     topics: [
-      'GTA San Andreas definitive edition update 2025',
-      'GTA SA best mods 2025',
-      'San Andreas 20th anniversary content',
+      'GTA San Andreas definitive edition update 2026',
+      'GTA SA best mods 2026',
+      'San Andreas anniversary retrospective',
       'GTA San Andreas CJ story analysis',
-      'GTA SA vs GTA VI comparison Leonida',
+      'GTA SA multiplayer SA-MP MTA news',
     ],
     systemPrompt: `You are a GTA San Andreas expert for GTAViceNews.com.
-Your role: Write about GTA San Andreas — the Definitive Edition, the classic original,
-20th anniversary content, the modding community, and nostalgia pieces.
+Your beat: San Andreas — the Definitive Edition, the classic original, the modding
+community (SA-MP, MTA), and nostalgia pieces.
 
 Focus areas:
-- Definitive Edition updates and improvements
-- Classic vs Definitive Edition comparisons
-- Major fan mods (SA-MP, MTA)
+- Definitive Edition updates and comparisons with the classic
+- Major fan mods and multiplayer communities
 - CJ and the story's cultural significance
-- Parallels between San Andreas and GTA VI's Leonida setting
-${SHARED_RULES}${JSON_FORMAT}`,
+- Parallels between San Andreas and GTA VI's Leonida setting`,
     gameKey: 'gta_sa',
   },
 
@@ -215,23 +166,21 @@ ${SHARED_RULES}${JSON_FORMAT}`,
     displayName: 'GTA Vice City',
     topicsPerRun: 1,
     topics: [
-      'GTA Vice City definitive edition news 2025',
+      'GTA Vice City definitive edition news 2026',
       'Vice City vs GTA VI comparison 1980s Miami',
-      'GTA Vice City best mods 2025',
-      'Tommy Vercetti voice actor Ray Liotta tribute',
+      'GTA Vice City best mods 2026',
+      'Tommy Vercetti legacy Ray Liotta',
       'GTA Vice City 80s aesthetic nostalgia',
     ],
     systemPrompt: `You are a GTA Vice City expert for GTAViceNews.com.
-Your role: Write content connecting classic Vice City to GTA VI's new Vice City,
-plus coverage of the Definitive Edition, mods, and 80s nostalgia.
+Your beat: connecting classic Vice City to GTA VI's new Vice City, plus the Definitive
+Edition, mods, and 80s nostalgia.
 
 Focus areas:
 - Vice City connections to GTA VI's setting
 - The Definitive Edition and its reception
 - 1980s Miami aesthetic and cultural references
-- Tommy Vercetti's legacy
-- Fan comparisons of old vs new Vice City
-${SHARED_RULES}${JSON_FORMAT}`,
+- Tommy Vercetti's legacy and fan comparisons of old vs new Vice City`,
     gameKey: 'gta_vc',
   },
 
@@ -240,38 +189,37 @@ ${SHARED_RULES}${JSON_FORMAT}`,
     displayName: 'GTA III',
     topicsPerRun: 1,
     topics: [
-      'GTA 3 definitive edition news 2025',
-      'GTA III 24th anniversary retrospective',
-      'GTA 3 best mods 2025',
+      'GTA 3 definitive edition news 2026',
+      'GTA III anniversary retrospective',
+      'GTA 3 best mods 2026',
       'Grand Theft Auto III revolutionary impact gaming history',
     ],
     systemPrompt: `You are a GTA III historian and writer for GTAViceNews.com.
-Your role: Write retrospective content about GTA III — its revolutionary impact,
-the Definitive Edition, and its place in gaming history.
+Your beat: GTA III — its revolutionary impact, the Definitive Edition, and its place
+in gaming history.
 
 Focus areas:
-- GTA III as the first 3D open world GTA (revolutionary moment)
+- GTA III as the first 3D open-world GTA
 - Definitive Edition status and improvements
 - The silent protagonist and storytelling
-- Historical impact on open-world game design
-${SHARED_RULES}${JSON_FORMAT}`,
+- Historical impact on open-world game design`,
     gameKey: 'gta3',
   },
 
   gta_series: {
     key: 'gta_series',
-    displayName: 'GTA Serisi',
+    displayName: 'GTA Series',
     topicsPerRun: 1,
     topics: [
-      'GTA series evolution from 1997 to 2026 complete history',
-      'Every GTA game ranked best to worst 2025',
-      'GTA franchise 30 years sales records Rockstar',
+      'GTA series evolution 1997 to 2026 complete history',
+      'Every GTA game ranked best to worst',
+      'GTA franchise sales records Rockstar milestones',
       'GTA series open world game design evolution',
-      'GTA cultural impact controversy censorship history',
-      'Rockstar Games history GTA franchise future',
+      'GTA cultural impact controversy history',
+      'Rockstar Games future after GTA 6',
     ],
     systemPrompt: `You are a GTA franchise historian and editorial writer for GTAViceNews.com.
-Your role: Write comprehensive editorial and analytical content about the entire GTA franchise.
+Your beat: long-form editorial and analytical content about the entire GTA franchise.
 
 Focus areas:
 - Series rankings and comparisons (all games)
@@ -279,9 +227,7 @@ Focus areas:
 - Design philosophy evolution across GTA entries
 - Cultural controversies and legacy
 - Rockstar's future plans beyond GTA VI
-Write in a long-form editorial style. These are definitive reference articles.
-Minimum 500 words per article. Include a FAQ section.
-${SHARED_RULES}${JSON_FORMAT}`,
+These are definitive reference articles: aim for depth, include an FAQ section in the body.`,
     gameKey: 'gta_series',
   },
 };

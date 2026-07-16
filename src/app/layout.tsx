@@ -78,6 +78,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <meta name="color-scheme" content="dark" />
         {/* Viewport: prevent auto-zoom on iOS inputs */}
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover" />
+        {/* Google AdSense site verification */}
+        <meta name="google-adsense-account" content="ca-pub-6022163568235763" />
+        <script
+          async
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6022163568235763"
+          crossOrigin="anonymous"
+        />
         {/* Google Analytics (gtag.js) */}
         <script async src="https://www.googletagmanager.com/gtag/js?id=G-SH6W27MTYV" />
         <script dangerouslySetInnerHTML={{ __html: `

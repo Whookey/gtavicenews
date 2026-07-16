@@ -1,31 +1,26 @@
 /**
  * Netlify Scheduled Function — GTA VI Pipeline
- * Runs every day at 09:00 UTC
- * Produces 2 topics × 3 locales = 6 articles
+ * Runs every day at 09:00 UTC.
+ * Dispatches to the background worker (15-min budget) — the AI research
+ * pipeline takes minutes per topic, beyond a synchronous function's limit.
  */
 import type { Config } from '@netlify/functions';
 
 export default async function handler() {
-  const siteUrl    = process.env.URL ?? process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
+  const siteUrl = process.env.URL ?? process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
   const cronSecret = process.env.CRON_SECRET ?? '';
 
-  try {
-    const res = await fetch(`${siteUrl}/api/cron/gta6`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${cronSecret}`,
-        'x-netlify-scheduled': 'true',
-      },
-    });
-    const data = await res.json();
-    console.log('[CRON/gta6] Result:', JSON.stringify(data));
-    return Response.json({ ok: res.ok, ...data });
-  } catch (err: unknown) {
-    const error = err as Error;
-    console.error('[CRON/gta6] Failed:', error.message);
-    return Response.json({ ok: false, error: error.message }, { status: 500 });
-  }
+  const res = await fetch(`${siteUrl}/.netlify/functions/pipeline-worker-background`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${cronSecret}`,
+    },
+    body: JSON.stringify({ game_key: 'gta6' }),
+  });
+
+  console.log(`[CRON/gta6] Dispatched to background worker: ${res.status}`);
+  return Response.json({ ok: res.status === 202 || res.ok, dispatched: 'gta6' });
 }
 
 export const config: Config = {

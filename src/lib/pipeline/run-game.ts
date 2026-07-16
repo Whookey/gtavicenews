@@ -3,9 +3,9 @@
  * Used by all cron API routes to avoid code duplication.
  */
 
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient } from '../supabase/admin';
 import { researchTopic } from './research';
-import { publishPipelineResults, getPipelineConfig } from './publisher';
+import { publishPipelineResults, getPipelineConfig, getRecentTitles } from './publisher';
 import { GAME_CONFIGS, getTopicForRun } from './game-config';
 import type { GameKey } from './game-config';
 
@@ -16,6 +16,7 @@ export interface GameRunResult {
   articlesFound: number;
   autoPublished: number;
   sentToReview: number;
+  duplicatesSkipped: number;
   totalTokens: number;
   modelUsed: string;
 }
@@ -25,17 +26,27 @@ export async function runGamePipeline(gameKey: GameKey): Promise<GameRunResult> 
   const config = await getPipelineConfig();
 
   if (!config.is_active) throw new Error('Pipeline is disabled in config');
-  if (!process.env.OPENAI_API_KEY) throw new Error('OPENAI_API_KEY not configured');
+  if (!process.env.GEMINI_API_KEY) throw new Error('GEMINI_API_KEY not configured');
 
   const gameConfig = GAME_CONFIGS[gameKey];
   if (!gameConfig) throw new Error(`Unknown game_key: ${gameKey}`);
 
-  // Create a pipeline_runs record
-  const { data: run, error: runError } = await sb
+  // Create a pipeline_runs record. Older databases may not have the game_key
+  // column (migration 006) — retry without it so the run still proceeds.
+  let { data: run, error: runError } = await sb
     .from('pipeline_runs')
     .insert({ status: 'running', topics_searched: [], game_key: gameKey })
     .select('id')
     .single();
+
+  if (runError?.message?.includes('game_key')) {
+    console.warn('[Pipeline] pipeline_runs.game_key missing — apply migration 006. Retrying without it.');
+    ({ data: run, error: runError } = await sb
+      .from('pipeline_runs')
+      .insert({ status: 'running', topics_searched: [] })
+      .select('id')
+      .single());
+  }
 
   if (runError || !run) throw new Error(`Failed to create run record: ${runError?.message}`);
 
@@ -43,12 +54,20 @@ export async function runGamePipeline(gameKey: GameKey): Promise<GameRunResult> 
   const topicsResearched: string[] = [];
   let totalInputTokens  = 0;
   let totalOutputTokens = 0;
-  let modelUsed = 'gpt-4o-search-preview';
+  let modelUsed = process.env.PIPELINE_SEARCH_MODEL ?? 'gemini-2.5-flash';
   let autoPublished = 0;
   let sentToReview  = 0;
+  let duplicatesSkipped = 0;
   let articlesFound = 0;
 
   try {
+    // Recently published titles (EN preferred for prompt compactness) so the
+    // researcher hunts for genuinely new angles instead of rehashing.
+    const recentTitleRows = await getRecentTitles(gameKey);
+    const recentTitlesForPrompt = recentTitleRows
+      .filter(r => r.locale === 'en' || r.locale === 'tr')
+      .map(r => r.title);
+
     // Research N topics (topicsPerRun) for this game
     for (let i = 0; i < gameConfig.topicsPerRun; i++) {
       // Rotate topics based on today + run index
@@ -58,7 +77,7 @@ export async function runGamePipeline(gameKey: GameKey): Promise<GameRunResult> 
 
       console.log(`[Pipeline/${gameKey}] Run ${runId} — topic ${i + 1}/${gameConfig.topicsPerRun}: "${topic}"`);
 
-      const result = await researchTopic(topic, gameConfig.systemPrompt);
+      const result = await researchTopic(topic, gameConfig.systemPrompt, recentTitlesForPrompt);
       const { output, inputTokens, outputTokens } = result;
       modelUsed = result.modelUsed;
 
@@ -76,6 +95,7 @@ export async function runGamePipeline(gameKey: GameKey): Promise<GameRunResult> 
 
       autoPublished += publishResult.autoPublished;
       sentToReview  += publishResult.sentToReview;
+      duplicatesSkipped += publishResult.duplicatesSkipped;
     }
 
     await sb.from('pipeline_runs').update({
@@ -96,6 +116,7 @@ export async function runGamePipeline(gameKey: GameKey): Promise<GameRunResult> 
       articlesFound,
       autoPublished,
       sentToReview,
+      duplicatesSkipped,
       totalTokens: totalInputTokens + totalOutputTokens,
       modelUsed,
     };

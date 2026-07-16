@@ -36,7 +36,11 @@ interface IncomingArticle {
 }
 
 const VALID_LOCALES    = ['en', 'tr', 'es', 'de'];
-const VALID_CATEGORIES = ['news', 'leaks', 'gameplay', 'characters', 'map', 'release', 'other'];
+const VALID_CATEGORIES = [
+  'official_news', 'rumors', 'leaks', 'theories', 'gameplay_analysis',
+  'characters', 'locations', 'vehicles', 'weapons', 'rockstar_history',
+  'community', 'guides', 'easter_eggs', 'opinion',
+];
 const VALID_TRUST      = ['official', 'trusted_source', 'rumor', 'speculation'];
 const VALID_QUALITY    = ['high', 'medium', 'low'];
 const VALID_GAME_KEYS  = ['gta6', 'gta_online', 'gta5', 'gta4', 'gta_sa', 'gta_vc', 'gta3', 'gta_series'];

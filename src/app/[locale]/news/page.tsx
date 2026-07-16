@@ -13,6 +13,7 @@ import type { Locale } from '@/types';
 
 interface NewsPageProps {
   params: Promise<{ locale: string }>;
+  searchParams: Promise<{ tag?: string }>;
 }
 
 export async function generateStaticParams() {
@@ -35,15 +36,21 @@ export async function generateMetadata({ params }: NewsPageProps): Promise<Metad
   };
 }
 
-export default async function NewsPage({ params }: NewsPageProps) {
+export default async function NewsPage({ params, searchParams }: NewsPageProps) {
   const { locale } = await params;
+  const { tag } = await searchParams;
   if (!routing.locales.includes(locale as Locale)) notFound();
 
   const loc = locale as Locale;
-  const [t, articles] = await Promise.all([
+  const [t, allArticles] = await Promise.all([
     getTranslations({ locale: loc }),
     getArticlesByLocale('news', loc),
   ]);
+
+  const cleanTag = tag?.trim().toLowerCase();
+  const articles = cleanTag
+    ? allArticles.filter(a => a.frontmatter.tags?.some(tg => tg.trim().toLowerCase() === cleanTag))
+    : allArticles;
 
   const articleCountLabel =
     locale === 'tr' ? `${articles.length} haber`
@@ -62,6 +69,19 @@ export default async function NewsPage({ params }: NewsPageProps) {
         accent2="#ffd37a"
       />
       <div className="mx-auto max-w-7xl px-4 sm:px-6 mt-10">
+        {cleanTag && (
+          <div className="flex items-center gap-2 mb-6 text-sm">
+            <span className="text-ink-muted">
+              {locale === 'tr' ? 'Filtre:' : locale === 'es' ? 'Filtro:' : locale === 'de' ? 'Filter:' : 'Filtered by:'}
+            </span>
+            <span className="px-2.5 py-1 rounded-full bg-neon-cyan/10 border border-neon-cyan/30 text-neon-cyan font-mono text-xs">
+              #{cleanTag}
+            </span>
+            <a href={`/${loc}/${newsPath(loc)}`} className="text-xs text-ink-muted hover:text-neon-yellow transition-colors">
+              {locale === 'tr' ? 'Temizle ✕' : locale === 'es' ? 'Limpiar ✕' : locale === 'de' ? 'Entfernen ✕' : 'Clear ✕'}
+            </a>
+          </div>
+        )}
         <ArticleGrid articles={articles} locale={loc} />
       </div>
     </div>

@@ -92,7 +92,15 @@
     "shareReddit": "Reddit'te Paylaş",
     "copyLink": "Bağlantıyı Kopyala",
     "copied": "Kopyalandı!",
-    "minutes": "dakika"
+    "minutes": "dakika",
+    "search": "Ara",
+    "searchPlaceholder": "Haber, teori, tartışma ara...",
+    "noResults": "Sonuç bulunamadı",
+    "searchNews": "Haberler",
+    "searchGuides": "Rehberler",
+    "searchTheories": "Teoriler",
+    "searchForum": "Forum",
+    "searchHint": "En az 2 karakter girin"
   },
   "pages": {
     "privacy": {
@@ -101,9 +109,9 @@
       "dataTitle": "Topladığımız Veriler",
       "dataText": "Sitemizi ziyaret ettiğinizde, sunucu günlükleri aracılığıyla anonim kullanım verileri (IP adresi, tarayıcı türü, ziyaret edilen sayfalar) toplanabilir. Bu veriler yalnızca site performansını ve güvenliğini analiz etmek için kullanılır.",
       "cookiesTitle": "Çerezler",
-      "cookiesText": "Site, temel işlevsellik ve analitik için çerezler kullanabilir. Tarayıcı ayarlarınızdan çerezleri devre dışı bırakabilirsiniz. Üçüncü taraf reklam ağları kendi çerezlerini kullanabilir.",
-      "thirdPartyTitle": "Üçüncü Taraf Hizmetleri",
-      "thirdPartyText": "Site, Google Analytics ve sosyal medya paylaşım butonları gibi üçüncü taraf hizmetleri içerebilir. Bu hizmetlerin kendi gizlilik politikaları geçerlidir.",
+      "cookiesText": "Site, temel işlevsellik, analitik ve reklamcılık için çerezler kullanır. Google dahil üçüncü taraf tedarikçiler, sizin bu ve diğer sitelerdeki önceki ziyaretlerinize dayanarak reklam sunmak için çerez kullanır. adssettings.google.com adresinden kişiselleştirilmiş reklamlardan çıkabilir veya tarayıcı ayarlarınızdan çerezleri tamamen devre dışı bırakabilirsiniz.",
+      "thirdPartyTitle": "Üçüncü Taraf Hizmetleri ve Reklamcılık",
+      "thirdPartyText": "Bu site, reklam göstermek için Google AdSense'in yanı sıra Google Analytics ve sosyal medya paylaşım butonları kullanır. Google AdSense, bu sitedeki ve internetteki diğer sitelerdeki ziyaretlerinize dayanarak reklam sunmak için çerezler (DoubleClick çerezi dahil) kullanabilir. İlgi alanına dayalı reklamcılık için DoubleClick çerezinin kullanımından Google'ın Reklam Ayarları sayfasını ziyaret ederek çıkabilirsiniz.",
       "disclaimerTitle": "Sorumluluk Reddi",
       "disclaimerText": "GTAViceNews, Rockstar Games veya Take-Two Interactive ile bağlantılı resmi bir site değildir. GTA, Grand Theft Auto ve Vice City, Take-Two Interactive'in ticari markalarıdır.",
       "contactTitle": "İletişim",

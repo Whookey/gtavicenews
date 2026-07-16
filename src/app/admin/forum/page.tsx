@@ -14,9 +14,9 @@ export default async function AdminForumPage() {
   const sb = getSB();
 
   const [threadsRes, repliesRes, reportsRes, usersRes] = await Promise.all([
-    sb.from('forum_threads').select('*, author:profiles(username, display_name)')
+    sb.from('forum_threads').select('*, author:profiles!forum_threads_author_id_fkey(username, display_name)')
       .order('created_at', { ascending: false }).limit(50),
-    sb.from('forum_replies').select('*, author:profiles(username, display_name)')
+    sb.from('forum_replies').select('*, author:profiles!forum_replies_author_id_fkey(username, display_name)')
       .order('created_at', { ascending: false }).limit(50),
     sb.from('reports').select('*').eq('status', 'pending').order('created_at', { ascending: false }),
     sb.from('profiles').select('*').order('joined_at', { ascending: false }).limit(100),

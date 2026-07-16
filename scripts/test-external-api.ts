@@ -3,6 +3,17 @@
  * Run: npx tsx scripts/test-external-api.ts
  */
 
+import { readFileSync } from 'fs';
+import { resolve, dirname } from 'path';
+import { fileURLToPath } from 'url';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const envPath = resolve(here, '..', '.env.local');
+for (const line of readFileSync(envPath, 'utf8').split(/\r?\n/)) {
+  const m = line.match(/^([A-Z_][A-Z0-9_]*)=(.*)$/);
+  if (m && !process.env[m[1]]) process.env[m[1]] = m[2].trim();
+}
+
 const BASE_URL = process.env.TEST_URL ?? 'http://localhost:3000';
 const VALID_KEY = process.env.EXTERNAL_API_KEY ?? 'gvn_3c7e0bf3cd5b5e97375f060125e1797ecca6fc93';
 const WRONG_KEY = 'gvn_wrong_key_definitely_invalid_0000000000';
@@ -57,7 +68,7 @@ const sampleArticles = [
     title: 'GTA VI Test Haberi — Türkçe',
     summary: 'Bu bir test makalesidir. External API üzerinden oluşturuldu.',
     body_html: '<p>GTA VI hakkında test içeriği. <strong>Bu otomatik oluşturulmuştur.</strong></p>',
-    category: 'news',
+    category: 'official_news',
     trust_label: 'trusted_source',
     tags: ['gta-6', 'test'],
     author_name: 'Test Bot',
@@ -74,7 +85,7 @@ const sampleArticles = [
     title: 'GTA VI Test News — English',
     summary: 'This is a test article created via the External API endpoint.',
     body_html: '<p>GTA VI test content. <strong>This was created automatically.</strong></p>',
-    category: 'news',
+    category: 'official_news',
     trust_label: 'trusted_source',
     tags: ['gta-6', 'test'],
     author_name: 'Test Bot',
@@ -91,7 +102,7 @@ const sampleArticles = [
     title: 'GTA VI Noticias de Prueba — Español',
     summary: 'Este es un artículo de prueba creado a través del endpoint External API.',
     body_html: '<p>Contenido de prueba de GTA VI. <strong>Creado automáticamente.</strong></p>',
-    category: 'news',
+    category: 'official_news',
     trust_label: 'trusted_source',
     tags: ['gta-6', 'test'],
     author_name: 'Test Bot',
@@ -108,7 +119,7 @@ const sampleArticles = [
     title: 'GTA VI Test Nachricht — Deutsch',
     summary: 'Dies ist ein Testartikel, der über den External API-Endpunkt erstellt wurde.',
     body_html: '<p>GTA VI Testinhalt. <strong>Automatisch erstellt.</strong></p>',
-    category: 'news',
+    category: 'official_news',
     trust_label: 'trusted_source',
     tags: ['gta-6', 'test'],
     author_name: 'Test Bot',
@@ -248,12 +259,29 @@ async function main() {
   await test('Admin articles POST now requires auth', async () => {
     const { status } = await post('/api/admin/articles', {
       locale: 'tr', slug: 'unauthorized-test', title: 'Test', summary: 'Test',
-      body_html: '<p>Test</p>', category: 'news', trust_label: 'rumor',
+      body_html: '<p>Test</p>', category: 'official_news', trust_label: 'rumor',
       sources: [{ source_name: 'Test', source_url: 'https://test.com' }],
     });
     assert(status === 401, `Expected 401, got ${status}`);
     ok(`Admin route correctly returns 401 without auth`);
   });
+
+  // ── Cleanup — this test inserts real rows into the live DB; remove them
+  // so a test run doesn't leave fake "test article" content on a
+  // freshly-reset, day-1 site.
+  if (insertedIds.length > 0) {
+    header('Cleanup: removing test articles inserted above');
+    const url = `${process.env.NEXT_PUBLIC_SUPABASE_URL ?? 'https://jnzgazqzmwzijeyyuutq.supabase.co'}/rest/v1/articles?id=in.(${insertedIds.join(',')})`;
+    const res = await fetch(url, {
+      method: 'DELETE',
+      headers: {
+        apikey: process.env.SUPABASE_SERVICE_ROLE_KEY ?? '',
+        Authorization: `Bearer ${process.env.SUPABASE_SERVICE_ROLE_KEY ?? ''}`,
+      },
+    });
+    if (res.ok) ok(`Removed ${insertedIds.length} test article(s)`);
+    else fail(`Cleanup failed (${res.status}) — remove manually: ${insertedIds.join(', ')}`);
+  }
 
   // ── Summary ────────────────────────────────────────────────────────────
   console.log(`\n${C.cyan}══════════════════════════════════════════════${C.reset}`);

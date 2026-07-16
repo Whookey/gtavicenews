@@ -133,8 +133,12 @@ export default function ArticleCard({
 
 function getCategoryColor(category: string): 'yellow' | 'pink' | 'cyan' | 'ghost' {
   const map: Record<string, 'yellow' | 'pink' | 'cyan' | 'ghost'> = {
-    release: 'yellow', news: 'pink', leaks: 'cyan',
-    gameplay: 'pink', characters: 'yellow', map: 'cyan', guides: 'ghost',
+    // legacy values (kept for content published before the taxonomy expanded)
+    release: 'yellow', news: 'pink', leaks: 'cyan', gameplay: 'pink', map: 'cyan',
+    // current taxonomy
+    official_news: 'pink', rumors: 'cyan', theories: 'yellow', gameplay_analysis: 'pink',
+    characters: 'yellow', locations: 'cyan', vehicles: 'pink', weapons: 'pink',
+    rockstar_history: 'ghost', community: 'ghost', guides: 'ghost', easter_eggs: 'yellow', opinion: 'ghost',
   };
   return map[category?.toLowerCase()] ?? 'ghost';
 }
@@ -144,13 +148,26 @@ function PlaceholderImage({ category }: { category: string; gameTag?: string }) 
 
   // Per-category accent color & sky tone
   const accentMap: Record<string, { accent: string; sky: string; label: string }> = {
+    // legacy values (kept for content published before the taxonomy expanded)
     release:    { accent: '#ffd37a', sky: 'rgba(255,211,122,0.18)', label: 'RELEASE' },
     news:       { accent: '#ff7d66', sky: 'rgba(255,125,102,0.16)', label: 'NEWS' },
-    leaks:      { accent: '#5df2ff', sky: 'rgba(93,242,255,0.14)',  label: 'LEAKS' },
     gameplay:   { accent: '#ff7d66', sky: 'rgba(255,125,102,0.14)', label: 'GAMEPLAY' },
-    characters: { accent: '#ffd37a', sky: 'rgba(255,211,122,0.14)', label: 'CHARACTERS' },
     map:        { accent: '#5df2ff', sky: 'rgba(93,242,255,0.12)',  label: 'MAP' },
-    guides:     { accent: '#a78bfa', sky: 'rgba(167,139,250,0.14)', label: 'GUIDE' },
+    // current taxonomy
+    official_news:     { accent: '#ff7d66', sky: 'rgba(255,125,102,0.16)', label: 'OFFICIAL NEWS' },
+    rumors:             { accent: '#5df2ff', sky: 'rgba(93,242,255,0.14)', label: 'RUMORS' },
+    leaks:              { accent: '#5df2ff', sky: 'rgba(93,242,255,0.14)', label: 'LEAKS' },
+    theories:           { accent: '#a78bfa', sky: 'rgba(167,139,250,0.16)', label: 'THEORY' },
+    gameplay_analysis:  { accent: '#ff7d66', sky: 'rgba(255,125,102,0.14)', label: 'GAMEPLAY' },
+    characters:         { accent: '#ffd37a', sky: 'rgba(255,211,122,0.14)', label: 'CHARACTERS' },
+    locations:          { accent: '#5df2ff', sky: 'rgba(93,242,255,0.12)', label: 'LOCATIONS' },
+    vehicles:           { accent: '#f97316', sky: 'rgba(249,115,22,0.16)', label: 'VEHICLES' },
+    weapons:             { accent: '#f97316', sky: 'rgba(249,115,22,0.16)', label: 'WEAPONS' },
+    rockstar_history:   { accent: '#94a3b8', sky: 'rgba(148,163,184,0.14)', label: 'HISTORY' },
+    community:          { accent: '#22c55e', sky: 'rgba(34,197,94,0.14)', label: 'COMMUNITY' },
+    guides:             { accent: '#a78bfa', sky: 'rgba(167,139,250,0.14)', label: 'GUIDE' },
+    easter_eggs:        { accent: '#ff2d78', sky: 'rgba(255,45,120,0.16)', label: 'EASTER EGG' },
+    opinion:            { accent: '#94a3b8', sky: 'rgba(148,163,184,0.12)', label: 'OPINION' },
   };
   const { accent, sky, label } = accentMap[cat] ?? { accent: '#5df2ff', sky: 'rgba(93,242,255,0.12)', label: 'GTA VI' };
 

@@ -37,9 +37,9 @@ export async function POST(req: NextRequest) {
     }, { status: 429 });
   }
 
-  // Check OpenAI key
-  if (!process.env.OPENAI_API_KEY) {
-    return NextResponse.json({ error: 'OPENAI_API_KEY not configured' }, { status: 500 });
+  // Check Gemini key
+  if (!process.env.GEMINI_API_KEY) {
+    return NextResponse.json({ error: 'GEMINI_API_KEY not configured' }, { status: 500 });
   }
 
   // Create run record

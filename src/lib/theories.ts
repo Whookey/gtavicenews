@@ -21,7 +21,7 @@ export async function getTheories(
 
   let query = sb
     .from('theories')
-    .select('*, author:profiles(*)', { count: 'exact' })
+    .select('*, author:profiles!theories_author_id_fkey(*)', { count: 'exact' })
     .eq('status', 'published');
 
   if (sort === 'new') {
@@ -43,7 +43,7 @@ export async function getFeaturedTheories(limit = 3): Promise<Theory[]> {
   const sb = getClient();
   const { data } = await sb
     .from('theories')
-    .select('*, author:profiles(*)')
+    .select('*, author:profiles!theories_author_id_fkey(*)')
     .eq('status', 'published')
     .eq('is_featured', true)
     .order('credibility_score', { ascending: false })
@@ -55,7 +55,7 @@ export async function getTheory(id: string, userId?: string): Promise<Theory | n
   const sb = getClient();
   const { data, error } = await sb
     .from('theories')
-    .select('*, author:profiles(*)')
+    .select('*, author:profiles!theories_author_id_fkey(*)')
     .eq('id', id)
     .eq('status', 'published')
     .maybeSingle();

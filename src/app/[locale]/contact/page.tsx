@@ -32,10 +32,13 @@ export default async function ContactPage({ params }: PageProps) {
   const t = await getTranslations({ locale, namespace: 'pages.contact' });
   const tSite = await getTranslations({ locale, namespace: 'site' });
 
+  const CONTACT_EMAIL = 'emirhantorlak811@gmail.com';
+
   const channels = [
     {
       title: t('generalTitle'),
       text: t('generalText'),
+      email: CONTACT_EMAIL,
       color: 'cyan' as const,
       icon: (
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -46,6 +49,7 @@ export default async function ContactPage({ params }: PageProps) {
     {
       title: t('pressTitle'),
       text: t('pressText'),
+      email: CONTACT_EMAIL,
       color: 'yellow' as const,
       icon: (
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -57,6 +61,7 @@ export default async function ContactPage({ params }: PageProps) {
     {
       title: t('dmcaTitle'),
       text: t('dmcaText'),
+      email: CONTACT_EMAIL,
       color: 'pink' as const,
       icon: (
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -96,7 +101,7 @@ export default async function ContactPage({ params }: PageProps) {
       {/* Contact channels */}
       <div className="mx-auto max-w-3xl px-4 sm:px-6">
         <div className="space-y-6 mb-12">
-          {channels.map(({ title, text, color, icon }) => {
+          {channels.map(({ title, text, email, color, icon }) => {
             const c = colorMap[color];
             return (
               <div
@@ -105,7 +110,10 @@ export default async function ContactPage({ params }: PageProps) {
               >
                 <div className={`mb-3 ${c.icon}`}>{icon}</div>
                 <h2 className={`font-display text-xl tracking-wide mb-2 ${c.title}`}>{title}</h2>
-                <p className="text-ink-muted text-sm leading-relaxed">{text}</p>
+                <p className="text-ink-muted text-sm leading-relaxed mb-3">{text}</p>
+                <a href={`mailto:${email}`} className={`text-sm font-mono ${c.title} hover:underline`}>
+                  {email}
+                </a>
               </div>
             );
           })}

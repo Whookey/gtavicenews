@@ -42,7 +42,7 @@ export async function getThreadsByCategory(
 
   let query = sb
     .from('forum_threads')
-    .select('*, author:profiles(*)', { count: 'exact' })
+    .select('*, author:profiles!forum_threads_author_id_fkey(*)', { count: 'exact' })
     .eq('category_id', categoryId)
     .eq('status', 'published')
     .eq('is_shadow_banned', false);
@@ -65,7 +65,7 @@ export async function getRecentThreads(limit = 10): Promise<ForumThread[]> {
   const sb = getClient();
   const { data } = await sb
     .from('forum_threads')
-    .select('*, author:profiles(*), category:forum_categories(*)')
+    .select('*, author:profiles!forum_threads_author_id_fkey(*), category:forum_categories(*)')
     .eq('status', 'published')
     .eq('is_shadow_banned', false)
     .order('created_at', { ascending: false })
@@ -81,7 +81,7 @@ export async function getAllThreads(
 
   let query = sb
     .from('forum_threads')
-    .select('*, author:profiles(*), category:forum_categories(*)', { count: 'exact' })
+    .select('*, author:profiles!forum_threads_author_id_fkey(*), category:forum_categories(*)', { count: 'exact' })
     .eq('status', 'published')
     .eq('is_shadow_banned', false);
 
@@ -103,7 +103,7 @@ export async function getHotThreads(limit = 5): Promise<ForumThread[]> {
   const sb = getClient();
   const { data } = await sb
     .from('forum_threads')
-    .select('*, author:profiles(*), category:forum_categories(*)')
+    .select('*, author:profiles!forum_threads_author_id_fkey(*), category:forum_categories(*)')
     .eq('status', 'published')
     .eq('is_shadow_banned', false)
     .order('vote_score', { ascending: false })
@@ -116,7 +116,7 @@ export async function getThread(threadId: string, userId?: string): Promise<Foru
   const sb = getClient();
   const { data, error } = await sb
     .from('forum_threads')
-    .select('*, author:profiles(*), category:forum_categories(*)')
+    .select('*, author:profiles!forum_threads_author_id_fkey(*), category:forum_categories(*)')
     .eq('id', threadId)
     .eq('status', 'published')
     .maybeSingle();
@@ -148,7 +148,7 @@ export async function getThreadReplies(
   const sb = getClient();
   const { data } = await sb
     .from('forum_replies')
-    .select('*, author:profiles(*)')
+    .select('*, author:profiles!forum_replies_author_id_fkey(*)')
     .eq('thread_id', threadId)
     .eq('is_shadow_banned', false)
     .is('parent_id', null)
@@ -160,7 +160,7 @@ export async function getThreadReplies(
   // Fetch nested replies
   const { data: childData } = await sb
     .from('forum_replies')
-    .select('*, author:profiles(*)')
+    .select('*, author:profiles!forum_replies_author_id_fkey(*)')
     .eq('thread_id', threadId)
     .eq('is_shadow_banned', false)
     .not('parent_id', 'is', null)

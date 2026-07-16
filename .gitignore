@@ -52,3 +52,6 @@ $RECYCLE.BIN/
 
 # Vercel
 .vercel/
+
+# DB content backups (may contain user bios/emails) — never commit
+backups/

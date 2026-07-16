@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { createClient } from '@/lib/supabase/client';
 import { forumPath, theoriesPath, leaderboardPath, newsPath, guidesPath } from '@/lib/paths';
+import SearchOverlay from '@/components/common/SearchOverlay';
 import type { Locale, UserProfile } from '@/types';
 
 interface HeaderProps {
@@ -148,8 +149,11 @@ export default function Header({ locale, user: initialUser }: HeaderProps) {
               ))}
             </nav>
 
-            {/* Right side: lang + auth */}
+            {/* Right side: search + lang + auth */}
             <div className="flex items-center gap-2" ref={userMenuRef}>
+              {/* Search — icon-only on mobile, icon+label from lg up */}
+              <SearchOverlay locale={locale} />
+
               {/* Language dropdown */}
               <div className="relative hidden lg:block">
                 <button

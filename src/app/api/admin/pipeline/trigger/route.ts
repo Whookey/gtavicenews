@@ -62,8 +62,8 @@ export async function POST() {
       return NextResponse.json({ message: 'Pipeline devre dışı — admin/pipeline sayfasından aktifleştir' }, { status: 200 });
     }
 
-    if (!process.env.OPENAI_API_KEY) {
-      return NextResponse.json({ error: 'OPENAI_API_KEY sunucuda ayarlanmamış' }, { status: 500 });
+    if (!process.env.GEMINI_API_KEY) {
+      return NextResponse.json({ error: 'GEMINI_API_KEY sunucuda ayarlanmamış' }, { status: 500 });
     }
 
     const todayCount = await getTodayRunCount().catch(() => 0);
@@ -73,6 +73,25 @@ export async function POST() {
         todayCount,
         dailyLimit: config.daily_limit,
       }, { status: 429 });
+    }
+
+    // On Netlify, the synchronous function timeout is too short for the AI
+    // research pipeline — dispatch to the background worker (15-min budget).
+    if (process.env.NETLIFY) {
+      const siteUrl = process.env.URL ?? process.env.NEXT_PUBLIC_SITE_URL ?? '';
+      const res = await fetch(`${siteUrl}/.netlify/functions/pipeline-worker-background`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${process.env.CRON_SECRET ?? ''}`,
+        },
+        body: JSON.stringify({ game_key: 'gta6' }),
+      });
+      return NextResponse.json({
+        success: res.status === 202 || res.ok,
+        dispatched: 'gta6',
+        message: 'Pipeline arka planda başlatıldı — sonuçlar birkaç dakika içinde pipeline_runs tablosuna düşer.',
+      });
     }
 
     // Create run record

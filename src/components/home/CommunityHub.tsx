@@ -24,7 +24,7 @@ export default async function CommunityHub({ locale }: Props) {
   try {
     const [hotRes, topUsersRes, membersRes, threadsRes] = await Promise.all([
       sb.from('forum_threads')
-        .select('id, title, reply_count, view_count, vote_score, created_at, author:profiles(username,display_name,avatar_url,level), category:forum_categories(slug,icon,color,name_en,name_tr,name_es,name_de)')
+        .select('id, title, reply_count, view_count, vote_score, created_at, author:profiles!forum_threads_author_id_fkey(username,display_name,avatar_url,level), category:forum_categories(slug,icon,color,name_en,name_tr,name_es,name_de)')
         .eq('status', 'published')
         .eq('is_shadow_banned', false)
         .order('vote_score', { ascending: false })

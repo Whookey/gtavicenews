@@ -19,6 +19,9 @@ export default async function Footer({ locale }: FooterProps) {
   const forumBase = locale === 'es' ? 'foro' : 'forum';
   const theoriesBase = locale === 'tr' ? 'teoriler' : locale === 'es' ? 'teorias' : locale === 'de' ? 'theorien' : 'theories';
   const leaderboardBase = locale === 'tr' ? 'liderlik' : locale === 'es' ? 'clasificacion' : locale === 'de' ? 'bestenliste' : 'leaderboard';
+  const releaseDateLabel = locale === 'tr' ? 'Çıkış Tarihi' : locale === 'es' ? 'Fecha de Lanzamiento' : locale === 'de' ? 'Release-Datum' : 'Release Date';
+  const charactersLabel = locale === 'tr' ? 'Karakterler' : locale === 'es' ? 'Personajes' : locale === 'de' ? 'Charaktere' : 'Characters';
+  const mapLabel = locale === 'tr' ? 'Harita' : locale === 'es' ? 'Mapa' : locale === 'de' ? 'Karte' : 'Map';
 
   return (
     <footer className="relative mt-auto border-t border-white/8 bg-gradient-to-b from-bg to-bg-deep">
@@ -68,6 +71,10 @@ export default async function Footer({ locale }: FooterProps) {
                 { href: `/${locale}`, label: t('nav.home') },
                 { href: `/${locale}/${newsBase}`, label: t('nav.news') },
                 { href: `/${locale}/${guidesBase}`, label: t('nav.guides') },
+                { href: `/${locale}/release-date`, label: releaseDateLabel },
+                { href: `/${locale}/characters`, label: charactersLabel },
+                { href: `/${locale}/map`, label: mapLabel },
+                { href: `/${locale}/faq`, label: 'FAQ' },
               ].map(({ href, label }) => (
                 <li key={href}>
                   <a href={href} className="text-ink-muted text-sm hover:text-neon-yellow transition-colors">{label}</a>

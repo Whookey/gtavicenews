@@ -40,7 +40,7 @@ export default function ThreadRepliesSection({
     const sb = createClient();
     const { data: flat } = await sb
       .from('forum_replies')
-      .select('*, author:profiles(*)')
+      .select('*, author:profiles!forum_replies_author_id_fkey(*)')
       .eq('thread_id', threadId)
       .eq('is_shadow_banned', false)
       .order('created_at');

@@ -36,7 +36,11 @@ interface ArticleEditorProps {
   saveLabel?: string;
 }
 
-const CATEGORIES = ['news', 'leaks', 'gameplay', 'characters', 'map', 'release', 'other'];
+const CATEGORIES = [
+  'official_news', 'rumors', 'leaks', 'theories', 'gameplay_analysis',
+  'characters', 'locations', 'vehicles', 'weapons', 'rockstar_history',
+  'community', 'guides', 'easter_eggs', 'opinion',
+];
 const LOCALES = [
   { value: 'tr', label: '🇹🇷 Türkçe' },
   { value: 'es', label: '🇪🇸 Español' },

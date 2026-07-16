@@ -7,11 +7,15 @@ export const PipelineSourceSchema = z.object({
 });
 
 export const PipelineArticleSchema = z.object({
-  locale: z.enum(['tr', 'es', 'de']),
+  locale: z.enum(['en', 'tr', 'es', 'de']),
   title: z.string().min(5).max(200),
   summary: z.string().min(20).max(400),
   body_html: z.string().min(100),
-  category: z.enum(['news', 'leaks', 'gameplay', 'characters', 'map', 'release', 'other']),
+  category: z.enum([
+    'official_news', 'rumors', 'leaks', 'theories', 'gameplay_analysis',
+    'characters', 'locations', 'vehicles', 'weapons', 'rockstar_history',
+    'community', 'guides', 'easter_eggs', 'opinion',
+  ]),
   tags: z.array(z.string()).default([]),
   trust_label: z.enum(['official', 'trusted_source', 'rumor', 'speculation']),
   confidence_score: z.number().min(0).max(1),
