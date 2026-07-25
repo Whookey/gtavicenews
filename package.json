@@ -37,6 +37,7 @@
     "remark-gfm": "^4.0.1",
     "remark-html": "^16.0.1",
     "tailwind-merge": "^2.5.2",
+    "twitter-api-v2": "^1.29.0",
     "zod": "^3.23.8"
   },
   "devDependencies": {

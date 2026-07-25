@@ -2,8 +2,10 @@ import { createAdminClient } from '../supabase/admin';
 import { findCoverImageCandidates, fetchSourceOgImages } from '../image-finder';
 import { scoreImageCandidate, type ImageCandidate, type ScoredImage } from './image-relevance';
 import { createAutoDiscussionThread, createAutoPoll } from './auto-discussion';
+import { postArticleToX } from '../social/x-post';
 import type { PipelineArticle, PipelineOutput } from './schema';
 import type { GameKey } from './game-config';
+import type { Locale } from '@/types';
 
 const FALLBACK_IMAGES: Record<string, string> = {
   news:       'https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=1200&q=80',
@@ -300,6 +302,7 @@ export async function publishPipelineResults(
       let leadArticleId: string | null = null;
       let leadTrustLabel = '';
       const titleByLocale: Record<string, string> = {};
+      const slugByLocale: Record<string, string> = {};
 
       for (const article of articleGroup) {
         const autoPublish = shouldAutoPublish(article, minConfidence, minSourceQuality);
@@ -406,6 +409,7 @@ export async function publishPipelineResults(
             category: article.category,
           });
           titleByLocale[article.locale] = article.title;
+          slugByLocale[article.locale] = slug;
           if (!leadArticleId) {
             leadArticleId = inserted.id;
             leadTrustLabel = article.trust_label ?? '';
@@ -417,6 +421,18 @@ export async function publishPipelineResults(
       // variants in a single row), only for debate-worthy rumor/speculation.
       if (leadArticleId) {
         await createAutoPoll(sb, { id: leadArticleId, trustLabel: leadTrustLabel, titleByLocale });
+
+        // One tweet per published story, not per locale — prefer English
+        // for the widest audience, fall back to whichever locale published.
+        const tweetLocale = (titleByLocale.en ? 'en' : Object.keys(titleByLocale)[0]) as Locale | undefined;
+        if (tweetLocale) {
+          await postArticleToX({
+            title: titleByLocale[tweetLocale],
+            gameKey,
+            locale: tweetLocale,
+            slug: slugByLocale[tweetLocale],
+          });
+        }
       }
     }
   }
