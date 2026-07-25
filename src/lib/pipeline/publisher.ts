@@ -1,5 +1,5 @@
 import { createAdminClient } from '../supabase/admin';
-import { findCoverImageCandidates } from '../image-finder';
+import { findCoverImageCandidates, fetchSourceOgImages } from '../image-finder';
 import { scoreImageCandidate, type ImageCandidate, type ScoredImage } from './image-relevance';
 import { createAutoDiscussionThread, createAutoPoll } from './auto-discussion';
 import type { PipelineArticle, PipelineOutput } from './schema';
@@ -245,6 +245,23 @@ export async function publishPipelineResults(
           sourceDomain: safeHostname(lead.cover_image_url),
         });
       }
+      // Real editorial images cited by the story itself (e.g. Rockstar Newswire's
+      // own og:image) — tried before Wikipedia guesses/stock pool since they're
+      // the actual image the article is about, not just topically adjacent.
+      // Bare homepage citations ("https://www.ign.com") carry no specific
+      // article to pull an og:image from — skip them rather than fetching
+      // the site's generic logo/banner as a "cover image".
+      const sourceUrls = lead.sources
+        .map(s => s.source_url)
+        .filter(Boolean)
+        .filter(u => { try { return new URL(u).pathname.replace(/\/$/, '').length > 1; } catch { return false; } });
+      const ogFound = await fetchSourceOgImages(sourceUrls);
+      for (const og of ogFound) {
+        if (!recentCovers.includes(og.url)) {
+          candidates.push({ url: og.url, title: og.alt || lead.title, sourceType: og.sourceType, sourceDomain: og.sourceDomain });
+        }
+      }
+
       const found = await findCoverImageCandidates(lead.title, lead.category, lead.tags, bodyText, recentCovers);
       for (const f of found) {
         candidates.push({ url: f.url, title: f.alt || lead.title, sourceType: f.sourceType, sourceDomain: f.sourceDomain });

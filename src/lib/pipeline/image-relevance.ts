@@ -45,8 +45,25 @@ function extractEntities(text: string): Set<string> {
 }
 
 const IMAGE_URL_PATTERN = /\.(jpg|jpeg|png|webp|gif)(\?[^"'\s]*)?$/i;
-const TRUSTED_DOMAINS = ['wikipedia.org', 'wikimedia.org'];
+const TRUSTED_DOMAINS = ['wikipedia.org', 'wikimedia.org', 'rockstargames.com'];
 const DECENT_DOMAINS = ['unsplash.com'];
+// Generic/placeholder/icon assets that CDNs serve instead of a real editorial
+// image (e.g. IGN's ignimgs.com fallback icon) — these must never win purely
+// on domain-trust or extension-match, since they're not actually about anything.
+const PLACEHOLDER_FILENAME = /(red-dpad|placeholder|default[-_]?thumb|blank|1x1|no[-_]?image|fallback[-_]?icon)/i;
+
+/** Pulls descriptive words out of an image URL's path/filename — CDN/CMS
+ * image URLs are frequently SEO-slugged with the exact subject of the photo
+ * (e.g. ".../GTA-6-Screenshots-Compared-to-Real-Life-Miami.jpg"), which is
+ * often a stronger relevance signal than the short alt/title text. */
+function urlSlugWords(url: string): string {
+  try {
+    const { pathname } = new URL(url);
+    return pathname.replace(/\.[a-z0-9]+$/i, '').replace(/[/_-]+/g, ' ');
+  } catch {
+    return '';
+  }
+}
 
 export interface ImageCandidate {
   url: string;
@@ -86,12 +103,14 @@ export async function scoreImageCandidate(
   articleKeywords: string[],
   recentHashes: Set<string>,
 ): Promise<ScoredImage> {
+  const candidateContext = `${candidate.title} ${urlSlugWords(candidate.url)}`;
+
   const articleWords = new Set([...wordSet(articleText), ...wordSet(articleKeywords.join(' '))]);
-  const candidateWords = wordSet(candidate.title);
+  const candidateWords = wordSet(candidateContext);
   const topicRelevance = jaccard(articleWords, candidateWords) * 100;
 
   const articleEntities = extractEntities(articleText);
-  const candidateEntities = extractEntities(candidate.title);
+  const candidateEntities = extractEntities(candidateContext);
   const entityMatch = jaccard(articleEntities, candidateEntities) * 100;
 
   let contentHash = '';
@@ -108,11 +127,20 @@ export async function scoreImageCandidate(
     novelty = 0;
   }
 
+  // A placeholder/icon asset (e.g. IGN's ignimgs.com fallback icon) must never
+  // win on domain-trust or extension-match alone — it's not a photo of anything.
+  // (File size is NOT a usable signal here — measured the real IGN placeholder
+  // at 27KB vs. a genuine Wikipedia thumbnail at 2KB, the opposite of what a
+  // size floor would assume.)
+  const isPlaceholder = PLACEHOLDER_FILENAME.test(candidate.url);
+
   let quality = 0;
-  if (IMAGE_URL_PATTERN.test(candidate.url)) quality += 40;
-  if (TRUSTED_DOMAINS.some(d => candidate.sourceDomain.includes(d))) quality += 40;
-  else if (DECENT_DOMAINS.some(d => candidate.sourceDomain.includes(d))) quality += 20;
-  if (contentLength > 20_000) quality += 20; // penalize tiny/likely-broken images
+  if (!isPlaceholder) {
+    if (IMAGE_URL_PATTERN.test(candidate.url)) quality += 40;
+    if (TRUSTED_DOMAINS.some(d => candidate.sourceDomain.includes(d))) quality += 40;
+    else if (DECENT_DOMAINS.some(d => candidate.sourceDomain.includes(d))) quality += 20;
+    if (contentLength > 20_000) quality += 20;
+  }
 
   const score =
     topicRelevance * 0.45 +

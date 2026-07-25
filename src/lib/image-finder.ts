@@ -3,9 +3,9 @@ import { GoogleGenAI } from '@google/genai';
 const IMAGE_URL_PATTERN = /\.(jpg|jpeg|png|webp|gif)(\?[^"'\s]*)?$/i;
 
 const BLOCKED_DOMAINS = [
-  'gamespot.com', 'gamerant.com', 'ign.com', 'eurogamer.net',
+  'gamespot.com', 'gamerant.com', 'ign.com', 'ignimgs.com', 'eurogamer.net',
   'gamesradar.com', 'pcgamesn.com', 'kotaku.com', 'polygon.com',
-  'screen_kubrick', 'futurecdn.net', 'static0.',
+  'screen_kubrick', 'futurecdn.net', 'static0.', 'digitalfoundry.net',
 ];
 
 function isBlocked(url: string): boolean {
@@ -85,6 +85,49 @@ function poolImage(cat: string, avoid: string[] = []): FoundImage {
   const url = pool[_idx % pool.length];
   _idx++;
   return { url, alt: `GTA ${cat}` };
+}
+
+// ── Step 0: Pull the real editorial image straight off a cited source page ─
+// Rockstar Newswire (and similar official pages) publish a genuine, on-topic
+// screenshot/key-art as their og:image — using that beats any stock-photo or
+// Wikipedia guess since it's the actual image the story is about.
+async function fetchOgImage(pageUrl: string): Promise<FoundImage | null> {
+  try {
+    const response = await fetch(pageUrl, {
+      headers: { 'User-Agent': 'GTAViceNews/1.0 (contact@gtavicenews.com)' },
+      signal: AbortSignal.timeout(6000),
+    });
+    if (!response.ok) return null;
+
+    const html = await response.text();
+    const imgMatch =
+      html.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i) ??
+      html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i);
+    const imgUrl = imgMatch?.[1];
+    if (!imgUrl || isBlocked(imgUrl)) return null;
+
+    const titleMatch = html.match(/<meta[^>]+property=["']og:title["'][^>]+content=["']([^"']+)["']/i);
+    return { url: imgUrl, alt: titleMatch?.[1] ?? new URL(pageUrl).hostname };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Fetches og:image candidates from the article's own cited source pages.
+ * Capped at 3 URLs to bound latency/requests per publish.
+ */
+export async function fetchSourceOgImages(sourceUrls: string[]): Promise<ImageSourceCandidate[]> {
+  const results: ImageSourceCandidate[] = [];
+  for (const pageUrl of sourceUrls.slice(0, 3)) {
+    const img = await fetchOgImage(pageUrl);
+    if (img) {
+      let domain = 'unknown';
+      try { domain = new URL(pageUrl).hostname; } catch { /* keep 'unknown' */ }
+      results.push({ ...img, sourceType: 'source_article', sourceDomain: domain });
+    }
+  }
+  return results;
 }
 
 // ── Step 1: Use Gemini to extract Wikipedia search term ────────────────────
@@ -188,7 +231,7 @@ export async function findCoverImage(
 }
 
 export interface ImageSourceCandidate extends FoundImage {
-  sourceType: 'wikipedia' | 'stock_pool';
+  sourceType: 'wikipedia' | 'stock_pool' | 'source_article';
   sourceDomain: string;
 }
 

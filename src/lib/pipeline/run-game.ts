@@ -54,7 +54,7 @@ export async function runGamePipeline(gameKey: GameKey): Promise<GameRunResult> 
   const topicsResearched: string[] = [];
   let totalInputTokens  = 0;
   let totalOutputTokens = 0;
-  let modelUsed = process.env.PIPELINE_SEARCH_MODEL ?? 'gemini-2.5-flash';
+  let modelUsed = process.env.PIPELINE_SEARCH_MODEL ?? 'gemini-flash-latest';
   let autoPublished = 0;
   let sentToReview  = 0;
   let duplicatesSkipped = 0;

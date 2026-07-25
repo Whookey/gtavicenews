@@ -32,8 +32,12 @@ VERIFICATION RULES — follow every one:
 5. Prefer information from the last 30 days; note the date of every source.
 6. While fetching source pages, look for a direct cover image URL (og:image meta tag or
    the article's main image). It must end in .jpg, .jpeg, .png, or .webp. Skip images
-   hosted on gamespot.com, ign.com, gamerant.com, eurogamer.net, gamesradar.com,
-   pcgamesn.com, kotaku.com, polygon.com, futurecdn.net (hotlink-blocked).
+   hosted on gamespot.com, ign.com, ignimgs.com, gamerant.com, eurogamer.net, gamesradar.com,
+   pcgamesn.com, kotaku.com, polygon.com, futurecdn.net, digitalfoundry.net (hotlink-blocked).
+7. Every source URL must be the direct link to the specific article/page that contains
+   the claim — never a bare homepage or domain root (e.g. never "https://www.ign.com",
+   always the full article path). If you cannot find the specific article URL for a
+   claim, drop that source and cite a different one, or omit the claim entirely.
 
 OUTPUT FORMAT — a research digest in this exact structure:
 

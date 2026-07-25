@@ -35,6 +35,27 @@ function getClient(): GoogleGenAI {
   return new GoogleGenAI({ apiKey: key });
 }
 
+/** True for transient errors worth retrying (model overload/rate limit) — not for bad prompts/schema. */
+function isTransientError(err: unknown): boolean {
+  const msg = err instanceof Error ? err.message : String(err);
+  return /"code":\s*(503|429|500)/.test(msg) || /UNAVAILABLE|RESOURCE_EXHAUSTED|overloaded/i.test(msg);
+}
+
+/** Retries a Gemini call up to 3 times with exponential backoff — daily cron
+ * runs otherwise die on Google's frequent transient "high demand" 503s. */
+async function withRetry<T>(fn: () => Promise<T>, label: string): Promise<T> {
+  const delays = [1000, 3000, 8000];
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await fn();
+    } catch (err) {
+      if (attempt >= delays.length || !isTransientError(err)) throw err;
+      console.warn(`[Pipeline] ${label} failed transiently (attempt ${attempt + 1}), retrying in ${delays[attempt]}ms:`, err instanceof Error ? err.message : err);
+      await new Promise(r => setTimeout(r, delays[attempt]));
+    }
+  }
+}
+
 export interface ResearchResult {
   output: PipelineOutput;
   inputTokens: number;
@@ -61,7 +82,7 @@ export async function researchTopic(
 
   // ── Phase A: research with Google Search grounding ────────────────────────
   const searchModel = SEARCH_MODEL();
-  const research = await ai.models.generateContent({
+  const research = await withRetry(() => ai.models.generateContent({
     model: searchModel,
     contents: buildResearchUserPrompt(topic, recentTitles),
     config: {
@@ -70,7 +91,7 @@ export async function researchTopic(
       maxOutputTokens: 4000,
       temperature: 0.3,
     },
-  });
+  }), `research("${topic}")`);
 
   inputTokens += research.usageMetadata?.promptTokenCount ?? 0;
   outputTokens += research.usageMetadata?.candidatesTokenCount ?? 0;
@@ -97,7 +118,7 @@ export async function researchTopic(
   // ── Phase B: write articles with structured JSON output ──────────────────
   // No tools here — Gemini rejects combining tools with responseSchema.
   const writerModel = WRITER_MODEL();
-  const writeResponse = await ai.models.generateContent({
+  const writeResponse = await withRetry(() => ai.models.generateContent({
     model: writerModel,
     contents: buildWriterUserPrompt(topic, digest),
     config: {
@@ -107,7 +128,7 @@ export async function researchTopic(
       maxOutputTokens: 16000,
       temperature: 0.5,
     },
-  });
+  }), `write("${topic}")`);
 
   inputTokens += writeResponse.usageMetadata?.promptTokenCount ?? 0;
   outputTokens += writeResponse.usageMetadata?.candidatesTokenCount ?? 0;
