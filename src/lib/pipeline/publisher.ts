@@ -1,33 +1,11 @@
 import { createAdminClient } from '../supabase/admin';
-import { findCoverImageCandidates, fetchSourceOgImages } from '../image-finder';
+import { findCoverImageCandidates, fetchSourceOgImages, getRandomPoolImage } from '../image-finder';
 import { scoreImageCandidate, type ImageCandidate, type ScoredImage } from './image-relevance';
 import { createAutoDiscussionThread, createAutoPoll } from './auto-discussion';
 import { postArticleToX } from '../social/x-post';
 import type { PipelineArticle, PipelineOutput } from './schema';
 import type { GameKey } from './game-config';
 import type { Locale } from '@/types';
-
-const FALLBACK_IMAGES: Record<string, string> = {
-  news:       'https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=1200&q=80',
-  leaks:      'https://images.unsplash.com/photo-1514236203432-44fe5abb85f9?auto=format&fit=crop&w=1200&q=80',
-  gameplay:   'https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=1200&q=80',
-  characters: 'https://images.unsplash.com/photo-1604872441539-ef1db9b25f92?auto=format&fit=crop&w=1200&q=80',
-  map:        'https://images.unsplash.com/photo-1480714378408-67cf0d13bc1b?auto=format&fit=crop&w=1200&q=80',
-  release:    'https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=1200&q=80',
-  other:      'https://images.unsplash.com/photo-1538648795929-05ed87dc9f4e?auto=format&fit=crop&w=1200&q=80',
-};
-
-const CATEGORY_TO_FALLBACK: Record<string, string> = {
-  official_news: 'news', rumors: 'leaks', theories: 'leaks',
-  gameplay_analysis: 'gameplay', locations: 'map', vehicles: 'gameplay',
-  weapons: 'gameplay', rockstar_history: 'news', community: 'news',
-  easter_eggs: 'leaks', opinion: 'other',
-};
-
-function getFallbackImage(category: string): string {
-  const key = category?.toLowerCase();
-  return FALLBACK_IMAGES[key] ?? FALLBACK_IMAGES[CATEGORY_TO_FALLBACK[key]] ?? FALLBACK_IMAGES.other;
-}
 
 function safeHostname(url: string): string {
   try {
@@ -291,7 +269,7 @@ export async function publishPipelineResults(
       } else {
         // Every candidate failed to score (network issues) — last-resort pool fallback.
         const poolFallback = await findCoverImageCandidates(lead.title, lead.category, lead.tags, bodyText, recentCovers);
-        coverUrl = poolFallback[poolFallback.length - 1]?.url ?? getFallbackImage(lead.category);
+        coverUrl = poolFallback[poolFallback.length - 1]?.url ?? getRandomPoolImage(lead.category);
         coverAlt = `${gameKey.toUpperCase()} ${lead.category}`;
       }
       recentCovers.push(coverUrl);

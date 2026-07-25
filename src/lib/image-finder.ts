@@ -18,44 +18,92 @@ export interface FoundImage { url: string; alt: string }
 // Every entry below was individually downloaded and visually verified (not
 // picked by filename/keyword guessing) after a real irrelevant image — a
 // person mowing a lawn, filed under "news" — got published and tweeted out
-// publicly. Two entries were also dead links (404) despite scoring "quality"
-// points in image-relevance.ts. Never add an entry here without opening the
-// actual image first.
+// publicly. Several entries were also dead links (404) despite scoring
+// "quality" points in image-relevance.ts, and one ("characters") was a stock
+// photo of someone studying for an exam. Never add an entry here without
+// opening the actual image first.
+//
+// Keyed directly by the pipeline's real category taxonomy (schema.ts) so
+// there's exactly one curated list per category — no separate indirection
+// table to drift out of sync with it.
 const POOL: Record<string, string[]> = {
-  gameplay: [
-    'https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&w=1200&q=80', // Mustang, front-on
-    'https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&w=1200&q=80', // sports car, road
-    'https://images.unsplash.com/photo-1675430428387-376cabac44dc?auto=format&fit=crop&w=1200&q=80', // police car, night motion blur
-    'https://images.unsplash.com/photo-1636070759654-5c93bbca2862?auto=format&fit=crop&w=1200&q=80', // neon arcade room
-    'https://images.unsplash.com/photo-1610561212775-b191f21b6998?auto=format&fit=crop&w=1200&q=80', // neon-lit game controller
-  ],
-  news: [
+  official_news: [
     'https://images.unsplash.com/photo-1503891450247-ee5f8ec46dc3?auto=format&fit=crop&w=1200&q=80', // LA palm trees at sunset
     'https://images.unsplash.com/photo-1652112428671-fceb3e666710?auto=format&fit=crop&w=1200&q=80', // Miami neon skyline, night
     'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=1200&q=80', // city skyline, dusk
     'https://images.unsplash.com/photo-1444723121867-7a241cacace9?auto=format&fit=crop&w=1200&q=80', // LA night skyline
     'https://images.unsplash.com/photo-1616824342645-8089e24058be?auto=format&fit=crop&w=1200&q=80', // "Miami Vice" neon sign
   ],
+  rumors: [
+    'https://images.unsplash.com/photo-1759927779154-f2d34c48fc52?auto=format&fit=crop&w=1200&q=80', // silhouette in dark alley
+    'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=1200&q=80', // green code rain
+    'https://images.unsplash.com/photo-1562884972-ea1e4ae7e848?auto=format&fit=crop&w=1200&q=80', // Ocean Drive, Miami, neon night
+  ],
   leaks: [
     'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=1200&q=80', // green code rain
     'https://images.unsplash.com/photo-1555066931-bf19f8fd1085?auto=format&fit=crop&w=1200&q=80', // code on laptop screen
+    'https://images.unsplash.com/photo-1759927779154-f2d34c48fc52?auto=format&fit=crop&w=1200&q=80', // silhouette in dark alley
+  ],
+  theories: [
+    'https://images.unsplash.com/photo-1759927779154-f2d34c48fc52?auto=format&fit=crop&w=1200&q=80', // silhouette in dark alley
+    'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=1200&q=80', // green code rain
+    'https://images.unsplash.com/photo-1555066931-bf19f8fd1085?auto=format&fit=crop&w=1200&q=80', // code on laptop screen
+  ],
+  gameplay_analysis: [
+    'https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&w=1200&q=80', // Mustang, front-on
+    'https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&w=1200&q=80', // sports car, road
     'https://images.unsplash.com/photo-1675430428387-376cabac44dc?auto=format&fit=crop&w=1200&q=80', // police car, night motion blur
+    'https://images.unsplash.com/photo-1636070759654-5c93bbca2862?auto=format&fit=crop&w=1200&q=80', // neon arcade room
+    'https://images.unsplash.com/photo-1610561212775-b191f21b6998?auto=format&fit=crop&w=1200&q=80', // neon-lit game controller
   ],
   characters: [
     'https://images.unsplash.com/photo-1503891450247-ee5f8ec46dc3?auto=format&fit=crop&w=1200&q=80', // LA palm trees at sunset
     'https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&w=1200&q=80', // Mustang, front-on
     'https://images.unsplash.com/photo-1616824342645-8089e24058be?auto=format&fit=crop&w=1200&q=80', // "Miami Vice" neon sign
   ],
-  map: [
+  locations: [
     'https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=1200&q=80', // city street, cars, dusk
     'https://images.unsplash.com/photo-1480714378408-67cf0d13bc1b?auto=format&fit=crop&w=1200&q=80', // NYC skyline, sunrise
     'https://images.unsplash.com/photo-1562884972-ea1e4ae7e848?auto=format&fit=crop&w=1200&q=80', // Ocean Drive, Miami, neon night
-  ],
-  release: [
-    'https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&w=1200&q=80', // Mustang, front-on
-    'https://images.unsplash.com/photo-1444723121867-7a241cacace9?auto=format&fit=crop&w=1200&q=80', // LA night skyline
     'https://images.unsplash.com/photo-1652112428671-fceb3e666710?auto=format&fit=crop&w=1200&q=80', // Miami neon skyline, night
   ],
+  vehicles: [
+    'https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&w=1200&q=80', // Mustang, front-on
+    'https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&w=1200&q=80', // sports car, road
+    'https://images.unsplash.com/photo-1675430428387-376cabac44dc?auto=format&fit=crop&w=1200&q=80', // police car, night motion blur
+  ],
+  weapons: [
+    // Real firearm photography is avoided deliberately (ad-network brand
+    // safety) — action/law-enforcement mood images stand in instead.
+    'https://images.unsplash.com/photo-1675430428387-376cabac44dc?auto=format&fit=crop&w=1200&q=80', // police car, night motion blur
+    'https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&w=1200&q=80', // sports car, road
+  ],
+  rockstar_history: [
+    'https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=1200&q=80', // retro consoles + Game Boy, neon-lit
+    'https://images.unsplash.com/photo-1636070759654-5c93bbca2862?auto=format&fit=crop&w=1200&q=80', // neon arcade room
+    'https://images.unsplash.com/photo-1550777006-9ee6c430227d?auto=format&fit=crop&w=1200&q=80', // vintage typewriter
+  ],
+  community: [
+    'https://images.unsplash.com/photo-1636070759654-5c93bbca2862?auto=format&fit=crop&w=1200&q=80', // neon arcade room
+    'https://images.unsplash.com/photo-1610561212775-b191f21b6998?auto=format&fit=crop&w=1200&q=80', // neon-lit game controller
+    'https://images.unsplash.com/photo-1755436613066-066d20f6445a?auto=format&fit=crop&w=1200&q=80', // gaming desk setup
+  ],
+  guides: [
+    'https://images.unsplash.com/photo-1755436613066-066d20f6445a?auto=format&fit=crop&w=1200&q=80', // gaming desk setup
+    'https://images.unsplash.com/photo-1610561212775-b191f21b6998?auto=format&fit=crop&w=1200&q=80', // neon-lit game controller
+    'https://images.unsplash.com/photo-1555066931-bf19f8fd1085?auto=format&fit=crop&w=1200&q=80', // code on laptop screen
+  ],
+  easter_eggs: [
+    'https://images.unsplash.com/photo-1636070759654-5c93bbca2862?auto=format&fit=crop&w=1200&q=80', // neon arcade room
+    'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=1200&q=80', // green code rain
+    'https://images.unsplash.com/photo-1610561212775-b191f21b6998?auto=format&fit=crop&w=1200&q=80', // neon-lit game controller
+  ],
+  opinion: [
+    'https://images.unsplash.com/photo-1550777006-9ee6c430227d?auto=format&fit=crop&w=1200&q=80', // vintage typewriter
+    'https://images.unsplash.com/photo-1767474365536-ef81bfa24c8a?auto=format&fit=crop&w=1200&q=80', // vintage microphone
+    'https://images.unsplash.com/photo-1759927779154-f2d34c48fc52?auto=format&fit=crop&w=1200&q=80', // silhouette in dark alley
+  ],
+  // Catch-all only for unrecognized/legacy category strings.
   other: [
     'https://images.unsplash.com/photo-1503891450247-ee5f8ec46dc3?auto=format&fit=crop&w=1200&q=80', // LA palm trees at sunset
     'https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&w=1200&q=80', // sports car, road
@@ -64,19 +112,10 @@ const POOL: Record<string, string[]> = {
   ],
 };
 
-// Maps the pipeline's content-category taxonomy onto the (smaller) set of
-// visually-themed pool buckets above — several categories share a look.
-const CATEGORY_TO_POOL: Record<string, string> = {
-  official_news: 'news', rumors: 'leaks', theories: 'leaks',
-  gameplay_analysis: 'gameplay', locations: 'map', vehicles: 'gameplay',
-  weapons: 'gameplay', rockstar_history: 'news', community: 'news',
-  easter_eggs: 'leaks', opinion: 'other',
-};
-
 let _idx = 0;
 function poolImage(cat: string, avoid: string[] = []): FoundImage {
   const key = cat?.toLowerCase();
-  const pool = POOL[key] ?? POOL[CATEGORY_TO_POOL[key]] ?? POOL.other;
+  const pool = POOL[key] ?? POOL.other;
   // Prefer an image not used by recent articles; fall back to rotation.
   for (let i = 0; i < pool.length; i++) {
     const candidate = pool[(_idx + i) % pool.length];
@@ -88,6 +127,16 @@ function poolImage(cat: string, avoid: string[] = []): FoundImage {
   const url = pool[_idx % pool.length];
   _idx++;
   return { url, alt: `GTA ${cat}` };
+}
+
+/**
+ * Last-resort cover image when every scoring candidate fails outright (e.g.
+ * network down) — reuses this same hand-verified pool rather than a second,
+ * independently-curated list (that duplication is exactly how three bad/dead
+ * images slipped into publisher.ts's old FALLBACK_IMAGES undetected).
+ */
+export function getRandomPoolImage(category: string): string {
+  return poolImage(category).url;
 }
 
 // ── Step 0: Pull the real editorial image straight off a cited source page ─
