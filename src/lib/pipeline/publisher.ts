@@ -424,8 +424,13 @@ export async function publishPipelineResults(
 
         // One tweet per published story, not per locale — prefer English
         // for the widest audience, fall back to whichever locale published.
+        // Curated stock-pool images are hand-verified safe (see image-finder.ts);
+        // a Wikipedia/source-article pick that scored very low is more likely a
+        // wrong match (e.g. wrong Wikipedia term) than a generic-but-fine photo,
+        // so only those need a score floor before going out publicly.
+        const coverSafeForSocial = !!winner && (winner.sourceType === 'stock_pool' || winner.score >= 20);
         const tweetLocale = (titleByLocale.en ? 'en' : Object.keys(titleByLocale)[0]) as Locale | undefined;
-        if (tweetLocale) {
+        if (tweetLocale && coverSafeForSocial) {
           await postArticleToX({
             title: titleByLocale[tweetLocale],
             gameKey,

@@ -15,49 +15,52 @@ function isBlocked(url: string): boolean {
 export interface FoundImage { url: string; alt: string }
 
 // ── GTA Vice City themed fallback pool (hotlink-friendly Unsplash) ─────────
+// Every entry below was individually downloaded and visually verified (not
+// picked by filename/keyword guessing) after a real irrelevant image — a
+// person mowing a lawn, filed under "news" — got published and tweeted out
+// publicly. Two entries were also dead links (404) despite scoring "quality"
+// points in image-relevance.ts. Never add an entry here without opening the
+// actual image first.
 const POOL: Record<string, string[]> = {
   gameplay: [
-    'https://images.unsplash.com/photo-1533929736458-ca588d08c8be?auto=format&fit=crop&w=1200&q=80',
-    'https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&w=1200&q=80',
-    'https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&w=1200&q=80',
-    'https://images.unsplash.com/photo-1503892236801-a2c0698b5d0e?auto=format&fit=crop&w=1200&q=80',
-    'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=1200&q=80',
-    'https://images.unsplash.com/photo-1574879948818-cbe09139cb41?auto=format&fit=crop&w=1200&q=80',
+    'https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&w=1200&q=80', // Mustang, front-on
+    'https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&w=1200&q=80', // sports car, road
+    'https://images.unsplash.com/photo-1675430428387-376cabac44dc?auto=format&fit=crop&w=1200&q=80', // police car, night motion blur
+    'https://images.unsplash.com/photo-1636070759654-5c93bbca2862?auto=format&fit=crop&w=1200&q=80', // neon arcade room
+    'https://images.unsplash.com/photo-1610561212775-b191f21b6998?auto=format&fit=crop&w=1200&q=80', // neon-lit game controller
   ],
   news: [
-    'https://images.unsplash.com/photo-1503891450247-ee5f8ec46dc3?auto=format&fit=crop&w=1200&q=80',
-    'https://images.unsplash.com/photo-1605117882932-f9e32b03fea9?auto=format&fit=crop&w=1200&q=80',
-    'https://images.unsplash.com/photo-1533929736458-ca588d08c8be?auto=format&fit=crop&w=1200&q=80',
-    'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=1200&q=80',
-    'https://images.unsplash.com/photo-1444723121867-7a241cacace9?auto=format&fit=crop&w=1200&q=80',
-    'https://images.unsplash.com/photo-1514890547357-a9ee288728e0?auto=format&fit=crop&w=1200&q=80',
+    'https://images.unsplash.com/photo-1503891450247-ee5f8ec46dc3?auto=format&fit=crop&w=1200&q=80', // LA palm trees at sunset
+    'https://images.unsplash.com/photo-1652112428671-fceb3e666710?auto=format&fit=crop&w=1200&q=80', // Miami neon skyline, night
+    'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=1200&q=80', // city skyline, dusk
+    'https://images.unsplash.com/photo-1444723121867-7a241cacace9?auto=format&fit=crop&w=1200&q=80', // LA night skyline
+    'https://images.unsplash.com/photo-1616824342645-8089e24058be?auto=format&fit=crop&w=1200&q=80', // "Miami Vice" neon sign
   ],
   leaks: [
-    'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=1200&q=80',
-    'https://images.unsplash.com/photo-1563013544-824ae1b704d3?auto=format&fit=crop&w=1200&q=80',
-    'https://images.unsplash.com/photo-1555066931-bf19f8fd1085?auto=format&fit=crop&w=1200&q=80',
-    'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1200&q=80',
+    'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=1200&q=80', // green code rain
+    'https://images.unsplash.com/photo-1555066931-bf19f8fd1085?auto=format&fit=crop&w=1200&q=80', // code on laptop screen
+    'https://images.unsplash.com/photo-1675430428387-376cabac44dc?auto=format&fit=crop&w=1200&q=80', // police car, night motion blur
   ],
   characters: [
-    'https://images.unsplash.com/photo-1514890547357-a9ee288728e0?auto=format&fit=crop&w=1200&q=80',
-    'https://images.unsplash.com/photo-1503891450247-ee5f8ec46dc3?auto=format&fit=crop&w=1200&q=80',
-    'https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&w=1200&q=80',
+    'https://images.unsplash.com/photo-1503891450247-ee5f8ec46dc3?auto=format&fit=crop&w=1200&q=80', // LA palm trees at sunset
+    'https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&w=1200&q=80', // Mustang, front-on
+    'https://images.unsplash.com/photo-1616824342645-8089e24058be?auto=format&fit=crop&w=1200&q=80', // "Miami Vice" neon sign
   ],
   map: [
-    'https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=1200&q=80',
-    'https://images.unsplash.com/photo-1480714378408-67cf0d13bc1b?auto=format&fit=crop&w=1200&q=80',
-    'https://images.unsplash.com/photo-1605117882932-f9e32b03fea9?auto=format&fit=crop&w=1200&q=80',
+    'https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=1200&q=80', // city street, cars, dusk
+    'https://images.unsplash.com/photo-1480714378408-67cf0d13bc1b?auto=format&fit=crop&w=1200&q=80', // NYC skyline, sunrise
+    'https://images.unsplash.com/photo-1562884972-ea1e4ae7e848?auto=format&fit=crop&w=1200&q=80', // Ocean Drive, Miami, neon night
   ],
   release: [
-    'https://images.unsplash.com/photo-1533929736458-ca588d08c8be?auto=format&fit=crop&w=1200&q=80',
-    'https://images.unsplash.com/photo-1514890547357-a9ee288728e0?auto=format&fit=crop&w=1200&q=80',
-    'https://images.unsplash.com/photo-1444723121867-7a241cacace9?auto=format&fit=crop&w=1200&q=80',
+    'https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&w=1200&q=80', // Mustang, front-on
+    'https://images.unsplash.com/photo-1444723121867-7a241cacace9?auto=format&fit=crop&w=1200&q=80', // LA night skyline
+    'https://images.unsplash.com/photo-1652112428671-fceb3e666710?auto=format&fit=crop&w=1200&q=80', // Miami neon skyline, night
   ],
   other: [
-    'https://images.unsplash.com/photo-1503891450247-ee5f8ec46dc3?auto=format&fit=crop&w=1200&q=80',
-    'https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&w=1200&q=80',
-    'https://images.unsplash.com/photo-1533929736458-ca588d08c8be?auto=format&fit=crop&w=1200&q=80',
-    'https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&w=1200&q=80',
+    'https://images.unsplash.com/photo-1503891450247-ee5f8ec46dc3?auto=format&fit=crop&w=1200&q=80', // LA palm trees at sunset
+    'https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&w=1200&q=80', // sports car, road
+    'https://images.unsplash.com/photo-1636070759654-5c93bbca2862?auto=format&fit=crop&w=1200&q=80', // neon arcade room
+    'https://images.unsplash.com/photo-1610561212775-b191f21b6998?auto=format&fit=crop&w=1200&q=80', // neon-lit game controller
   ],
 };
 
