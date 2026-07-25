@@ -1,6 +1,7 @@
 import { createAdminClient } from '../supabase/admin';
 import { findCoverImageCandidates, fetchSourceOgImages, getRandomPoolImage } from '../image-finder';
 import { scoreImageCandidate, type ImageCandidate, type ScoredImage } from './image-relevance';
+import { generateAICoverImage } from './ai-cover';
 import { createAutoDiscussionThread, createAutoPoll } from './auto-discussion';
 import { postArticleToX } from '../social/x-post';
 import type { PipelineArticle, PipelineOutput } from './schema';
@@ -207,70 +208,88 @@ export async function publishPipelineResults(
       }
 
       // ── Cover image: resolved once per story so all locales share it.
-      // Collect every candidate (pipeline's own suggestion + Wikipedia +
-      // stock pool), score each for topic/entity/novelty/quality relevance,
-      // and only publish the winner — never accept an image just because a
-      // slot needs filling. Publish threshold matches the >=85 spec; below
-      // that we log low-confidence but still proceed with the best
-      // available rather than blocking the story indefinitely.
+      // First choice: an AI-generated image tailored to this exact headline
+      // (Gemini 2.5 Flash Image) — genuinely story-specific rather than a
+      // topically-adjacent stock photo. Falls back to the existing
+      // candidate-collection-and-scoring pipeline (pipeline suggestion +
+      // source og:image + Wikipedia + curated stock pool) if generation
+      // fails for any reason (no API key, quota, network).
       const lead = articleGroup[0];
       const bodyText = lead.body_html.replace(/<[^>]+>/g, ' ').slice(0, 800);
 
-      const candidates: ImageCandidate[] = [];
-      if (lead.cover_image_url && !recentCovers.includes(lead.cover_image_url) && (await isImageReachable(lead.cover_image_url))) {
-        candidates.push({
-          url: lead.cover_image_url,
-          title: lead.cover_alt || lead.title,
-          sourceType: 'pipeline_suggested',
-          sourceDomain: safeHostname(lead.cover_image_url),
-        });
-      }
-      // Real editorial images cited by the story itself (e.g. Rockstar Newswire's
-      // own og:image) — tried before Wikipedia guesses/stock pool since they're
-      // the actual image the article is about, not just topically adjacent.
-      // Bare homepage citations ("https://www.ign.com") carry no specific
-      // article to pull an og:image from — skip them rather than fetching
-      // the site's generic logo/banner as a "cover image".
-      const sourceUrls = lead.sources
-        .map(s => s.source_url)
-        .filter(Boolean)
-        .filter(u => { try { return new URL(u).pathname.replace(/\/$/, '').length > 1; } catch { return false; } });
-      const ogFound = await fetchSourceOgImages(sourceUrls);
-      for (const og of ogFound) {
-        if (!recentCovers.includes(og.url)) {
-          candidates.push({ url: og.url, title: og.alt || lead.title, sourceType: og.sourceType, sourceDomain: og.sourceDomain });
-        }
-      }
-
-      const found = await findCoverImageCandidates(lead.title, lead.category, lead.tags, bodyText, recentCovers);
-      for (const f of found) {
-        candidates.push({ url: f.url, title: f.alt || lead.title, sourceType: f.sourceType, sourceDomain: f.sourceDomain });
-      }
-
-      const scored: ScoredImage[] = [];
-      for (const c of candidates) {
-        try {
-          scored.push(await scoreImageCandidate(c, bodyText, lead.tags, recentImageHashes));
-        } catch (err) {
-          console.warn(`[Publisher] Image scoring failed for ${c.url}:`, err instanceof Error ? err.message : err);
-        }
-      }
-      scored.sort((a, b) => b.score - a.score);
-      const winner = scored[0];
-
       let coverUrl: string;
       let coverAlt: string | undefined;
-      if (winner) {
-        coverUrl = winner.url;
-        coverAlt = winner.title;
-        if (winner.score < 85) {
-          console.warn(`[Publisher] Best cover image scored ${winner.score}/100 (below 85 target) for "${lead.title}" — publishing anyway rather than blocking.`);
-        }
+      let winner: ScoredImage | undefined;
+      let coverSource: 'ai_generated' | 'scored' | 'pool_fallback';
+      const scored: ScoredImage[] = [];
+
+      const aiCover = await generateAICoverImage({
+        title: lead.title,
+        summary: lead.summary,
+        category: lead.category,
+        gameKey,
+      });
+
+      if (aiCover) {
+        coverUrl = aiCover.url;
+        coverAlt = aiCover.alt;
+        coverSource = 'ai_generated';
       } else {
-        // Every candidate failed to score (network issues) — last-resort pool fallback.
-        const poolFallback = await findCoverImageCandidates(lead.title, lead.category, lead.tags, bodyText, recentCovers);
-        coverUrl = poolFallback[poolFallback.length - 1]?.url ?? getRandomPoolImage(lead.category);
-        coverAlt = `${gameKey.toUpperCase()} ${lead.category}`;
+        const candidates: ImageCandidate[] = [];
+        if (lead.cover_image_url && !recentCovers.includes(lead.cover_image_url) && (await isImageReachable(lead.cover_image_url))) {
+          candidates.push({
+            url: lead.cover_image_url,
+            title: lead.cover_alt || lead.title,
+            sourceType: 'pipeline_suggested',
+            sourceDomain: safeHostname(lead.cover_image_url),
+          });
+        }
+        // Real editorial images cited by the story itself (e.g. Rockstar Newswire's
+        // own og:image) — tried before Wikipedia guesses/stock pool since they're
+        // the actual image the article is about, not just topically adjacent.
+        // Bare homepage citations ("https://www.ign.com") carry no specific
+        // article to pull an og:image from — skip them rather than fetching
+        // the site's generic logo/banner as a "cover image".
+        const sourceUrls = lead.sources
+          .map(s => s.source_url)
+          .filter(Boolean)
+          .filter(u => { try { return new URL(u).pathname.replace(/\/$/, '').length > 1; } catch { return false; } });
+        const ogFound = await fetchSourceOgImages(sourceUrls);
+        for (const og of ogFound) {
+          if (!recentCovers.includes(og.url)) {
+            candidates.push({ url: og.url, title: og.alt || lead.title, sourceType: og.sourceType, sourceDomain: og.sourceDomain });
+          }
+        }
+
+        const found = await findCoverImageCandidates(lead.title, lead.category, lead.tags, bodyText, recentCovers);
+        for (const f of found) {
+          candidates.push({ url: f.url, title: f.alt || lead.title, sourceType: f.sourceType, sourceDomain: f.sourceDomain });
+        }
+
+        for (const c of candidates) {
+          try {
+            scored.push(await scoreImageCandidate(c, bodyText, lead.tags, recentImageHashes));
+          } catch (err) {
+            console.warn(`[Publisher] Image scoring failed for ${c.url}:`, err instanceof Error ? err.message : err);
+          }
+        }
+        scored.sort((a, b) => b.score - a.score);
+        winner = scored[0];
+
+        if (winner) {
+          coverUrl = winner.url;
+          coverAlt = winner.title;
+          coverSource = 'scored';
+          if (winner.score < 85) {
+            console.warn(`[Publisher] Best cover image scored ${winner.score}/100 (below 85 target) for "${lead.title}" — publishing anyway rather than blocking.`);
+          }
+        } else {
+          // Every candidate failed to score (network issues) — last-resort pool fallback.
+          const poolFallback = await findCoverImageCandidates(lead.title, lead.category, lead.tags, bodyText, recentCovers);
+          coverUrl = poolFallback[poolFallback.length - 1]?.url ?? getRandomPoolImage(lead.category);
+          coverAlt = `${gameKey.toUpperCase()} ${lead.category}`;
+          coverSource = 'pool_fallback';
+        }
       }
       recentCovers.push(coverUrl);
       if (winner) recentImageHashes.add(winner.contentHash);
@@ -349,22 +368,36 @@ export async function publishPipelineResults(
         // Image audit trail: attach every scored candidate to the first
         // successfully-inserted row of the group — all locale variants
         // share the same cover image, so one set of audit rows is enough.
-        if (!imagesAudited && inserted && !article.is_guide && scored.length > 0) {
+        if (!imagesAudited && inserted && !article.is_guide) {
           imagesAudited = true;
-          await sb.from('content_images').insert(
-            scored.map(s => ({
+          if (coverSource === 'ai_generated') {
+            await sb.from('content_images').insert({
               article_id: inserted.id,
-              url: s.url,
-              alt_text: s.title,
-              source: s.sourceType,
-              source_type: s.sourceType,
+              url: coverUrl,
+              alt_text: coverAlt,
+              source: 'ai_generated',
+              source_type: 'ai_generated',
               keywords: article.tags,
-              description: s.title,
-              content_hash: s.contentHash || null,
-              relevance_score: s.score,
-              status: s.url === coverUrl ? 'selected' : 'rejected',
-            })),
-          );
+              description: coverAlt,
+              relevance_score: 100,
+              status: 'selected',
+            });
+          } else if (scored.length > 0) {
+            await sb.from('content_images').insert(
+              scored.map(s => ({
+                article_id: inserted.id,
+                url: s.url,
+                alt_text: s.title,
+                source: s.sourceType,
+                source_type: s.sourceType,
+                keywords: article.tags,
+                description: s.title,
+                content_hash: s.contentHash || null,
+                relevance_score: s.score,
+                status: s.url === coverUrl ? 'selected' : 'rejected',
+              })),
+            );
+          }
         }
 
         if (autoPublish) autoPublished++;
@@ -406,7 +439,8 @@ export async function publishPipelineResults(
         // a Wikipedia/source-article pick that scored very low is more likely a
         // wrong match (e.g. wrong Wikipedia term) than a generic-but-fine photo,
         // so only those need a score floor before going out publicly.
-        const coverSafeForSocial = !!winner && (winner.sourceType === 'stock_pool' || winner.score >= 20);
+        const coverSafeForSocial = coverSource === 'ai_generated' || coverSource === 'pool_fallback'
+          || (!!winner && (winner.sourceType === 'stock_pool' || winner.score >= 20));
         const tweetLocale = (titleByLocale.en ? 'en' : Object.keys(titleByLocale)[0]) as Locale | undefined;
         if (tweetLocale && coverSafeForSocial) {
           await postArticleToX({
