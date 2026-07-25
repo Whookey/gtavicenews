@@ -25,7 +25,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: `${t('title')} | GTAViceNews`,
     description: t('subtitle'),
-    alternates: { canonical: `${SITE_URL}/${locale}/forum` },
+    alternates: {
+      canonical: `${SITE_URL}/${locale}/${forumPath(locale as Locale)}`,
+      languages: Object.fromEntries(
+        routing.locales.map(l => [l, `${SITE_URL}/${l}/${forumPath(l as Locale)}`])
+      ),
+    },
   };
 }
 

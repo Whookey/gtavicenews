@@ -5,6 +5,7 @@ import { routing } from '@/i18n/routing';
 import { getTheories, getFeaturedTheories, getTopTheorists } from '@/lib/theories';
 import { getCurrentUser } from '@/lib/auth';
 import { SITE_URL } from '@/lib/seo';
+import { theoriesPath } from '@/lib/paths';
 import TheoryCard from '@/components/theory/TheoryCard';
 import MiamiPageBanner from '@/components/ui/MiamiPageBanner';
 import { getRankName } from '@/types';
@@ -25,7 +26,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: t('title'),
     description: t('subtitle'),
-    alternates: { canonical: `${SITE_URL}/${locale}/theories` },
+    alternates: {
+      canonical: `${SITE_URL}/${locale}/${theoriesPath(locale as Locale)}`,
+      languages: Object.fromEntries(
+        routing.locales.map(l => [l, `${SITE_URL}/${l}/${theoriesPath(l as Locale)}`])
+      ),
+    },
   };
 }
 

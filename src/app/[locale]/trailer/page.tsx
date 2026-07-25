@@ -31,7 +31,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: titles[locale] ?? titles.en,
     description: descs[locale] ?? descs.en,
-    alternates: { canonical: `${SITE_URL}/${locale}/trailer` },
+    alternates: {
+      canonical: `${SITE_URL}/${locale}/trailer`,
+      languages: Object.fromEntries(routing.locales.map(l => [l, `${SITE_URL}/${l}/trailer`])),
+    },
   };
 }
 

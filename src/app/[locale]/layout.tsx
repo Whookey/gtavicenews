@@ -29,10 +29,12 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return {
     title: { default: t('name'), template: `%s | ${t('name')}` },
     description: t('description'),
+    // No `languages` default here on purpose: every real route sets its own
+    // correct per-locale alternates in its page-level generateMetadata (paths
+    // differ per locale, e.g. /tr/forum vs /es/foro). A blanket `/${l}` default
+    // at this layout level would falsely claim every page's translation is
+    // that locale's homepage, which previously happened here — removed.
     alternates: {
-      languages: Object.fromEntries(
-        routing.locales.map(l => [l, `/${l}`])
-      ),
       types: {
         'application/rss+xml': `/${locale}/feed.xml`,
       },

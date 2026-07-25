@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { routing } from '@/i18n/routing';
 import { createClient } from '@supabase/supabase-js';
 import { SITE_URL } from '@/lib/seo';
+import { leaderboardPath } from '@/lib/paths';
 import { getRankName } from '@/types';
 import MiamiPageBanner from '@/components/ui/MiamiPageBanner';
 import type { Locale, UserProfile } from '@/types';
@@ -41,7 +42,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: titles[locale] ?? titles.en,
     description: descs[locale] ?? descs.en,
-    alternates: { canonical: `${SITE_URL}/${locale}/leaderboard` },
+    alternates: {
+      canonical: `${SITE_URL}/${locale}/${leaderboardPath(locale as Locale)}`,
+      languages: Object.fromEntries(
+        routing.locales.map(l => [l, `${SITE_URL}/${l}/${leaderboardPath(l as Locale)}`])
+      ),
+    },
   };
 }
 
