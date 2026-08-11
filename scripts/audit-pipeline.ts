@@ -13,16 +13,21 @@ const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPAB
 async function main() {
   console.log(`Now: ${new Date().toISOString()}\n`);
 
-  const { data: runs } = await sb
+  // NB: pipeline_runs timestamps its rows with started_at, not created_at —
+  // ordering by a column that doesn't exist makes PostgREST return nothing,
+  // which silently looked like "no runs at all" the first time this ran.
+  const { data: runs, error: runsErr } = await sb
     .from('pipeline_runs')
-    .select('id, game_key, status, created_at, articles_found, auto_published')
-    .order('created_at', { ascending: false })
+    .select('id, game_key, status, started_at, articles_found, auto_published, error_message')
+    .order('started_at', { ascending: false })
     .limit(12);
 
+  if (runsErr) console.error('runs query error:', runsErr.message);
   console.log('Recent pipeline runs:');
   for (const r of runs ?? []) {
-    const age = ((Date.now() - new Date(r.created_at as string).getTime()) / 86400000).toFixed(1);
-    console.log(`  ${r.created_at}  (${age}d ago)  ${r.game_key}  status=${r.status}  found=${r.articles_found} published=${r.auto_published}`);
+    const age = ((Date.now() - new Date(r.started_at as string).getTime()) / 3600000).toFixed(1);
+    console.log(`  ${r.started_at}  (${age}h ago)  ${r.game_key}  status=${r.status}  found=${r.articles_found} published=${r.auto_published}`);
+    if (r.error_message) console.log(`      error: ${String(r.error_message).slice(0, 300)}`);
   }
 
   const { data: latestArticles } = await sb

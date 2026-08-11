@@ -4,7 +4,14 @@
   publish = ".next"
 
 [build.environment]
-  NODE_VERSION = "20"
+  # Node 22, not 20, on purpose: @supabase/supabase-js constructs a Realtime
+  # client that needs a global WebSocket, which Node only ships natively from
+  # 22 onward. Under Node 20 the scheduled pipeline worker threw
+  # "Node.js 20 detected without native WebSocket support" the moment it
+  # imported the pipeline — and because a background function has already
+  # returned 202 by then, that failure was invisible and the site published
+  # nothing for 17 days.
+  NODE_VERSION = "22"
   NPM_FLAGS   = "--no-audit --no-fund"
 
 # ─── Scheduled pipeline function directory ────────────────────────────────
