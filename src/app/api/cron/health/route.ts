@@ -28,6 +28,14 @@ export async function GET(req: NextRequest) {
     X_ACCESS_TOKEN_SECRET: !!process.env.X_ACCESS_TOKEN_SECRET,
   };
 
+  // Names only, never values. A boolean false above can mean "not set" or
+  // "set under a misspelled name", and those need completely different
+  // fixes — listing the names present makes a typo like X_ACCES_TOKEN or a
+  // trailing space immediately obvious instead of guessable.
+  const relatedEnvNames = Object.keys(process.env)
+    .filter(name => /^(X_|TWITTER_|RESEND_|EMAIL_)/.test(name))
+    .sort();
+
   // Import the pipeline entry point the same way the background worker does.
   // If any module in that chain fails to resolve, this is where we see it.
   let pipelineImport: { ok: boolean; error?: string };
@@ -62,6 +70,7 @@ export async function GET(req: NextRequest) {
   return NextResponse.json({
     healthy,
     env,
+    relatedEnvNames,
     pipelineImport,
     lastRun,
     hoursSinceLastRun: staleHours === null ? null : Number(staleHours.toFixed(1)),
