@@ -40,10 +40,22 @@ export async function POST(req: Request) {
   }
 
   const sb = await createClient();
-  const { error } = await sb.auth.signInWithPassword({ email, password });
+  const { data, error } = await sb.auth.signInWithPassword({ email, password });
 
   if (error) {
     return NextResponse.json({ error: GENERIC_ERROR }, { status: 401 });
+  }
+
+  // Enforce confirmation here rather than relying on the project's "Confirm
+  // email" toggle alone. Supabase happily issues a session for an unconfirmed
+  // account whenever that setting is off, so this keeps the rule true in the
+  // application regardless of how the dashboard is configured. Unlike the
+  // generic failure above, this one is specific on purpose — the account is
+  // already proven to exist by a correct password, so there is nothing left
+  // to leak, and the user needs to know a resend will help.
+  if (!data.user?.email_confirmed_at) {
+    await sb.auth.signOut();
+    return NextResponse.json({ error: 'email_not_confirmed' }, { status: 403 });
   }
 
   return NextResponse.json({ ok: true });

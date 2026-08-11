@@ -105,6 +105,8 @@ export default async function Footer({ locale }: FooterProps) {
             <h3 className="font-display text-base tracking-widest uppercase text-neon-pink mb-4">{t('footer.legal')}</h3>
             <ul className="space-y-2.5">
               {[
+                { href: `/${locale}/about`, label: t('footer.aboutUs') },
+                { href: `/${locale}/editorial-policy`, label: t('footer.editorial') },
                 { href: `/${locale}/privacy`, label: t('footer.privacy') },
                 { href: `/${locale}/terms`, label: t('footer.terms') },
                 { href: `/${locale}/contact`, label: t('footer.contact') },

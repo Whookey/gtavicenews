@@ -80,7 +80,9 @@
     "contact": "İletişim",
     "copyright": "Tüm hakları saklıdır.",
     "disclaimer": "GTA, Grand Theft Auto, Vice City ve Rockstar Games, Take-Two Interactive'in ticari markalarıdır. Bu site resmi değildir.",
-    "madeWith": "GTA topluluğu için tutkuyla yapıldı"
+    "madeWith": "GTA topluluğu için tutkuyla yapıldı",
+    "aboutUs": "Hakkımızda",
+    "editorial": "Yayın İlkeleri"
   },
   "misc": {
     "backToTop": "Yukarı Çık",
@@ -161,6 +163,60 @@
       "dmcaText": "İçeriklerinizin izinsiz kullanıldığını düşünüyorsanız DMCA bildirimi gönderebilirsiniz.",
       "disclaimer": "GTAViceNews bağımsız bir hayran sitesidir. Rockstar Games veya Take-Two Interactive ile resmi bir bağlantısı yoktur.",
       "responseTime": "Genellikle 2-3 iş günü içinde yanıt veriyoruz."
+    },
+    "about": {
+      "title": "GTAViceNews Hakkında",
+      "lastUpdated": "Son güncelleme",
+      "intro": "GTAViceNews, Grand Theft Auto VI ve genel olarak Grand Theft Auto serisini takip eden bağımsız bir hayran yayınıdır. Duyuruları izler, fragmanları kare kare analiz eder, güvenilir sızıntıları gürültüden ayırır ve topluluğa bunları tartışacak bir alan sunarız.",
+      "missionTitle": "Ne yapıyoruz",
+      "missionText": "GTA dedikodu değirmeni hızlı döner ve çıkanların çoğu yanlıştır. Amacımız \"her şeyi yayınlamak\" değil: gerçek bir kaynağa dayandırılabilen şeyleri yayınlar, ne kadar emin olduğumuzu etiketler ve bir şey doğrulanmamış spekülasyonsa bunu açıkça söyleriz. Kaynağı gösterilemeyen haberi yayınlamayız.",
+      "coverageTitle": "Neleri kapsıyoruz",
+      "coverageText": "Haberciliğimiz birkaç ana başlık etrafında şekilleniyor:",
+      "coverageBullets": [
+        "Resmî Rockstar Games duyuruları, fragmanları ve basın materyalleri",
+        "GTA VI için çıkış tarihi takibi ve erteleme analizleri",
+        "Güvenilir sızıntılar ve sektör haberleri — her zaman orijinal kaynağına atıfla",
+        "Yayınlanan görüntülerden yola çıkan harita, karakter, araç ve mekân analizleri",
+        "GTA Online güncellemeleri ve seri arşivi: GTA V, IV, San Andreas, Vice City ve III",
+        "Topluluk teorileri ile bunları destekleyen ve çürüten kanıtlar"
+      ],
+      "howTitle": "Yayın sürecimiz nasıl işliyor",
+      "howText": "Her haber birincil bir materyalden başlar: bir Rockstar paylaşımı, bir yayıncı bildirimi, bir röportaj ya da doğrulanabilir bir sektör raporu. Bunu özetler, bağlantısını verir ve neyi doğrulayıp neyi doğrulamadığına dair bağlam ekleriz. Her makale bir doğrulama etiketi taşır; böylece doğrulanmış bir haber mi yoksa kanıtlanmamış bir söylenti mi okuduğunuzu bir bakışta görürsünüz. Yöntemin tamamı Yayın İlkeleri sayfamızda belgelenmiştir.",
+      "aiTitle": "Yapay zekâ kullanımımız",
+      "aiText": "Topladığımız kaynaklardan makale taslakları oluşturmak, bunları çevirmek ve sitede gördüğünüz özgün kapak görsellerini üretmek için yapay zekâ araçlarından yararlanıyoruz. Bunu saklamıyoruz; bilmeniz gerektiğini düşünüyoruz. Taslaklar yayımlanmadan önce kaynaklarıyla karşılaştırılır, güven düzeyi düşük haberler otomatik yayımlanmak yerine insan incelemesine alınır ve hiçbir makale doğrulama etiketi olmadan yayımlanmaz. Editoryal sorumluluk araçlarda değil bizdedir — bir şey yanlışsa düzeltmek bizim işimizdir.",
+      "communityTitle": "Topluluk",
+      "communityText": "Bu sitenin büyük bir bölümünü aslında biz yazmıyoruz. Forum, teori panosu ve anketler, okuyucuların kendi analizlerini yaptığı alanlar; gördüğümüz en iyi kare kare fragman incelemelerinin bazıları herhangi bir haber masasından değil o panodan çıktı. Hesap açmak ücretsizdir ve her katkı yazarına atfedilir.",
+      "independenceTitle": "Bağımsızlık ve bağlantı beyanı",
+      "independenceText": "GTAViceNews resmî olmayan bir hayran sitesidir. Rockstar Games, Take-Two Interactive veya bunların herhangi bir iştirakiyle bağlantılı değiliz; bu şirketler tarafından desteklenmiyor, sponsor edilmiyor veya resmî olarak onaylanmıyoruz. Grand Theft Auto ve ilgili tüm markalar sahiplerinin tescilli markalarıdır. Tüm oyun görüntüleri ve marka içerikleri hak sahiplerine aittir ve haber verme ile yorum amacıyla kullanılmaktadır.",
+      "contactTitle": "İletişim ve düzeltmeler",
+      "contactText": "Bir hata mı fark ettiniz, ihbar mı göndermek istiyorsunuz ya da telif konusunda bir talebiniz mi var? İletişim sayfasını kullanın — düzeltmeler hızla yapılır ve makale üzerinde belirtilir. Hepsine yanıt veremesek de gelen her mesajı okuyoruz."
+    },
+    "editorial": {
+      "title": "Yayın İlkeleri",
+      "lastUpdated": "Son güncelleme",
+      "intro": "Bu sayfa GTAViceNews'in neyi yayımlayacağına nasıl karar verdiğini, güvenilirliği nasıl etiketlediğini, yapay zekâ araçlarını nasıl kullandığını ve hatalarla nasıl başa çıktığını anlatır. Gerçekte yaptıklarımızla karşılaştırılabilsin diye yazılmıştır — yayınlarımız burada anlatılanla örtüşmüyorsa bize bildirin.",
+      "sourcingTitle": "Kaynak kullanma ilkelerimiz",
+      "sourcingText": "İzi sürülebilir bir kaynağı olmayan haber yayımlanmaz. Öncelik birincil materyaldedir: Rockstar Games duyuruları, Take-Two yatırımcı bildirimleri ve finansal sunumları, resmî fragmanlar ve kayıt altına alınmış röportajlar. İkinci elden haberler, haberi ilk veren yayın organına atıfla verilir; asla \"iddialara göre\" diyerek kaynağı silikleştirilmez. Bir iddia anonim bir sızdırıcıdan geliyorsa bunu açıkça yazar, sızdırıcıyı veya hesabı belirtir ve geçmiş isabet oranına değiniriz. Kendi haberciliği olmayan derleme paylaşımlar kaynak sayılmaz.",
+      "labelsTitle": "Doğrulama etiketleri",
+      "labelsText": "Her makale dört etiketten birini taşır ve bu etiket makalenin üzerinde görünür; böylece güvenilirlik bilgisi haberle birlikte yol alır:",
+      "labelsBullets": [
+        "Resmî — doğrudan Rockstar Games, Take-Two Interactive veya resmî kanallarca doğrulanmış.",
+        "Güvenilir kaynak — köklü bir yayın organı ya da geçmişi doğrulanabilir bir sektör ismi tarafından aktarılmış.",
+        "Söylenti — kaynağı belirlenebilir biçimde dolaşımda, ancak teyit edilmemiş. Temkinli yaklaşın.",
+        "Spekülasyon — analiz, tahmin veya topluluk teorisi. Oyun hakkında olgusal bir iddia değildir."
+      ],
+      "aiTitle": "Yapay zekâ kullanımı ve insan denetimi",
+      "aiText": "Araştırma adımımızın topladığı kaynaklardan makale taslakları çıkarmak, bunları İngilizce, Türkçe, İspanyolca ve Almancaya çevirmek ve özgün kapak görselleri üretmek için yapay zekâ araçları kullanıyoruz. Bunu gizlemek yerine açıkça beyan ediyoruz. Üretilen taslaklar yayımlanmadan önce atıf verdikleri kaynaklarla karşılaştırılır; otomatik güven kontrolü eşiğimizin altında kalırsa haber yayına girmek yerine insan kararı için inceleme kuyruğunda bekletilir. Neyin doğru olduğuna yapay zekâ karar vermez — yukarıdaki kaynak ve etiketleme kuralları her makale için geçerlidir ve bu kuralları karşılamayan bir haber, araç ne kadar emin olursa olsun yayımlanmaz.",
+      "imagesTitle": "Görseller ve kapak çalışmaları",
+      "imagesText": "Makalelerimizdeki kapak görselleri, serinin atmosferine uygun biçimde üretilmiş özgün yapay zekâ çalışmalarıdır; sızdırılmış materyal diye sunulan ekran görüntüleri değildir. Üretilmiş görselleri gerçek oyun içi görüntü gibi göstermeyiz ve uydurma \"sızıntı ekran görüntülerini\" illüstrasyon olarak kullanmayız. Kullanıldığında gerçek resmî ekran görüntüleri ve basın materyalleri hak sahiplerine ait kalır; haber verme ve yorum amacıyla kullanılır.",
+      "correctionsTitle": "Düzeltmeler",
+      "correctionsText": "Zaman zaman hata yaparız ve sağlam görünen söylentiler doğru çıkmaz. Yayımlanmış bir makale esaslı biçimde yanlışsa, sessizce silmek yerine makalenin kendisini düzeltir ve neyin değiştiğini belirtiriz. Haberini yaptığımız bir söylenti sonradan çürütülürse, eskimiş iddiayı dizinde bırakmak yerine haberi güncelleriz. Düzeltme talepleri iletişim sayfasından iletilebilir.",
+      "adsTitle": "Reklam ve bağımsızlık",
+      "adsText": "Bu site görüntülü reklamlarla finanse edilmektedir. Reklam verenlerin neyi nasıl haberleştirdiğimize hiçbir müdahalesi yoktur ve hiçbir reklam veren bir makaleyi yayından önce görmez. Reklamlar editoryal içerikten görsel olarak ayrıştırılmıştır. İleride sponsorlu veya ortaklık bağlantılı içerik yayımlarsak, bu yalnızca burada değil makalenin kendisinde de açıkça belirtilecektir.",
+      "moderationTitle": "Topluluk içeriği ve moderasyon",
+      "moderationText": "Forum gönderileri, teoriler ve yorumlar okuyucular tarafından yazılır ve bizim değil onların görüşlerini yansıtır. Bunlar tarafımızca doğrulanmaz ve yukarıdaki doğrulama etiketleri kapsamında değildir. Yasa dışı, taciz içeren, spam olan ya da uydurma materyali gerçek sızıntı gibi sunan içerikleri kaldırırız. Tekrarlayan ihlallerde gönderi yetkisi kaldırılır. Her gönderide bildirim araçları mevcuttur.",
+      "contactTitle": "İletişim",
+      "contactText": "Editoryal sorular, düzeltmeler, ihbarlar ve telif talepleri iletişim sayfamız üzerinden iletilir. Önceliğimiz düzeltme taleplerine ve hak ihlali bildirimlerine yanıt vermektir."
     }
   },
   "article": {
@@ -174,7 +230,9 @@
     "backToNews": "Haberlere Dön",
     "backToGuides": "Rehberlere Dön",
     "tableOfContents": "İçindekiler",
-    "sources": "Kaynaklar"
+    "sources": "Kaynaklar",
+    "aiDisclosure": "Bu makale, yukarıda listelenen kaynaklardan yapay zekâ desteğiyle hazırlanmış ve yayımlanmadan önce bu kaynaklarla karşılaştırılmıştır. Doğrulama etiketleri ve düzeltme sürecimiz ayrıntılı olarak",
+    "aiDisclosureLink": "Yayın İlkeleri sayfamızda"
   },
   "forum": {
     "title": "Topluluk Forumu",
@@ -411,6 +469,16 @@
     "usernameTaken": "Bu kullanıcı adı zaten alınmış",
     "usernameTooLong": "Kullanıcı adı en fazla 24 karakter olmalı",
     "usernameTooShort": "Kullanıcı adı en az 3 karakter olmalı",
-    "welcomeBack": "Vice City'e Tekrar Hoş Geldin"
+    "welcomeBack": "Vice City'e Tekrar Hoş Geldin",
+    "checkEmail": "E-postanı kontrol et",
+    "checkEmailBody": "Doğrulama bağlantısını şu adrese gönderdik:",
+    "checkSpam": "Bir dakika içinde gelmediyse spam klasörünü kontrol et.",
+    "resendEmail": "Doğrulama e-postasını tekrar gönder",
+    "resendSent": "E-posta gönderildi ✓",
+    "emailNotConfirmed": "E-posta adresin henüz doğrulanmadı. Giriş yapmak için doğrula.",
+    "rateLimited": "Çok fazla deneme yapıldı. Lütfen daha sonra tekrar dene.",
+    "emailFailed": "E-posta gönderilemedi. Lütfen birazdan tekrar dene.",
+    "linkExpired": "Bu bağlantının süresi dolmuş veya daha önce kullanılmış. Aşağıdan yenisini iste.",
+    "linkInvalid": "Bu bağlantı geçerli değil. Aşağıdan yenisini iste."
   }
 }

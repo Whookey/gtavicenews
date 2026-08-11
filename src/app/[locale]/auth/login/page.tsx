@@ -8,7 +8,7 @@ import type { Locale } from '@/types';
 
 interface Props {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ redirectTo?: string }>;
+  searchParams: Promise<{ redirectTo?: string; error?: string }>;
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function LoginPage({ params, searchParams }: Props) {
   const { locale } = await params;
-  const { redirectTo } = await searchParams;
+  const { redirectTo, error } = await searchParams;
 
   if (!routing.locales.includes(locale as Locale)) redirect('/en/auth/login');
 
@@ -44,6 +44,15 @@ export default async function LoginPage({ params, searchParams }: Props) {
             </h1>
             <p className="text-ink-muted text-sm">{t('signInSubtitle')}</p>
           </div>
+
+          {/* Set by /[locale]/auth/callback when a mailed link can't be
+              redeemed — usually expired or already used. Without this the
+              user is bounced here with no explanation at all. */}
+          {(error === 'expired_link' || error === 'invalid_link') && (
+            <div className="mb-5 rounded-xl bg-amber-500/10 border border-amber-500/30 px-4 py-3 text-amber-300 text-sm">
+              {error === 'expired_link' ? t('linkExpired') : t('linkInvalid')}
+            </div>
+          )}
 
           <AuthForm mode="login" locale={locale as Locale} redirectTo={redirectTo} />
         </div>

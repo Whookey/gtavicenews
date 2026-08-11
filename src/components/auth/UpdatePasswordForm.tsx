@@ -18,8 +18,10 @@ export default function UpdatePasswordForm({ locale }: { locale: Locale }) {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  // null = still checking. Supabase's client picks the recovery token out of
-  // the URL fragment and establishes a session before we can update the user.
+  // null = still checking. /[locale]/auth/callback redeems the recovery token
+  // and writes the session cookies before redirecting here, so the browser
+  // client reads an established session straight out of those cookies. The
+  // listener stays as a safety net for a session that settles a tick late.
   const [ready, setReady] = useState<boolean | null>(null);
 
   useEffect(() => {

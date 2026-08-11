@@ -36,6 +36,7 @@
     "remark": "^15.0.1",
     "remark-gfm": "^4.0.1",
     "remark-html": "^16.0.1",
+    "resend": "^6.19.0",
     "tailwind-merge": "^2.5.2",
     "twitter-api-v2": "^1.29.0",
     "ws": "^8.21.3",

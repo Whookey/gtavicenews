@@ -4,6 +4,7 @@ import { routing } from '@/i18n/routing';
 import { getForumCategories, getThreadsByCategory, getAllThreads } from '@/lib/forum';
 import { forumPath } from '@/lib/paths';
 import { SITE_URL } from '@/lib/seo';
+import { sectionRobots } from '@/lib/section-index';
 import ThreadCard from '@/components/forum/ThreadCard';
 import AuthAwareCTA from '@/components/auth/AuthAwareCTA';
 import MiamiPageBanner from '@/components/ui/MiamiPageBanner';
@@ -31,6 +32,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         routing.locales.map(l => [l, `${SITE_URL}/${l}/${forumPath(l as Locale)}`])
       ),
     },
+    // See the note in guides/page.tsx — deindexed while empty in this locale.
+    robots: await sectionRobots('forum', locale as Locale),
   };
 }
 

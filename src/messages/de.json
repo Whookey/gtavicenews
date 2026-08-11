@@ -80,7 +80,9 @@
     "contact": "Kontakt",
     "copyright": "Alle Rechte vorbehalten.",
     "disclaimer": "GTA, Grand Theft Auto, Vice City und Rockstar Games sind Marken von Take-Two Interactive. Diese Seite ist nicht offiziell.",
-    "madeWith": "Mit Leidenschaft für die GTA-Community gemacht"
+    "madeWith": "Mit Leidenschaft für die GTA-Community gemacht",
+    "aboutUs": "Über uns",
+    "editorial": "Redaktionelle Richtlinien"
   },
   "misc": {
     "backToTop": "Nach Oben",
@@ -161,6 +163,60 @@
       "dmcaText": "Wenn du glaubst, dass deine Inhalte ohne Erlaubnis verwendet werden, kannst du eine DMCA-Meldung einreichen.",
       "disclaimer": "GTAViceNews ist eine unabhängige Fan-Seite. Es besteht keine offizielle Verbindung zu Rockstar Games oder Take-Two Interactive.",
       "responseTime": "Wir antworten in der Regel innerhalb von 2-3 Werktagen."
+    },
+    "about": {
+      "title": "Über GTAViceNews",
+      "lastUpdated": "Zuletzt aktualisiert",
+      "intro": "GTAViceNews ist eine unabhängige Fan-Publikation über Grand Theft Auto VI und die gesamte Grand-Theft-Auto-Reihe. Wir verfolgen Ankündigungen, analysieren Trailer Bild für Bild, trennen glaubwürdige Leaks vom Rauschen und geben der Community einen Ort, um darüber zu streiten.",
+      "missionTitle": "Was wir tun",
+      "missionText": "Die GTA-Gerüchteküche ist schnell, und das meiste davon ist falsch. Unser Anspruch ist enger als \"alles posten\": Wir veröffentlichen, was sich auf eine echte Quelle zurückführen lässt, kennzeichnen, wie sicher wir uns sind, und sagen deutlich, wenn etwas unbestätigte Spekulation ist. Was sich nicht belegen lässt, erscheint bei uns nicht.",
+      "coverageTitle": "Worüber wir berichten",
+      "coverageText": "Unsere Berichterstattung gliedert sich in einige feste Themenfelder:",
+      "coverageBullets": [
+        "Offizielle Ankündigungen, Trailer und Pressematerial von Rockstar Games",
+        "Release-Termin-Tracking und Verschiebungsanalysen zu GTA VI",
+        "Glaubwürdige Leaks und Branchenberichte — stets mit Verweis auf die Originalquelle",
+        "Analysen zu Karte, Charakteren, Fahrzeugen und Schauplätzen anhand veröffentlichten Materials",
+        "GTA-Online-Updates und der Backkatalog: GTA V, IV, San Andreas, Vice City und III",
+        "Community-Theorien samt den Belegen dafür und dagegen"
+      ],
+      "howTitle": "Wie unsere Redaktion arbeitet",
+      "howText": "Jede Meldung beginnt mit Primärmaterial — einem Rockstar-Post, einer Publisher-Mitteilung, einem Interview oder einem überprüfbaren Branchenbericht. Wir fassen zusammen, verlinken die Quelle und ordnen ein, was sie belegt und was nicht. Jeder Artikel trägt ein Verifizierungslabel, damit auf einen Blick erkennbar ist, ob es sich um bestätigte Nachrichten oder ein unbelegtes Gerücht handelt. Die vollständige Methode steht in unseren Redaktionellen Richtlinien.",
+      "aiTitle": "Unser Einsatz von KI",
+      "aiText": "Wir setzen KI-Werkzeuge ein, um Artikel aus den gesammelten Quellen zu entwerfen und zu übersetzen und um die originalen Titelbilder zu erzeugen, die du auf der Seite siehst. Das verschweigen wir nicht — wir finden, du solltest es wissen. Entwürfe werden vor der Veröffentlichung gegen ihre Quellen geprüft, Meldungen mit geringer Konfidenz gehen zur menschlichen Prüfung statt automatisch online, und kein Artikel erscheint ohne Verifizierungslabel. Die redaktionelle Verantwortung liegt bei uns, nicht beim Werkzeug: Wenn etwas falsch ist, müssen wir es korrigieren.",
+      "communityTitle": "Die Community",
+      "communityText": "Einen großen Teil dieser Seite schreiben nicht wir. Forum, Theorie-Board und Umfragen sind der Ort, an dem Leserinnen und Leser ihre eigene Analyse betreiben — einige der besten Bild-für-Bild-Trailerauswertungen, die wir gesehen haben, kamen von dort und nicht aus einer Redaktion. Konten sind kostenlos, und jeder Beitrag bleibt seiner Autorin oder seinem Autor zugeordnet.",
+      "independenceTitle": "Unabhängigkeit und Zugehörigkeit",
+      "independenceText": "GTAViceNews ist eine inoffizielle Fanseite. Wir sind weder mit Rockstar Games, Take-Two Interactive noch einer ihrer Tochterfirmen verbunden, werden von ihnen nicht unterstützt oder gesponsert und stehen in keiner offiziellen Beziehung zu ihnen. Grand Theft Auto und alle zugehörigen Marken sind Marken ihrer jeweiligen Inhaber. Alle Spiel-Screenshots und markenrechtlich geschützten Inhalte bleiben Eigentum der Rechteinhaber und werden zum Zweck der Berichterstattung und Kommentierung verwendet.",
+      "contactTitle": "Kontakt und Korrekturen",
+      "contactText": "Einen Fehler entdeckt, einen Hinweis für uns oder ein rechtliches Anliegen? Nutze die Kontaktseite — Korrekturen nehmen wir zügig vor und weisen sie im Artikel aus. Wir lesen alles, auch wenn wir nicht auf jede Nachricht antworten können."
+    },
+    "editorial": {
+      "title": "Redaktionelle Richtlinien",
+      "lastUpdated": "Zuletzt aktualisiert",
+      "intro": "Diese Seite erklärt, wie GTAViceNews entscheidet, was veröffentlicht wird, wie wir Verlässlichkeit kennzeichnen, wie wir KI-Werkzeuge einsetzen und wie wir mit Fehlern umgehen. Sie ist so geschrieben, dass man sie an unserer tatsächlichen Arbeit messen kann — wenn das Ergebnis nicht zu dem passt, was hier steht, sag uns Bescheid.",
+      "sourcingTitle": "Quellenstandards",
+      "sourcingText": "Keine Meldung ohne nachvollziehbare Quelle. Vorrang hat Primärmaterial: Rockstar-Games-Newswire-Beiträge, Investorenmitteilungen und Bilanzkonferenzen von Take-Two, offizielle Trailer und protokollierte Interviews. Berichte aus zweiter Hand werden dem Medium zugeschrieben, das sie zuerst hatte, und nie zu einem vagen \"Berichten zufolge\" verwischt. Stammt eine Behauptung von einem anonymen Leaker, schreiben wir das, benennen Leaker oder Account und ordnen die bisherige Trefferquote ein. Aggregierende Posts ohne eigene Recherche sind keine Quelle und werden von uns auch nicht als solche behandelt.",
+      "labelsTitle": "Verifizierungslabels",
+      "labelsText": "Jeder Artikel trägt eines von vier Labels, sichtbar am Artikel selbst, damit die Verlässlichkeit mit der Meldung mitreist:",
+      "labelsBullets": [
+        "Offiziell — direkt von Rockstar Games, Take-Two Interactive oder offiziellen Kanälen bestätigt.",
+        "Vertrauenswürdige Quelle — von einem etablierten Medium oder einer Branchenperson mit überprüfbarer Bilanz berichtet.",
+        "Gerücht — mit erkennbarem Ursprung im Umlauf, aber unbestätigt. Mit Vorsicht behandeln.",
+        "Spekulation — Analyse, Prognose oder Community-Theorie. Keine Tatsachenbehauptung über das Spiel."
+      ],
+      "aiTitle": "KI-Einsatz und menschliche Kontrolle",
+      "aiText": "Wir nutzen KI-Werkzeuge, um aus den in der Recherchephase gesammelten Quellen Artikelentwürfe zu erstellen, sie ins Englische, Türkische, Spanische und Deutsche zu übersetzen und originale Titelbilder zu erzeugen. Wir legen das offen, statt es zu verbergen. Erzeugte Entwürfe werden vor der Veröffentlichung gegen die zitierten Quellen geprüft; liegt die automatische Konfidenzprüfung unter unserem Schwellenwert, wandert die Meldung zur menschlichen Entscheidung in eine Prüfliste, statt online zu gehen. Die KI entscheidet nicht, was wahr ist — die obigen Quellen- und Kennzeichnungsregeln gelten für jeden Artikel, und eine Meldung, die daran scheitert, erscheint nicht, wie sicher das Werkzeug auch sein mag.",
+      "imagesTitle": "Bilder und Artwork",
+      "imagesText": "Die Titelbilder unserer Artikel sind originale, KI-erzeugte Illustrationen im Stil der Reihe — keine Screenshots, die als geleaktes Material ausgegeben werden. Wir stellen erzeugte Bilder nicht als echtes Spielmaterial dar und verwenden keine erfundenen \"Leak-Screenshots\" als Illustration. Werden echte offizielle Screenshots oder Pressematerialien genutzt, bleiben sie Eigentum der Rechteinhaber und dienen der Berichterstattung und Kommentierung.",
+      "correctionsTitle": "Korrekturen",
+      "correctionsText": "Wir liegen manchmal falsch, und Gerüchte, die solide wirkten, erweisen sich als haltlos. Ist ein veröffentlichter Artikel wesentlich falsch, korrigieren wir den Artikel selbst, statt ihn stillschweigend zu löschen, und weisen aus, was geändert wurde. Wird ein von uns aufgegriffenes Gerücht später widerlegt, aktualisieren wir die Meldung, statt eine überholte Behauptung indexiert stehen zu lassen. Korrekturen können über die Kontaktseite angefragt werden.",
+      "adsTitle": "Werbung und Unabhängigkeit",
+      "adsText": "Diese Seite finanziert sich über Displaywerbung. Werbetreibende haben keinerlei Einfluss darauf, worüber und wie wir berichten, und kein Werbetreibender sieht einen Artikel vor der Veröffentlichung. Werbung ist visuell klar vom redaktionellen Inhalt getrennt. Sollten wir je gesponserte Inhalte oder Affiliate-Inhalte veröffentlichen, wird das im Artikel selbst gekennzeichnet — nicht nur hier.",
+      "moderationTitle": "Community-Inhalte und Moderation",
+      "moderationText": "Forenbeiträge, Theorien und Kommentare stammen von Leserinnen und Lesern und geben deren Meinung wieder, nicht unsere. Sie werden von uns nicht auf Richtigkeit geprüft und fallen nicht unter die obigen Verifizierungslabels. Wir entfernen Inhalte, die rechtswidrig sind, belästigen, Spam darstellen oder erfundenes Material als echte Leaks ausgeben. Bei wiederholten Verstößen entziehen wir die Schreibrechte. Meldefunktionen stehen an jedem Beitrag bereit.",
+      "contactTitle": "Kontakt",
+      "contactText": "Redaktionelle Fragen, Korrekturen, Hinweise und Rechteanfragen laufen über unsere Kontaktseite. Korrekturwünsche und Rechtefragen beantworten wir vorrangig."
     }
   },
   "article": {
@@ -174,7 +230,9 @@
     "backToNews": "Zurück zu Nachrichten",
     "backToGuides": "Zurück zu Guides",
     "tableOfContents": "Inhaltsverzeichnis",
-    "sources": "Quellen"
+    "sources": "Quellen",
+    "aiDisclosure": "Dieser Artikel wurde mit KI-Unterstützung aus den oben genannten Quellen erstellt und vor der Veröffentlichung mit ihnen abgeglichen. Verifizierungslabels und unser Korrekturverfahren stehen ausführlich in unseren",
+    "aiDisclosureLink": "Redaktionellen Richtlinien"
   },
   "forum": {
     "title": "Community-Forum",
@@ -411,6 +469,16 @@
     "usernameTaken": "Dieser Benutzername ist bereits vergeben",
     "usernameTooLong": "Der Benutzername darf höchstens 24 Zeichen lang sein",
     "usernameTooShort": "Der Benutzername muss mindestens 3 Zeichen lang sein",
-    "welcomeBack": "Willkommen zurück in Vice City"
+    "welcomeBack": "Willkommen zurück in Vice City",
+    "checkEmail": "Prüfe dein Postfach",
+    "checkEmailBody": "Wir haben einen Bestätigungslink gesendet an",
+    "checkSpam": "Nicht innerhalb einer Minute angekommen? Prüfe deinen Spam-Ordner.",
+    "resendEmail": "Bestätigungs-E-Mail erneut senden",
+    "resendSent": "E-Mail gesendet ✓",
+    "emailNotConfirmed": "Deine E-Mail-Adresse ist noch nicht bestätigt. Bestätige sie, um dich anzumelden.",
+    "rateLimited": "Zu viele Versuche. Bitte versuche es später erneut.",
+    "emailFailed": "Die E-Mail konnte nicht gesendet werden. Bitte versuche es gleich noch einmal.",
+    "linkExpired": "Dieser Link ist abgelaufen oder wurde bereits verwendet. Fordere unten einen neuen an.",
+    "linkInvalid": "Dieser Link ist ungültig. Fordere unten einen neuen an."
   }
 }

@@ -198,6 +198,23 @@ export default function ArticleContent({ article, related, locale, pathname }: A
           </div>
         )}
 
+        {/* ── AI disclosure ──────────────────────────────────────────
+            Stated on the article rather than buried in a policy page. The
+            content is AI-drafted from the sources listed above, and a reader
+            (or an ad-network reviewer) should be able to see that at the
+            point of reading, not only if they go looking for it. */}
+        <div className="mt-10 pt-8 border-t border-white/8">
+          <p className="text-ink-dim text-xs leading-relaxed">
+            {t('article.aiDisclosure')}{' '}
+            <a
+              href={`/${locale}/editorial-policy`}
+              className="text-neon-cyan/80 hover:text-neon-cyan underline underline-offset-2"
+            >
+              {t('article.aiDisclosureLink')}
+            </a>
+          </p>
+        </div>
+
         {/* ── Share ──────────────────────────────────────────────── */}
         <div className="mt-10 pt-8 border-t border-white/8">
           <p className="font-display text-base tracking-widest uppercase text-ink-muted mb-4">

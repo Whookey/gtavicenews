@@ -105,9 +105,17 @@ WRITING STYLE (applies to every locale):
 - Professional games journalism: sharp headline (no clickbait lies), strong lede that
   answers who/what/when, short paragraphs.
 - body_html is real HTML: <h2> section headings, <p>, <ul>/<li>, <strong>,
-  <blockquote> for quotes. Minimum 350 words per locale.
-- Include at least two <h2> sections. Where it helps: a bullet list of key points and
-  a short "What this means" analysis section.
+  <blockquote> for quotes. TARGET 900-1300 words per locale; never under 800.
+- Include at least four <h2> sections. A typical shape: the news itself, the
+  background a reader needs to understand why it matters, what it does and does not
+  confirm, how it fits the wider GTA VI timeline, and what to watch next.
+- Depth is the point, not padding. Every section must add information a reader could
+  not get from the headline: prior related events with dates, exact figures and
+  quotes from the digest, the specific caveats around an unverified claim, concrete
+  implications. Never restate the lede in different words to reach the length,
+  and never invent facts to fill space — if the digest genuinely cannot support
+  800 words, write the most complete version it can support and stop.
+- Include a bullet list of key points and a "What this means" analysis section.
 - End news articles with a one-line source attribution paragraph.
 - Each locale version is a native-quality rendition, NOT a literal machine translation —
   adapt idioms naturally. Keep facts identical across locales.
@@ -156,7 +164,7 @@ const ARTICLE_SCHEMA = {
     locale: { type: 'STRING', enum: ['en', 'tr', 'es', 'de'] },
     title: { type: 'STRING' },
     summary: { type: 'STRING', description: '1-2 sentence SEO summary' },
-    body_html: { type: 'STRING', description: 'Full article HTML, min 350 words' },
+    body_html: { type: 'STRING', description: 'Full article HTML, 900-1300 words, minimum 800' },
     category: {
       type: 'STRING',
       enum: [

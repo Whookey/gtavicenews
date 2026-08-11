@@ -304,7 +304,17 @@
     "resetSent": "Password reset email sent. Check your inbox.",
     "termsAgree": "By creating an account, you agree to our",
     "termsLink": "Terms of Service",
-    "privacyLink": "Privacy Policy"
+    "privacyLink": "Privacy Policy",
+    "checkEmail": "Check your inbox",
+    "checkEmailBody": "We sent a confirmation link to",
+    "checkSpam": "Didn't arrive within a minute? Check your spam folder.",
+    "resendEmail": "Resend confirmation email",
+    "resendSent": "Email sent ✓",
+    "emailNotConfirmed": "Your email address is not confirmed yet. Confirm it to sign in.",
+    "rateLimited": "Too many attempts. Please try again later.",
+    "emailFailed": "We could not send the email. Please try again in a moment.",
+    "linkExpired": "That link has expired or was already used. Request a new one below.",
+    "linkInvalid": "That link is not valid. Request a new one below."
   },
   "footer": {
     "about": "About",
@@ -317,7 +327,9 @@
     "contact": "Contact",
     "copyright": "All rights reserved.",
     "disclaimer": "GTA, Grand Theft Auto, Vice City, and Rockstar Games are trademarks of Take-Two Interactive. This is a fan site and is not official.",
-    "madeWith": "Made with passion for the GTA community"
+    "madeWith": "Made with passion for the GTA community",
+    "aboutUs": "About Us",
+    "editorial": "Editorial Policy"
   },
   "misc": {
     "backToTop": "Back to Top",
@@ -367,7 +379,9 @@
     "backToNews": "Back to News",
     "backToGuides": "Back to Guides",
     "tableOfContents": "Table of Contents",
-    "sources": "Sources"
+    "sources": "Sources",
+    "aiDisclosure": "This article was drafted with AI assistance from the sources listed above and checked against them before publication. Verification labels and our correction process are set out in full in our",
+    "aiDisclosureLink": "Editorial Policy"
   },
   "pages": {
     "privacy": {
@@ -411,6 +425,60 @@
       "dmcaText": "If you believe your content has been used without permission, please send a DMCA notice.",
       "disclaimer": "GTAViceNews is an independent fan site. Not affiliated with Rockstar Games or Take-Two Interactive.",
       "responseTime": "We typically respond within 2-3 business days."
+    },
+    "about": {
+      "title": "About GTAViceNews",
+      "lastUpdated": "Last updated",
+      "intro": "GTAViceNews is an independent fan publication covering Grand Theft Auto VI and the wider Grand Theft Auto series. We track announcements, analyse trailers frame by frame, separate credible leaks from noise, and give the community a place to argue about all of it.",
+      "missionTitle": "What we do",
+      "missionText": "The GTA rumour mill moves fast and most of it is wrong. Our aim is narrower than \"post everything\": we publish what can be traced to a real source, label how confident we are in it, and say plainly when something is unverified speculation. If a story cannot be sourced, we do not run it.",
+      "coverageTitle": "What we cover",
+      "coverageText": "Our reporting is organised around a few recurring beats:",
+      "coverageBullets": [
+        "Official Rockstar Games announcements, trailers and press material",
+        "Release-date tracking and delay analysis for GTA VI",
+        "Credible leaks and industry reporting, always attributed to their original source",
+        "Map, character, vehicle and setting analysis drawn from released footage",
+        "GTA Online updates and the back catalogue: GTA V, IV, San Andreas, Vice City and III",
+        "Community theories, and the evidence for and against them"
+      ],
+      "howTitle": "How our newsroom works",
+      "howText": "Every story starts from primary material — a Rockstar post, a publisher filing, an interview, a verifiable industry report. We summarise it, link to it, and add context about what it does and does not confirm. Each article carries a verification label so you can see at a glance whether you are reading confirmed news or an unproven rumour. The full method is documented in our Editorial Policy.",
+      "aiTitle": "Our use of AI",
+      "aiText": "We use AI tooling to help draft and translate articles from the sources we gather, and to generate the original cover artwork you see on the site. This is not a secret and we think you should know it. Drafts are checked against their sources before publication, low-confidence stories are held for human review rather than published automatically, and no article is published without a verification label. Editorial responsibility sits with us, not the tooling — if something is wrong, that is our mistake to correct.",
+      "communityTitle": "The community",
+      "communityText": "A large part of this site is not written by us at all. The forum, the theory board and the polls are where readers do their own analysis, and some of the best frame-by-frame trailer work we have seen came from that board rather than from any newsroom. Accounts are free, and every contribution stays credited to its author.",
+      "independenceTitle": "Independence and affiliation",
+      "independenceText": "GTAViceNews is an unofficial fan site. We are not affiliated with, endorsed by, sponsored by, or in any way officially connected to Rockstar Games, Take-Two Interactive, or any of their subsidiaries. Grand Theft Auto and all related marks are trademarks of their respective owners. All game screenshots and trademarked material remain the property of their rights holders and are used for the purpose of news reporting and commentary.",
+      "contactTitle": "Contact and corrections",
+      "contactText": "Spotted an error, want to send a tip, or need to raise a rights issue? Use the contact page — corrections are made promptly and noted on the article. We read everything, even when we cannot reply to all of it."
+    },
+    "editorial": {
+      "title": "Editorial Policy",
+      "lastUpdated": "Last updated",
+      "intro": "This page explains how GTAViceNews decides what to publish, how we label reliability, how we use AI tooling, and how we handle mistakes. It is written to be checked against what we actually do — if our output does not match what is described here, tell us.",
+      "sourcingTitle": "Sourcing standards",
+      "sourcingText": "No story runs without a traceable source. We prioritise primary material — Rockstar Games newswire posts, Take-Two investor filings and earnings calls, official trailers, and on-record interviews. Second-hand reporting is cited to the outlet that broke it, never laundered into \"reports suggest\". Where a claim originates with an anonymous leaker, we say so, name the leaker or account, and note their track record. Aggregated posts with no original reporting are not a source and we do not treat them as one.",
+      "labelsTitle": "Verification labels",
+      "labelsText": "Every article carries one of four labels, shown on the article itself so its reliability travels with the story:",
+      "labelsBullets": [
+        "Official — confirmed directly by Rockstar Games, Take-Two Interactive, or official channels.",
+        "Trusted source — reported by an established outlet or an industry figure with a verifiable track record.",
+        "Rumour — circulating with an identifiable origin, but not corroborated. Treat with caution.",
+        "Speculation — analysis, prediction or community theory. Not a factual claim about the game."
+      ],
+      "aiTitle": "Use of AI and human oversight",
+      "aiText": "We use AI tooling to draft articles from the sources our research step collects, to translate them into English, Turkish, Spanish and German, and to generate original cover artwork. We disclose this rather than hide it. Generated drafts are checked against the sources they cite before publication; when the automated confidence check falls below our threshold, the story is held in a review queue for a human decision instead of going live. AI does not decide what is true — the sourcing and labelling rules above still govern every article, and a story that fails them is not published regardless of how confident the tooling is.",
+      "imagesTitle": "Images and artwork",
+      "imagesText": "Cover images on our articles are original AI-generated artwork in the style of the series, not screenshots passed off as leaked material. We do not present generated images as authentic in-game footage, and we do not use fabricated \"leaked screenshots\" as illustration. Genuine official screenshots and press assets, when used, remain the property of their rights holders and are used for reporting and commentary.",
+      "correctionsTitle": "Corrections",
+      "correctionsText": "We get things wrong sometimes, and rumours that looked solid turn out not to be. When a published article is materially incorrect we correct the article itself rather than quietly deleting it, and note what changed. When a rumour we covered is later disproven, we update the story rather than leaving a stale claim indexed. Corrections can be requested through the contact page.",
+      "adsTitle": "Advertising and independence",
+      "adsText": "This site is funded by display advertising. Advertisers have no input into what we cover or how we cover it, and no advertiser sees an article before publication. Advertising is visually distinct from editorial content. If we ever publish sponsored or affiliate content, it will be labelled as such in the article itself — not disclosed only here.",
+      "moderationTitle": "Community content and moderation",
+      "moderationText": "Forum posts, theories and comments are written by readers and represent their views, not ours. They are not fact-checked by us and are not covered by the verification labels above. We remove content that is illegal, harassing, spam, or that presents fabricated material as genuine leaks. Repeat offenders lose posting access. Reporting tools are available on every post.",
+      "contactTitle": "Contact",
+      "contactText": "Editorial questions, corrections, tips and rights enquiries all go through our contact page. We aim to respond to correction requests and rights issues first."
     }
   }
 }

@@ -103,6 +103,21 @@ async function isImageReachable(url: string): Promise<boolean> {
   }
 }
 
+/**
+ * Below this, an article goes to the review queue instead of straight live.
+ *
+ * The prompt asks for 900-1300 words, but a prompt is a request, not a
+ * guarantee — the model under-delivers on thin source material, and 68
+ * published articles averaging ~480 words is what got the site flagged for
+ * "low value content". This is the enforcement half: short pieces still get
+ * written and stored, they just don't publish themselves.
+ */
+const MIN_AUTOPUBLISH_WORDS = 700;
+
+function wordCount(html: string): number {
+  return html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().split(' ').filter(Boolean).length;
+}
+
 function shouldAutoPublish(
   article: PipelineArticle,
   minConfidence: number,
@@ -110,6 +125,7 @@ function shouldAutoPublish(
 ): boolean {
   if (article.trust_label === 'rumor' || article.trust_label === 'speculation') return false;
   if (article.confidence_score < minConfidence) return false;
+  if (wordCount(article.body_html) < MIN_AUTOPUBLISH_WORDS) return false;
   const qualityOrder = { high: 3, medium: 2, low: 1 };
   const articleQ  = qualityOrder[article.source_quality] ?? 0;
   const requiredQ = qualityOrder[minSourceQuality as 'high' | 'medium' | 'low'] ?? 3;

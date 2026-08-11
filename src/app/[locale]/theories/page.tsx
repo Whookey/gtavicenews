@@ -5,6 +5,7 @@ import { routing } from '@/i18n/routing';
 import { getTheories, getFeaturedTheories, getTopTheorists } from '@/lib/theories';
 import { getCurrentUser } from '@/lib/auth';
 import { SITE_URL } from '@/lib/seo';
+import { sectionRobots } from '@/lib/section-index';
 import { theoriesPath } from '@/lib/paths';
 import TheoryCard from '@/components/theory/TheoryCard';
 import MiamiPageBanner from '@/components/ui/MiamiPageBanner';
@@ -32,6 +33,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         routing.locales.map(l => [l, `${SITE_URL}/${l}/${theoriesPath(l as Locale)}`])
       ),
     },
+    // See the note in guides/page.tsx — deindexed while empty in this locale.
+    robots: await sectionRobots('theories', locale as Locale),
   };
 }
 

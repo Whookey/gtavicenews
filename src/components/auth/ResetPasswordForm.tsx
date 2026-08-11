@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { createClient } from '@/lib/supabase/client';
 import { cn } from '@/lib/utils';
 import { authPath } from '@/lib/paths';
 import type { Locale } from '@/types';
@@ -25,14 +24,14 @@ export default function ResetPasswordForm({ locale }: { locale: Locale }) {
     setLoading(true);
     setError(null);
 
-    const sb = createClient();
-    const { error: err } = await sb.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/${locale}/auth/update-password`,
-    });
+    // The endpoint answers { ok: true } no matter what it found, so there is
+    // nothing here that could reveal whether the address has an account.
+    await fetch('/api/auth/reset', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, locale }),
+    }).catch(err => console.error('[reset] ', err));
 
-    // Deliberately show the same success state even on error: revealing that
-    // an address isn't registered would leak which emails have accounts.
-    if (err) console.error('[reset] ', err.message);
     setSent(true);
     setLoading(false);
   }

@@ -32,6 +32,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: `${profile.display_name ?? profile.username} — GTAViceNews`,
     description: profile.bio ?? `${profile.display_name ?? profile.username}'s profile on GTAViceNews`,
     alternates: { canonical: `${SITE_URL}/en/profile/${username}` },
+    // Followed but not indexed. A profile is a username, an avatar and a few
+    // counters — no search result should land here, and a crawler that finds
+    // hundreds of them reads the site as mostly thin pages. `follow` stays on
+    // so the links out to that user's actual posts still carry weight.
+    robots: { index: false, follow: true },
   };
 }
 

@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { createClient } from '@/lib/supabase/client';
 import { cn } from '@/lib/utils';
 import type { Locale } from '@/types';
 
@@ -10,6 +9,21 @@ interface AuthFormProps {
   mode: 'login' | 'register';
   locale: Locale;
   redirectTo?: string;
+}
+
+/** Maps an API error code onto a translated message. */
+function messageFor(code: string, t: (key: string) => string): string {
+  switch (code) {
+    case 'email_taken': return t('emailTaken');
+    case 'username_taken': return t('usernameTaken');
+    case 'invalid_username': return t('usernameInvalid');
+    case 'weak_password': return t('passwordTooShort');
+    case 'invalid_email': return t('emailRequired');
+    case 'rate_limited': return t('rateLimited');
+    case 'email_failed': return t('emailFailed');
+    case 'email_not_confirmed': return t('emailNotConfirmed');
+    default: return t('invalidCredentials');
+  }
 }
 
 export default function AuthForm({ mode, locale, redirectTo }: AuthFormProps) {
@@ -21,15 +35,27 @@ export default function AuthForm({ mode, locale, redirectTo }: AuthFormProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
+  // Set when login is refused because the address was never confirmed — the
+  // one error the user can actually resolve from this screen.
+  const [needsConfirm, setNeedsConfirm] = useState(false);
+  const [resent, setResent] = useState(false);
 
   const dest = redirectTo ?? `/${locale}`;
+
+  async function resendConfirmation() {
+    setResent(true);
+    await fetch('/api/auth/resend-confirmation', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, locale }),
+    }).catch(() => {});
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    setNeedsConfirm(false);
     setLoading(true);
-
-    const sb = createClient();
 
     if (mode === 'login') {
       const res = await fetch('/api/auth/login', {
@@ -38,7 +64,13 @@ export default function AuthForm({ mode, locale, redirectTo }: AuthFormProps) {
         body: JSON.stringify({ identifier: email, password }),
       });
       if (!res.ok) {
-        setError(t('invalidCredentials'));
+        const data = await res.json().catch(() => ({}));
+        const code = typeof data?.error === 'string' ? data.error : '';
+        // Only offer the resend button when we know the address is real and
+        // merely unconfirmed; showing it on a bad password would leak that
+        // the account exists.
+        if (code === 'email_not_confirmed' && email.includes('@')) setNeedsConfirm(true);
+        setError(messageFor(code, t));
         setLoading(false);
         return;
       }
@@ -46,7 +78,7 @@ export default function AuthForm({ mode, locale, redirectTo }: AuthFormProps) {
       return;
     }
 
-    // Register
+    // Register — mirrored server-side; these checks only save a round trip.
     if (username.length < 3) {
       setError(t('usernameTooShort'));
       setLoading(false);
@@ -63,30 +95,25 @@ export default function AuthForm({ mode, locale, redirectTo }: AuthFormProps) {
       return;
     }
 
-    const { data, error: err } = await sb.auth.signUp({
-      email,
-      password,
-      options: {
-        data: {
-          username: username.toLowerCase(),
-          display_name: displayName || username,
-        },
-        emailRedirectTo: `${window.location.origin}/${locale}`,
-      },
+    // Server-side on purpose: minting the confirmation token and sending it
+    // through Resend both need the service-role key, which must never reach
+    // the browser.
+    const res = await fetch('/api/auth/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email,
+        password,
+        username: username.toLowerCase(),
+        displayName: displayName || username,
+        locale,
+      }),
     });
 
-    if (err) {
-      if (err.message.includes('already')) setError(t('emailTaken'));
-      else setError(err.message);
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      setError(messageFor(typeof data?.error === 'string' ? data.error : '', t));
       setLoading(false);
-      return;
-    }
-
-    // If email confirmation is disabled project-wide, signUp() returns an
-    // active session immediately — skip the "check your email" screen and
-    // just log them in, since no email is being sent to check.
-    if (data.session) {
-      window.location.href = dest;
       return;
     }
 
@@ -97,12 +124,20 @@ export default function AuthForm({ mode, locale, redirectTo }: AuthFormProps) {
   if (success) {
     return (
       <div className="text-center py-8">
-        <div className="text-5xl mb-4">✅</div>
-        <h2 className="font-display text-2xl text-neon-yellow mb-2">Check your email!</h2>
-        <p className="text-ink-muted">
-          We've sent a confirmation link to <strong className="text-ink">{email}</strong>.
-          Click it to activate your account and start posting.
+        <div className="text-5xl mb-4" aria-hidden>📬</div>
+        <h2 className="font-display text-2xl text-neon-yellow mb-2">{t('checkEmail')}</h2>
+        <p className="text-ink-muted text-sm leading-relaxed">
+          {t('checkEmailBody')} <strong className="text-ink break-all">{email}</strong>
         </p>
+        <p className="text-ink-muted/70 text-xs mt-4">{t('checkSpam')}</p>
+        <button
+          type="button"
+          onClick={resendConfirmation}
+          disabled={resent}
+          className="btn-ghost text-sm mt-5 px-5 py-2 disabled:opacity-50"
+        >
+          {resent ? t('resendSent') : t('resendEmail')}
+        </button>
       </div>
     );
   }
@@ -197,6 +232,16 @@ export default function AuthForm({ mode, locale, redirectTo }: AuthFormProps) {
       {error && (
         <div className="rounded-xl bg-red-500/10 border border-red-500/30 px-4 py-3 text-red-400 text-sm">
           {error}
+          {needsConfirm && (
+            <button
+              type="button"
+              onClick={resendConfirmation}
+              disabled={resent}
+              className="block mt-2 text-neon-cyan hover:underline disabled:opacity-50 disabled:no-underline"
+            >
+              {resent ? t('resendSent') : t('resendEmail')}
+            </button>
+          )}
         </div>
       )}
 

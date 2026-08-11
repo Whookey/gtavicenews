@@ -24,7 +24,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       canonical: `${SITE_URL}/${locale}/privacy`,
       languages: Object.fromEntries(routing.locales.map(l => [l, `${SITE_URL}/${l}/privacy`])),
     },
-    robots: { index: false },
+    // Indexable on purpose: AdSense and Google Search both need to reach
+    // the policy pages. A noindexed privacy policy reads as 'no policy'
+    // to the review crawler and is a standard cause of rejection.
+    robots: { index: true, follow: true },
   };
 }
 

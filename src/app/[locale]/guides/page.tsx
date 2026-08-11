@@ -6,6 +6,7 @@ import type { Metadata } from 'next';
 import { routing } from '@/i18n/routing';
 import { getArticlesByLocale } from '@/lib/content';
 import { SITE_URL } from '@/lib/seo';
+import { sectionRobots } from '@/lib/section-index';
 import { guidesPath } from '@/lib/paths';
 import GuidesLayout from '@/components/guides/GuidesLayout';
 import type { Locale } from '@/types';
@@ -32,6 +33,10 @@ export async function generateMetadata({ params }: GuidesPageProps): Promise<Met
         routing.locales.map(l => [l, `${SITE_URL}/${l}/${guidesPath(l as Locale)}`])
       ),
     },
+    // Deindexed while this section is empty in this locale. An empty listing
+    // page is thin content, and a nav leading to several of them is exactly
+    // what an ad-network reviewer reads as a low-value site.
+    robots: await sectionRobots('guides', locale as Locale),
   };
 }
 
