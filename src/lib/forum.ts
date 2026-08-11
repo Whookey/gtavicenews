@@ -1,5 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
-import type { ForumCategory, ForumThread, ForumReply, UserProfile } from '@/types';
+import type { ForumCategory, ForumThread, ForumReply, UserProfile, Locale } from '@/types';
 
 function getClient() {
   return createClient(
@@ -33,6 +33,7 @@ export type ThreadSort = 'hot' | 'new' | 'top';
 
 export async function getThreadsByCategory(
   categoryId: string,
+  locale: Locale,
   sort: ThreadSort = 'hot',
   page = 1,
   perPage = 20
@@ -44,6 +45,7 @@ export async function getThreadsByCategory(
     .from('forum_threads')
     .select('*, author:profiles!forum_threads_author_id_fkey(*)', { count: 'exact' })
     .eq('category_id', categoryId)
+    .eq('locale', locale)
     .eq('status', 'published')
     .eq('is_shadow_banned', false);
 
@@ -61,11 +63,12 @@ export async function getThreadsByCategory(
   return { threads: (data as ForumThread[]) ?? [], total: count ?? 0 };
 }
 
-export async function getRecentThreads(limit = 10): Promise<ForumThread[]> {
+export async function getRecentThreads(locale: Locale, limit = 10): Promise<ForumThread[]> {
   const sb = getClient();
   const { data } = await sb
     .from('forum_threads')
     .select('*, author:profiles!forum_threads_author_id_fkey(*), category:forum_categories(*)')
+    .eq('locale', locale)
     .eq('status', 'published')
     .eq('is_shadow_banned', false)
     .order('created_at', { ascending: false })
@@ -74,6 +77,7 @@ export async function getRecentThreads(limit = 10): Promise<ForumThread[]> {
 }
 
 export async function getAllThreads(
+  locale: Locale,
   sort: ThreadSort = 'hot',
   limit = 30
 ): Promise<{ threads: ForumThread[]; total: number }> {
@@ -82,6 +86,7 @@ export async function getAllThreads(
   let query = sb
     .from('forum_threads')
     .select('*, author:profiles!forum_threads_author_id_fkey(*), category:forum_categories(*)', { count: 'exact' })
+    .eq('locale', locale)
     .eq('status', 'published')
     .eq('is_shadow_banned', false);
 
@@ -99,11 +104,12 @@ export async function getAllThreads(
   return { threads: (data as ForumThread[]) ?? [], total: count ?? 0 };
 }
 
-export async function getHotThreads(limit = 5): Promise<ForumThread[]> {
+export async function getHotThreads(locale: Locale, limit = 5): Promise<ForumThread[]> {
   const sb = getClient();
   const { data } = await sb
     .from('forum_threads')
     .select('*, author:profiles!forum_threads_author_id_fkey(*), category:forum_categories(*)')
+    .eq('locale', locale)
     .eq('status', 'published')
     .eq('is_shadow_banned', false)
     .order('vote_score', { ascending: false })

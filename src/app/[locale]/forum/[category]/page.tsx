@@ -45,7 +45,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
 
   const sortVal = (sort === 'new' || sort === 'top') ? sort : 'hot';
   const pageNum = Math.max(1, parseInt(page, 10) || 1);
-  const { threads, total } = await getThreadsByCategory(cat.id, sortVal, pageNum, 20);
+  const { threads, total } = await getThreadsByCategory(cat.id, loc, sortVal, pageNum, 20);
 
   const catName = cat[`name_${loc}` as keyof typeof cat] as string ?? cat.name_en;
   const catDesc = cat[`description_${loc}` as keyof typeof cat] as string ?? cat.description_en;

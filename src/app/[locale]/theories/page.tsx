@@ -48,8 +48,8 @@ export default async function TheoriesPage({ params, searchParams }: Props) {
   const theoriesBase = loc === 'tr' ? 'teoriler' : loc === 'es' ? 'teorias' : loc === 'de' ? 'theorien' : 'theories';
 
   const [{ theories, total }, featured, topTheorists, user] = await Promise.all([
-    getTheories(sortVal, pageNum, 18),
-    pageNum === 1 ? getFeaturedTheories(3) : Promise.resolve([]),
+    getTheories(loc, sortVal, pageNum, 18),
+    pageNum === 1 ? getFeaturedTheories(loc, 3) : Promise.resolve([]),
     getTopTheorists(5),
     getCurrentUser(),
   ]);

@@ -1,5 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
-import type { Theory, TheoryVerdict } from '@/types';
+import type { Theory, TheoryVerdict, Locale } from '@/types';
 
 function getClient() {
   return createClient(
@@ -12,6 +12,7 @@ function getClient() {
 export type TheorySort = 'hot' | 'new' | 'top';
 
 export async function getTheories(
+  locale: Locale,
   sort: TheorySort = 'hot',
   page = 1,
   perPage = 20
@@ -22,6 +23,7 @@ export async function getTheories(
   let query = sb
     .from('theories')
     .select('*, author:profiles!theories_author_id_fkey(*)', { count: 'exact' })
+    .eq('locale', locale)
     .eq('status', 'published');
 
   if (sort === 'new') {
@@ -39,11 +41,12 @@ export async function getTheories(
   return { theories: (data as Theory[]) ?? [], total: count ?? 0 };
 }
 
-export async function getFeaturedTheories(limit = 3): Promise<Theory[]> {
+export async function getFeaturedTheories(locale: Locale, limit = 3): Promise<Theory[]> {
   const sb = getClient();
   const { data } = await sb
     .from('theories')
     .select('*, author:profiles!theories_author_id_fkey(*)')
+    .eq('locale', locale)
     .eq('status', 'published')
     .eq('is_featured', true)
     .order('credibility_score', { ascending: false })

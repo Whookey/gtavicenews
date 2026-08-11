@@ -52,12 +52,12 @@ export default async function ForumPage({ params, searchParams }: Props) {
   if (categorySlug) {
     const cat = allCategories.find(c => c.slug === categorySlug);
     if (cat) {
-      const res = await getThreadsByCategory(cat.id, sortVal, 1, 30);
+      const res = await getThreadsByCategory(cat.id, loc, sortVal, 1, 30);
       threads = res.threads;
       total = res.total;
     }
   } else {
-    const res = await getAllThreads(sortVal, 30);
+    const res = await getAllThreads(loc, sortVal, 30);
     threads = res.threads;
     total = res.total;
   }

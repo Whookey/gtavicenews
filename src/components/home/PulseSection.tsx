@@ -12,7 +12,7 @@ function label(locale: Locale) {
 // Never collapses to nothing — the poll/trending sidebar carries real,
 // independently-useful content even on a freshly-launched, theory-free site.
 export default async function PulseSection({ locale }: { locale: Locale }) {
-  const { theories } = await getTheories('new', 1, 3);
+  const { theories } = await getTheories(locale, 'new', 1, 3);
   const tp = theoriesPath(locale);
 
   return (
