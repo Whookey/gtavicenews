@@ -6,7 +6,7 @@ import { createAutoDiscussionThread, createAutoPoll } from './auto-discussion';
 import { postArticleToX } from '../social/x-post';
 import type { PipelineArticle, PipelineOutput } from './schema';
 import type { GameKey } from './game-config';
-import type { Locale } from '@/types';
+import type { Locale } from '../../types';
 
 function safeHostname(url: string): string {
   try {

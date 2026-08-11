@@ -33,7 +33,11 @@
     "countdownDays": "Días",
     "countdownHours": "Horas",
     "countdownMinutes": "Minutos",
-    "countdownSeconds": "Segundos"
+    "countdownSeconds": "Segundos",
+    "communityStats": "Estadísticas de la comunidad",
+    "discussions": "Debates",
+    "members": "Miembros",
+    "theories": "Teorías"
   },
   "sections": {
     "featured": "Destacado",
@@ -75,7 +79,8 @@
     "terms": "Términos de Uso",
     "contact": "Contacto",
     "copyright": "Todos los derechos reservados.",
-    "disclaimer": "GTA, Grand Theft Auto, Vice City y Rockstar Games son marcas registradas de Take-Two Interactive. Este sitio no es oficial."
+    "disclaimer": "GTA, Grand Theft Auto, Vice City y Rockstar Games son marcas registradas de Take-Two Interactive. Este sitio no es oficial.",
+    "madeWith": "Hecho con pasión para la comunidad de GTA"
   },
   "misc": {
     "backToTop": "Volver Arriba",
@@ -100,7 +105,19 @@
     "searchGuides": "Guías",
     "searchTheories": "Teorías",
     "searchForum": "Foro",
-    "searchHint": "Escribe al menos 2 caracteres"
+    "searchHint": "Escribe al menos 2 caracteres",
+    "cancel": "Cancelar",
+    "confirmDelete": "¿Seguro que quieres eliminar esto?",
+    "delete": "Eliminar",
+    "edit": "Editar",
+    "loadMore": "Cargar más",
+    "more": "Más",
+    "no": "No",
+    "report": "Reportar",
+    "save": "Guardar",
+    "share": "Compartir",
+    "showLess": "Mostrar menos",
+    "yes": "Sí"
   },
   "pages": {
     "privacy": {
@@ -197,7 +214,31 @@
     "downvote": "Votar en contra",
     "submit": "Enviar",
     "cancel": "Cancelar",
-    "signInToPost": "Inicia sesión para unirte a la discusión"
+    "signInToPost": "Inicia sesión para unirte a la discusión",
+    "addTag": "Añadir etiqueta...",
+    "categoryNotFound": "Categoría no encontrada",
+    "characters": "Personajes",
+    "deleteReply": "Eliminar respuesta",
+    "editReply": "Editar respuesta",
+    "generalDiscussion": "Discusión General",
+    "leaksRumors": "Filtraciones y Rumores",
+    "mapLocations": "Mapa y Ubicaciones",
+    "mediaContent": "Medios y Contenido",
+    "missions": "Misiones e Historia",
+    "onlineMode": "Modo Online",
+    "preview": "Vista previa",
+    "reportReply": "Reportar respuesta",
+    "reportThread": "Reportar hilo",
+    "reported": "Reportado",
+    "saveThread": "Guardar hilo",
+    "saved": "Guardado",
+    "share": "Compartir",
+    "tags": "Etiquetas",
+    "theories": "Teorías y Especulación",
+    "threadBody": "¿Qué estás pensando?",
+    "threadNotFound": "Hilo no encontrado",
+    "threadTitle": "Título del hilo",
+    "write": "Escribir"
   },
   "theories": {
     "title": "Centro de Teorías",
@@ -260,7 +301,10 @@
     "coverPlaceholder": "https://...",
     "sourcePlaceholder": "https://...",
     "errorFailed": "No se pudo crear la teoría. Por favor, inténtalo de nuevo.",
-    "signInRequired": "Inicia sesión para enviar teorías"
+    "signInRequired": "Inicia sesión para enviar teorías",
+    "relatedTheories": "Teorías relacionadas",
+    "reportTheory": "Reportar teoría",
+    "shareTheory": "Compartir teoría"
   },
   "profile": {
     "title": "Perfil",
@@ -274,19 +318,61 @@
     "unfollow": "Dejar de seguir",
     "level": "Nivel",
     "rank": "Rango",
-    "profileNotFound": "Perfil no encontrado"
+    "profileNotFound": "Perfil no encontrado",
+    "activity": "Actividad reciente",
+    "badges": "Insignias",
+    "bio": "Biografía",
+    "displayName": "Nombre visible",
+    "favoriteCharacter": "Personaje favorito",
+    "joinedOn": "Se unió",
+    "location": "Ubicación",
+    "noActivity": "Aún no hay actividad",
+    "profileSaved": "¡Perfil guardado!",
+    "reputation": "Reputación",
+    "saveProfile": "Guardar perfil",
+    "savingProfile": "Guardando...",
+    "settings": "Ajustes",
+    "streak": "Días seguidos",
+    "twitterHandle": "Usuario de Twitter",
+    "username": "Nombre de usuario",
+    "website": "Sitio web",
+    "xp": "XP"
   },
   "gamification": {
     "leaderboard": "Clasificación",
     "achievements": "Logros",
-    "rank": "Posición"
+    "rank": "Posición",
+    "allTime": "Histórico",
+    "currentStreak": "Racha actual",
+    "keepPosting": "¡Sigue publicando para ganar logros!",
+    "levelUp": "¡Subiste de nivel!",
+    "newBadge": "Nueva insignia desbloqueada",
+    "noAchievements": "Aún no hay logros",
+    "score": "Puntuación",
+    "weeklyTop": "Top semanal",
+    "xpEarned": "XP ganada"
   },
   "crews": {
     "title": "Equipos",
     "subtitle": "Únete o crea un equipo",
     "createCrew": "Crear Equipo",
     "joinCrew": "Unirse al Equipo",
-    "members": "Miembros"
+    "members": "Miembros",
+    "crewBanner": "URL del banner",
+    "crewDescription": "Descripción",
+    "crewLogo": "URL del logo",
+    "crewName": "Nombre del equipo",
+    "crewRankings": "Clasificación de equipos",
+    "crewSlug": "Etiqueta del equipo",
+    "isRecruiting": "Abierto a reclutamiento",
+    "leaveCrew": "Salir del equipo",
+    "manageMembers": "Gestionar miembros",
+    "noCrew": "Aún no hay equipo",
+    "noCrewText": "Crea tu propio equipo o únete a uno existente.",
+    "recruiting": "Reclutando",
+    "reputation": "Reputación",
+    "verified": "Verificado",
+    "yourCrew": "Tu equipo"
   },
   "auth": {
     "signIn": "Iniciar Sesión",
@@ -303,6 +389,28 @@
     "orContinueWith": "o continúa con",
     "profile": "Perfil",
     "settings": "Configuración",
-    "myProfile": "Mi Perfil"
+    "myProfile": "Mi Perfil",
+    "creating": "Creando cuenta...",
+    "displayName": "Nombre visible",
+    "emailRequired": "El correo electrónico es obligatorio",
+    "emailTaken": "Ya existe una cuenta con este correo electrónico",
+    "invalidCredentials": "Correo/nombre de usuario o contraseña incorrectos",
+    "joinCommunity": "Únete a la comunidad de Vice City",
+    "passwordRequired": "La contraseña es obligatoria",
+    "passwordTooShort": "La contraseña debe tener al menos 8 caracteres",
+    "privacyLink": "Política de Privacidad",
+    "registerSubtitle": "Crea tu cuenta y forma parte de la comunidad n.º 1 de GTA VI.",
+    "resetPassword": "Restablecer contraseña",
+    "resetSent": "Correo de restablecimiento enviado. Revisa tu bandeja de entrada.",
+    "signInSubtitle": "Inicia sesión para publicar teorías, unirte a debates y ganar reputación.",
+    "signingIn": "Iniciando sesión...",
+    "termsAgree": "Al crear una cuenta, aceptas nuestros",
+    "termsLink": "Términos del Servicio",
+    "usernameInvalid": "El nombre de usuario solo puede contener letras, números y guiones bajos",
+    "usernameRequired": "El nombre de usuario es obligatorio",
+    "usernameTaken": "Este nombre de usuario ya está en uso",
+    "usernameTooLong": "El nombre de usuario debe tener 24 caracteres o menos",
+    "usernameTooShort": "El nombre de usuario debe tener al menos 3 caracteres",
+    "welcomeBack": "Bienvenido de nuevo a Vice City"
   }
 }

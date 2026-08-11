@@ -1,4 +1,6 @@
-import type { Locale } from '@/types';
+// Relative, not "@/": this module is reachable from the Netlify background
+// function bundle (see the note in src/lib/social/x-post.ts).
+import type { Locale } from '../types';
 
 export const SITE_URL = 'https://gtavicenews.com';
 export const SITE_NAME = 'GTAViceNews';

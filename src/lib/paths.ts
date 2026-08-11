@@ -1,4 +1,6 @@
-import type { Locale } from '@/types';
+// Relative, not "@/": this module is reachable from the Netlify background
+// function bundle (see the note in src/lib/social/x-post.ts).
+import type { Locale } from '../types';
 
 export function newsPath(locale: Locale): string {
   return locale === 'tr' ? 'haberler' : locale === 'es' ? 'noticias' : locale === 'de' ? 'nachrichten' : 'news';

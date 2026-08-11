@@ -1,7 +1,13 @@
+// NOTE: relative imports, not the "@/" alias, on purpose. This module is
+// pulled into the Netlify background function bundle (netlify/functions/
+// pipeline-worker-background.mts -> run-game -> publisher -> here), and that
+// bundler does not read Next.js's tsconfig `paths`, so an aliased *value*
+// import makes the whole function fail to load — silently, because a
+// background function has already returned 202 to its caller by then.
 import { TwitterApi } from 'twitter-api-v2';
-import { SITE_URL } from '@/lib/seo';
-import { newsPath } from '@/lib/paths';
-import type { Locale } from '@/types';
+import { SITE_URL } from '../seo';
+import { newsPath } from '../paths';
+import type { Locale } from '../../types';
 
 const GAME_HASHTAGS: Record<string, string> = {
   gta6: '#GTA6 #GTAVI',

@@ -33,7 +33,11 @@
     "countdownDays": "Gün",
     "countdownHours": "Saat",
     "countdownMinutes": "Dakika",
-    "countdownSeconds": "Saniye"
+    "countdownSeconds": "Saniye",
+    "communityStats": "Topluluk İstatistikleri",
+    "discussions": "Tartışmalar",
+    "members": "Üyeler",
+    "theories": "Teoriler"
   },
   "sections": {
     "featured": "Öne Çıkan",
@@ -75,7 +79,8 @@
     "terms": "Kullanım Koşulları",
     "contact": "İletişim",
     "copyright": "Tüm hakları saklıdır.",
-    "disclaimer": "GTA, Grand Theft Auto, Vice City ve Rockstar Games, Take-Two Interactive'in ticari markalarıdır. Bu site resmi değildir."
+    "disclaimer": "GTA, Grand Theft Auto, Vice City ve Rockstar Games, Take-Two Interactive'in ticari markalarıdır. Bu site resmi değildir.",
+    "madeWith": "GTA topluluğu için tutkuyla yapıldı"
   },
   "misc": {
     "backToTop": "Yukarı Çık",
@@ -100,7 +105,19 @@
     "searchGuides": "Rehberler",
     "searchTheories": "Teoriler",
     "searchForum": "Forum",
-    "searchHint": "En az 2 karakter girin"
+    "searchHint": "En az 2 karakter girin",
+    "cancel": "İptal",
+    "confirmDelete": "Bunu silmek istediğine emin misin?",
+    "delete": "Sil",
+    "edit": "Düzenle",
+    "loadMore": "Daha Fazla Yükle",
+    "more": "Daha Fazla",
+    "no": "Hayır",
+    "report": "Raporla",
+    "save": "Kaydet",
+    "share": "Paylaş",
+    "showLess": "Daha Az Göster",
+    "yes": "Evet"
   },
   "pages": {
     "privacy": {
@@ -211,7 +228,17 @@
     "write": "Yaz",
     "submit": "Gönder",
     "cancel": "İptal",
-    "signInToPost": "Tartışmaya katılmak için giriş yap"
+    "signInToPost": "Tartışmaya katılmak için giriş yap",
+    "categoryNotFound": "Kategori bulunamadı",
+    "characters": "Karakterler",
+    "generalDiscussion": "Genel Tartışma",
+    "leaksRumors": "Sızıntılar & Söylentiler",
+    "mapLocations": "Harita & Lokasyonlar",
+    "mediaContent": "Medya & İçerik",
+    "missions": "Görevler & Hikaye",
+    "onlineMode": "Online Modu",
+    "theories": "Teoriler & Spekülasyon",
+    "threadNotFound": "Başlık bulunamadı"
   },
   "theories": {
     "title": "Teori Merkezi",
@@ -274,7 +301,10 @@
     "coverPlaceholder": "https://...",
     "sourcePlaceholder": "https://...",
     "errorFailed": "Teori gönderilemedi. Lütfen tekrar dene.",
-    "signInRequired": "Teori göndermek için giriş yap"
+    "signInRequired": "Teori göndermek için giriş yap",
+    "relatedTheories": "Benzer Teoriler",
+    "reportTheory": "Teoriyi Raporla",
+    "shareTheory": "Teoriyi Paylaş"
   },
   "profile": {
     "title": "Profil",
@@ -296,7 +326,17 @@
     "activity": "Son Aktivite",
     "joinedOn": "Katıldı",
     "noActivity": "Henüz aktivite yok",
-    "profileNotFound": "Profil bulunamadı"
+    "profileNotFound": "Profil bulunamadı",
+    "bio": "Hakkında",
+    "displayName": "Görünen Ad",
+    "favoriteCharacter": "Favori Karakter",
+    "location": "Konum",
+    "profileSaved": "Profil kaydedildi!",
+    "saveProfile": "Profili Kaydet",
+    "savingProfile": "Kaydediliyor...",
+    "twitterHandle": "Twitter Kullanıcı Adı",
+    "username": "Kullanıcı Adı",
+    "website": "Web Sitesi"
   },
   "gamification": {
     "levelUp": "Seviye Atladı!",
@@ -308,7 +348,9 @@
     "weeklyTop": "Haftalık En İyi",
     "allTime": "Tüm Zamanlar",
     "rank": "Sıra",
-    "score": "Puan"
+    "score": "Puan",
+    "keepPosting": "Başarı kazanmak için paylaşmaya devam et!",
+    "noAchievements": "Henüz başarı yok"
   },
   "crews": {
     "title": "Ekipler",
@@ -319,7 +361,18 @@
     "members": "Üyeler",
     "reputation": "İtibar",
     "recruiting": "Üye Arıyor",
-    "verified": "Doğrulandı"
+    "verified": "Doğrulandı",
+    "crewBanner": "Banner URL",
+    "crewDescription": "Açıklama",
+    "crewLogo": "Logo URL",
+    "crewName": "Ekip Adı",
+    "crewRankings": "Ekip Sıralaması",
+    "crewSlug": "Ekip Etiketi",
+    "isRecruiting": "Üye Alımına Açık",
+    "manageMembers": "Üyeleri Yönet",
+    "noCrew": "Henüz ekip yok",
+    "noCrewText": "Kendi ekibini oluştur veya mevcut bir ekibe katıl.",
+    "yourCrew": "Ekibin"
   },
   "auth": {
     "signIn": "Giriş Yap",
@@ -336,6 +389,28 @@
     "orContinueWith": "veya devam et",
     "profile": "Profil",
     "settings": "Ayarlar",
-    "myProfile": "Profilim"
+    "myProfile": "Profilim",
+    "creating": "Hesap oluşturuluyor...",
+    "displayName": "Görünen Ad",
+    "emailRequired": "E-posta gerekli",
+    "emailTaken": "Bu e-posta ile kayıtlı bir hesap zaten var",
+    "invalidCredentials": "E-posta/kullanıcı adı veya şifre hatalı",
+    "joinCommunity": "Vice City Topluluğuna Katıl",
+    "passwordRequired": "Şifre gerekli",
+    "passwordTooShort": "Şifre en az 8 karakter olmalı",
+    "privacyLink": "Gizlilik Politikası",
+    "registerSubtitle": "Hesabını oluştur ve 1 numaralı GTA VI topluluğunun parçası ol.",
+    "resetPassword": "Şifre Sıfırla",
+    "resetSent": "Şifre sıfırlama e-postası gönderildi. Gelen kutunu kontrol et.",
+    "signInSubtitle": "Teori paylaşmak, tartışmalara katılmak ve itibar kazanmak için giriş yap.",
+    "signingIn": "Giriş yapılıyor...",
+    "termsAgree": "Hesap oluşturarak şunları kabul etmiş olursun:",
+    "termsLink": "Kullanım Koşulları",
+    "usernameInvalid": "Kullanıcı adı yalnızca harf, rakam ve alt çizgi içerebilir",
+    "usernameRequired": "Kullanıcı adı gerekli",
+    "usernameTaken": "Bu kullanıcı adı zaten alınmış",
+    "usernameTooLong": "Kullanıcı adı en fazla 24 karakter olmalı",
+    "usernameTooShort": "Kullanıcı adı en az 3 karakter olmalı",
+    "welcomeBack": "Vice City'e Tekrar Hoş Geldin"
   }
 }
