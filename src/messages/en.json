@@ -272,6 +272,7 @@
     "signUp": "Create Account",
     "signOut": "Sign Out",
     "email": "Email",
+    "emailOrUsername": "Email or Username",
     "password": "Password",
     "username": "Username",
     "displayName": "Display Name",

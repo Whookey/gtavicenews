@@ -293,6 +293,7 @@
     "signUp": "Registrieren",
     "signOut": "Abmelden",
     "email": "E-Mail",
+    "emailOrUsername": "E-Mail oder Benutzername",
     "password": "Passwort",
     "username": "Benutzername",
     "forgotPassword": "Passwort vergessen",

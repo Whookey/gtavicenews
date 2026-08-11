@@ -32,8 +32,12 @@ export default function AuthForm({ mode, locale, redirectTo }: AuthFormProps) {
     const sb = createClient();
 
     if (mode === 'login') {
-      const { error: err } = await sb.auth.signInWithPassword({ email, password });
-      if (err) {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ identifier: email, password }),
+      });
+      if (!res.ok) {
         setError(t('invalidCredentials'));
         setLoading(false);
         return;
@@ -59,7 +63,7 @@ export default function AuthForm({ mode, locale, redirectTo }: AuthFormProps) {
       return;
     }
 
-    const { error: err } = await sb.auth.signUp({
+    const { data, error: err } = await sb.auth.signUp({
       email,
       password,
       options: {
@@ -75,6 +79,14 @@ export default function AuthForm({ mode, locale, redirectTo }: AuthFormProps) {
       if (err.message.includes('already')) setError(t('emailTaken'));
       else setError(err.message);
       setLoading(false);
+      return;
+    }
+
+    // If email confirmation is disabled project-wide, signUp() returns an
+    // active session immediately — skip the "check your email" screen and
+    // just log them in, since no email is being sent to check.
+    if (data.session) {
+      window.location.href = dest;
       return;
     }
 
@@ -140,10 +152,10 @@ export default function AuthForm({ mode, locale, redirectTo }: AuthFormProps) {
 
       <div>
         <label className="block text-xs font-mono uppercase tracking-widest text-ink-muted mb-1.5">
-          {t('email')}
+          {mode === 'login' ? t('emailOrUsername') : t('email')}
         </label>
         <input
-          type="email"
+          type={mode === 'login' ? 'text' : 'email'}
           value={email}
           onChange={e => setEmail(e.target.value)}
           required
@@ -152,7 +164,7 @@ export default function AuthForm({ mode, locale, redirectTo }: AuthFormProps) {
             'placeholder:text-ink-muted/50 focus:outline-none focus:border-neon-cyan/60',
             'focus:ring-1 focus:ring-neon-cyan/20 transition-colors'
           )}
-          placeholder="you@example.com"
+          placeholder={mode === 'login' ? 'you@example.com or vice_city_legend' : 'you@example.com'}
         />
       </div>
 
