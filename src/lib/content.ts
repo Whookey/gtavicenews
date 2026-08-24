@@ -26,7 +26,10 @@ function estimateReadingTime(html: string): number {
 }
 
 // ─── Convert articles table row → Article ────────────────────────────────
-function dbArticleToArticle(row: DbArticleRow): Article {
+function dbArticleToArticle(
+  row: DbArticleRow,
+  translations: Partial<Record<Locale, string>> = {}
+): Article {
   return {
     frontmatter: {
       title: row.title,
@@ -42,7 +45,7 @@ function dbArticleToArticle(row: DbArticleRow): Article {
       draft: row.status !== 'published',
       locale: row.locale,
       slug: row.slug,
-      translations: {},
+      translations,
       keywords: row.tags ?? [],
       trust_label: row.trust_label,
     },
@@ -55,7 +58,10 @@ function dbArticleToArticle(row: DbArticleRow): Article {
 }
 
 // ─── Convert guides table row → Article ──────────────────────────────────
-function dbGuideToArticle(row: DbGuideRow): Article {
+function dbGuideToArticle(
+  row: DbGuideRow,
+  translations: Partial<Record<Locale, string>> = {}
+): Article {
   return {
     frontmatter: {
       title: row.title,
@@ -71,7 +77,7 @@ function dbGuideToArticle(row: DbGuideRow): Article {
       draft: row.status !== 'published',
       locale: row.locale,
       slug: row.slug,
-      translations: {},
+      translations,
       keywords: [row.game_tag],
       game_tag: row.game_tag,
       difficulty: row.difficulty,
@@ -81,6 +87,33 @@ function dbGuideToArticle(row: DbGuideRow): Article {
     readingTime: estimateReadingTime(row.body_html ?? ''),
     section: 'guides',
   };
+}
+
+// ─── Sibling locales for hreflang ─────────────────────────────────────────
+// Every article is published in all four locales under one translation_group
+// (see pipeline/publisher.ts). Without reading it back the four language
+// versions go out with no <link rel="alternate" hreflang>, so search engines
+// treat them as unrelated near-duplicates and pick one to rank — usually not
+// the one matching the reader's language.
+async function fetchTranslations(
+  table: 'articles' | 'guides',
+  group: string | undefined | null,
+  selfLocale: Locale,
+  selfSlug: string
+): Promise<Partial<Record<Locale, string>>> {
+  const map: Partial<Record<Locale, string>> = { [selfLocale]: selfSlug };
+  if (!group) return map;
+
+  const { data } = await getClient()
+    .from(table)
+    .select('locale,slug')
+    .eq('translation_group', group)
+    .eq('status', 'published');
+
+  for (const row of (data ?? []) as Array<{ locale: string; slug: string }>) {
+    if (row.locale && row.slug) map[row.locale as Locale] = row.slug;
+  }
+  return map;
 }
 
 // ─── Public API ───────────────────────────────────────────────────────────
@@ -98,7 +131,7 @@ export async function getArticlesByLocale(section: Section, locale: Locale): Pro
       .order('published_at', { ascending: false });
 
     if (error || !data) return [];
-    return (data as DbArticleRow[]).map(dbArticleToArticle);
+    return (data as DbArticleRow[]).map((row) => dbArticleToArticle(row));
   }
 
   const { data, error } = await sb
@@ -109,7 +142,7 @@ export async function getArticlesByLocale(section: Section, locale: Locale): Pro
     .order('published_at', { ascending: false });
 
   if (error || !data) return [];
-  return (data as DbGuideRow[]).map(dbGuideToArticle);
+  return (data as DbGuideRow[]).map((row) => dbGuideToArticle(row));
 }
 
 export async function getArticleBySlug(
@@ -130,7 +163,11 @@ export async function getArticleBySlug(
       .single();
 
     if (error || !data) return null;
-    return dbArticleToArticle(data as DbArticleRow);
+    const row = data as DbArticleRow;
+    return dbArticleToArticle(
+      row,
+      await fetchTranslations('articles', row.translation_group, locale, slug)
+    );
   }
 
   const { data, error } = await sb
@@ -142,7 +179,11 @@ export async function getArticleBySlug(
     .single();
 
   if (error || !data) return null;
-  return dbGuideToArticle(data as DbGuideRow);
+  const guide = data as DbGuideRow;
+  return dbGuideToArticle(
+    guide,
+    await fetchTranslations('guides', guide.translation_group, locale, slug)
+  );
 }
 
 export async function getFeaturedArticle(locale: Locale): Promise<Article | null> {

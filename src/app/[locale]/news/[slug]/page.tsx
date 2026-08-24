@@ -32,12 +32,21 @@ export async function generateMetadata({ params }: ArticlePageProps): Promise<Me
     keywords: frontmatter.keywords,
     alternates: {
       canonical: url,
-      languages: Object.fromEntries(
-        Object.entries(frontmatter.translations).map(([l, s]) => [
-          l,
-          `${SITE_URL}${NEWS_PATH[l] ?? `/${l}/news`}/${s}`,
-        ])
-      ),
+      // Self-referential too: hreflang sets must list every version including
+      // this one, otherwise search engines ignore the set.
+      languages: {
+        ...Object.fromEntries(
+          Object.entries(frontmatter.translations).map(([l, s]) => [
+            l,
+            `${SITE_URL}${NEWS_PATH[l] ?? `/${l}/news`}/${s}`,
+          ])
+        ),
+        ...(frontmatter.translations.en
+          ? {
+              'x-default': `${SITE_URL}${NEWS_PATH.en}/${frontmatter.translations.en}`,
+            }
+          : {}),
+      },
     },
     openGraph: {
       title: frontmatter.title,

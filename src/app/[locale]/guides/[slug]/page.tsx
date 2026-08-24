@@ -31,12 +31,21 @@ export async function generateMetadata({ params }: GuidePageProps): Promise<Meta
     description: frontmatter.description,
     alternates: {
       canonical: url,
-      languages: Object.fromEntries(
-        Object.entries(frontmatter.translations).map(([l, s]) => [
-          l,
-          `${SITE_URL}${GUIDES_PATH[l] ?? `/${l}/guides`}/${s}`,
-        ])
-      ),
+      // Self-referential too: hreflang sets must list every version including
+      // this one, otherwise search engines ignore the set.
+      languages: {
+        ...Object.fromEntries(
+          Object.entries(frontmatter.translations).map(([l, s]) => [
+            l,
+            `${SITE_URL}${GUIDES_PATH[l] ?? `/${l}/guides`}/${s}`,
+          ])
+        ),
+        ...(frontmatter.translations.en
+          ? {
+              'x-default': `${SITE_URL}${GUIDES_PATH.en}/${frontmatter.translations.en}`,
+            }
+          : {}),
+      },
     },
     openGraph: {
       title: frontmatter.title,
