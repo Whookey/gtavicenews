@@ -206,6 +206,32 @@ After pushing, link the repo in Netlify (see Deployment).
 
 ---
 
+## Ad revenue: what is in place and what is not
+
+Three display units ship with the site: in-content (after the third top-level
+paragraph), directly below the body, and above related articles. All three read
+their slot id from `NEXT_PUBLIC_ADSENSE_SLOT_*` and render **nothing at all**
+when the id is missing — an empty reserved box on every article looks broken and
+earns nothing in return. See `.env.local.example` for where the ids come from.
+
+Because these are `NEXT_PUBLIC_*`, they are baked in at build time: setting them
+in Netlify is not enough, a build has to run afterwards.
+
+Two things are deliberately left as decisions rather than code:
+
+- **Auto ads.** If it is on, Google adds its own placements on top of these
+  three. That sometimes raises revenue and often breaks the page, especially the
+  interstitials on mobile. Turning both on at once for the first time makes it
+  impossible to tell which change did what — measure the owned units for a week
+  first.
+- **Ad blockers.** The gaming audience is among the heaviest users of them, so a
+  meaningful share of impressions will never happen. That is plan data, not a
+  bug. The membership system already exists, so an "ad-free membership" is a
+  small but real second revenue line later — and it would come from the most
+  loyal reader, who is also the one most likely to be blocking.
+
+---
+
 ## License
 
 Code is MIT. **GTA**, **Grand Theft Auto**, **Vice City** and **Rockstar Games** are trademarks of **Take-Two Interactive**. This site is an independent fan project and is **not affiliated** with or endorsed by Rockstar Games. Use original artwork only — do not commit copyrighted images to this repo.
