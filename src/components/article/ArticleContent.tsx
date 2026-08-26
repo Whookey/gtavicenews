@@ -166,7 +166,7 @@ export default function ArticleContent({
 
         {bodyAfter && (
           <>
-            <AdSlot slot={inArticleSlot} className="my-8" />
+            <AdSlot slot={inArticleSlot} />
             <article
               className="article-prose"
               dangerouslySetInnerHTML={{ __html: bodyAfter }}
