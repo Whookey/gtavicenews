@@ -35,6 +35,8 @@ export interface ArticleFrontmatter {
 }
 
 export interface Article {
+  /** Satirin kendi kimligi: forum konusu `source_article_id` ile buna bagli. */
+  id: string;
   frontmatter: ArticleFrontmatter;
   content: string;
   contentHtml: string;

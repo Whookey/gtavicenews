@@ -6,6 +6,8 @@ import ShareButtons from './ShareButtons';
 import ReadingProgress from './ReadingProgress';
 import RelatedArticles from './RelatedArticles';
 import AdSlot from '@/components/ads/AdSlot';
+import { splitForInArticleAd } from '@/lib/article-split';
+import type { ArticleDiscussion } from '@/lib/forum';
 import type { Article, Locale } from '@/types';
 import { SITE_URL } from '@/lib/seo';
 import { forumPath } from '@/lib/paths';
@@ -28,11 +30,24 @@ interface ArticleContentProps {
   related: Article[];
   locale: Locale;
   pathname: string;
+  /** The forum thread opened for this article, when the pipeline made one. */
+  discussion?: ArticleDiscussion | null;
 }
 
-export default function ArticleContent({ article, related, locale, pathname }: ArticleContentProps) {
+export default function ArticleContent({
+  article, related, locale, pathname, discussion = null,
+}: ArticleContentProps) {
   const t = useTranslations();
   const { frontmatter, contentHtml, readingTime, section, sources } = article;
+
+  // The in-content unit is the placement that earns most, but only when the
+  // body can be cut without tearing it. splitForInArticleAd returns after: ''
+  // whenever it cannot find a top-level paragraph boundary far enough in, and
+  // then the article renders exactly as it did before.
+  const inArticleSlot = process.env.NEXT_PUBLIC_ADSENSE_SLOT_IN_ARTICLE;
+  const { before: bodyBefore, after: bodyAfter } = inArticleSlot
+    ? splitForInArticleAd(contentHtml)
+    : { before: contentHtml, after: '' };
 
   const basePath = section === 'news' ? NEWS_PATH[locale] : GUIDES_PATH[locale];
   const backLabel = section === 'news' ? t('article.backToNews') : t('article.backToGuides');
@@ -146,8 +161,18 @@ export default function ArticleContent({ article, related, locale, pathname }: A
         {/* Body HTML from Tiptap / admin editor */}
         <article
           className="article-prose"
-          dangerouslySetInnerHTML={{ __html: contentHtml }}
+          dangerouslySetInnerHTML={{ __html: bodyBefore }}
         />
+
+        {bodyAfter && (
+          <>
+            <AdSlot slot={inArticleSlot} className="my-8" />
+            <article
+              className="article-prose"
+              dangerouslySetInnerHTML={{ __html: bodyAfter }}
+            />
+          </>
+        )}
 
         {/* Ad, directly under the body: the reader has finished the piece and is
             deciding what to do next, which is where a display unit earns most
@@ -279,6 +304,33 @@ export default function ArticleContent({ article, related, locale, pathname }: A
       </div>
 
       {/* ── Related articles ─────────────────────────────────────── */}
+      {/* The forum thread this article opened. */}
+      {discussion && (
+        <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 mb-12">
+          <a
+            href={`/${locale}/${forumPath(locale)}/${discussion.categorySlug}/${discussion.threadId}`}
+            className="glass block rounded-2xl border border-white/10 hover:border-neon-cyan/40 p-5 transition-colors group"
+          >
+            <p className="font-mono text-[0.6rem] tracking-widest uppercase text-neon-cyan mb-2">
+              {locale === 'tr' ? 'Bu haber forumda tartışılıyor'
+                : locale === 'es' ? 'Esta noticia se debate en el foro'
+                : locale === 'de' ? 'Diese Meldung wird im Forum diskutiert'
+                : 'This story is being discussed'}
+            </p>
+            <p className="text-ink group-hover:text-neon-yellow transition-colors font-medium leading-snug">
+              {discussion.title}
+            </p>
+            <p className="text-sm text-ink-muted mt-1.5">
+              {discussion.replyCount}{' '}
+              {locale === 'tr' ? 'yanıt · sen ne düşünüyorsun?'
+                : locale === 'es' ? 'respuestas · ¿tú qué opinas?'
+                : locale === 'de' ? 'Antworten · was meinst du?'
+                : 'replies · what do you think?'}
+            </p>
+          </a>
+        </div>
+      )}
+
       {related.length > 0 && (
         <div className="mx-auto max-w-7xl px-4 sm:px-6 mb-16">
           <AdSlot slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_RELATED} />

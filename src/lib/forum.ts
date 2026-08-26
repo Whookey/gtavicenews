@@ -144,6 +144,53 @@ export async function getThread(threadId: string, userId?: string): Promise<Foru
   return thread;
 }
 
+export interface ArticleDiscussion {
+  threadId: string;
+  title: string;
+  categorySlug: string;
+  replyCount: number;
+}
+
+/**
+ * The forum thread opened for an article, if there is one.
+ *
+ * The content pipeline already opens a thread per published article and writes
+ * `source_article_id` on it, but nothing ever linked back: a reader finished
+ * the piece with no door into the rest of the site. Sending one visitor to a
+ * second page is two impressions instead of one, and it is a far easier lever
+ * than chasing a higher RPM on the first.
+ *
+ * Failure is silent on purpose. This is a band under an article; if the forum
+ * table is unreachable the article still has to render.
+ */
+export async function getThreadForArticle(articleId: string): Promise<ArticleDiscussion | null> {
+  if (!articleId) return null;
+  const sb = getClient();
+  const { data } = await sb
+    .from('forum_threads')
+    .select('id, title, reply_count, category:forum_categories(slug)')
+    .eq('source_article_id', articleId)
+    .eq('status', 'published')
+    .maybeSingle();
+
+  if (!data) return null;
+  const row = data as unknown as {
+    id: string;
+    title: string;
+    reply_count: number | null;
+    category: { slug: string } | { slug: string }[] | null;
+  };
+  const category = Array.isArray(row.category) ? row.category[0] : row.category;
+  if (!category?.slug) return null;
+
+  return {
+    threadId: row.id,
+    title: row.title,
+    categorySlug: category.slug,
+    replyCount: row.reply_count ?? 0,
+  };
+}
+
 /**
  * Increments a thread's view count. Call this once, from the page component
  * only (not generateMetadata, which also fetches the thread) — calling it in

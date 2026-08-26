@@ -5,6 +5,7 @@ import { getTranslations } from 'next-intl/server';
 import type { Metadata } from 'next';
 import { routing } from '@/i18n/routing';
 import { getArticleBySlug, getRelatedArticles } from '@/lib/content';
+import { getThreadForArticle } from '@/lib/forum';
 import { buildArticleSchema, buildBreadcrumbSchema, SITE_URL, DEFAULT_OG_IMAGE } from '@/lib/seo';
 import ArticleContent from '@/components/article/ArticleContent';
 import type { Locale } from '@/types';
@@ -82,7 +83,12 @@ export default async function NewsArticlePage({ params }: ArticlePageProps) {
 
   if (!article) notFound();
 
-  const related = await getRelatedArticles('news', loc, slug, 3);
+  // Makale sonundaki forum bandi: ziyaretciyi ikinci sayfaya goturmek,
+  // ayni sayfada daha yuksek RPM aramaktan kolay ve dogrudan iki kat gosterim.
+  const [related, discussion] = await Promise.all([
+    getRelatedArticles('news', loc, slug, 3),
+    getThreadForArticle(article.id),
+  ]);
   const pathname = `${NEWS_PATH[locale] ?? `/${locale}/news`}/${slug}`;
 
   const articleSchema = buildArticleSchema({
@@ -117,6 +123,7 @@ export default async function NewsArticlePage({ params }: ArticlePageProps) {
         related={related}
         locale={loc}
         pathname={pathname}
+        discussion={discussion}
       />
     </>
   );

@@ -31,6 +31,7 @@ function dbArticleToArticle(
   translations: Partial<Record<Locale, string>> = {}
 ): Article {
   return {
+    id: row.id,
     frontmatter: {
       title: row.title,
       description: row.summary,
@@ -63,6 +64,7 @@ function dbGuideToArticle(
   translations: Partial<Record<Locale, string>> = {}
 ): Article {
   return {
+    id: row.id,
     frontmatter: {
       title: row.title,
       description: row.summary,
