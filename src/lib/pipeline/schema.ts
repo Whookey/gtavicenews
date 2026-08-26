@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { repairHtml } from '@/lib/html-repair';
 
 export const PipelineSourceSchema = z.object({
   source_name: z.string().min(1),
@@ -10,7 +11,10 @@ export const PipelineArticleSchema = z.object({
   locale: z.enum(['en', 'tr', 'es', 'de']),
   title: z.string().min(5).max(200),
   summary: z.string().min(20).max(400),
-  body_html: z.string().min(100),
+  // Model arada bir kapanis etiketini dusuruyor ve sema yalnizca uzunluga
+  // bakiyordu. Onarim burada, semanin icinde: boylece govdeyi kullanan
+  // hicbir kod yolu bu adimi atlayamaz.
+  body_html: z.string().min(100).transform((html) => repairHtml(html).html),
   category: z.enum([
     'official_news', 'rumors', 'leaks', 'theories', 'gameplay_analysis',
     'characters', 'locations', 'vehicles', 'weapons', 'rockstar_history',
