@@ -5,6 +5,7 @@ import { TrustBadge, TrustBanner } from '@/components/ui/TrustBadge';
 import ShareButtons from './ShareButtons';
 import ReadingProgress from './ReadingProgress';
 import RelatedArticles from './RelatedArticles';
+import AdSlot from '@/components/ads/AdSlot';
 import type { Article, Locale } from '@/types';
 import { SITE_URL } from '@/lib/seo';
 import { forumPath } from '@/lib/paths';
@@ -148,6 +149,13 @@ export default function ArticleContent({ article, related, locale, pathname }: A
           dangerouslySetInnerHTML={{ __html: contentHtml }}
         />
 
+        {/* Ad, directly under the body: the reader has finished the piece and is
+            deciding what to do next, which is where a display unit earns most
+            without interrupting the read. Deliberately not spliced into
+            contentHtml — that string is arbitrary HTML and cutting it at a
+            </p> can land inside a blockquote and break the markup. */}
+        <AdSlot slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_BELOW_ARTICLE} />
+
         {/* ── Tags ───────────────────────────────────────────────── */}
         {frontmatter.tags.length > 0 && (
           <div className="mt-12 pt-8 border-t border-white/8">
@@ -273,6 +281,7 @@ export default function ArticleContent({ article, related, locale, pathname }: A
       {/* ── Related articles ─────────────────────────────────────── */}
       {related.length > 0 && (
         <div className="mx-auto max-w-7xl px-4 sm:px-6 mb-16">
+          <AdSlot slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_RELATED} />
           <RelatedArticles articles={related} locale={locale} />
         </div>
       )}
