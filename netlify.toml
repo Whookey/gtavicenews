@@ -20,13 +20,13 @@
 
 # ─── Cron schedules ────────────────────────────────────────────────────────
 [functions."cron-gta6"]
-  schedule = "0 9 * * *"       # Every day 09:00 UTC — GTA VI (6 articles)
+  schedule = "0 9 * * *"       # Every day 09:00 UTC — GTA VI (1 topic)
 
 [functions."cron-gtaonline"]
-  schedule = "0 12 * * *"      # Every day 12:00 UTC — GTA Online (3 articles)
+  schedule = "0 12 * * 2,4,6"  # Tue/Thu/Sat 12:00 UTC — GTA Online (1 topic)
 
 [functions."cron-classic"]
-  schedule = "0 18 * * *"      # Every day 18:00 UTC — Classic GTA rotation (3 articles)
+  schedule = "0 18 * * 1,3,5"  # Mon/Wed/Fri 18:00 UTC — Classic GTA rotation (1 topic)
 
 [functions."cron-strategy"]
   schedule = "0 8 * * 1"       # Every Monday 08:00 UTC — Weekly strategy + GTA Series

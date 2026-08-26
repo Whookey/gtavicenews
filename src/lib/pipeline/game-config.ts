@@ -36,7 +36,7 @@ export const GAME_CONFIGS: Record<GameKey, GameConfig> = {
   gta6: {
     key: 'gta6',
     displayName: 'GTA VI',
-    topicsPerRun: 2,
+    topicsPerRun: 1,   // halved: was 2
     topics: [
       'GTA 6 release November 19 2026 latest news',
       'GTA VI trailer analysis new details',
@@ -234,19 +234,21 @@ These are definitive reference articles: aim for depth, include an FAQ section i
 
 // ── Classic rotation (day of week → game) ─────────────────────────────────
 // Used by /api/cron/classic
-export const CLASSIC_ROTATION: Record<number, GameKey> = {
-  1: 'gta5',      // Monday
-  2: 'gta_sa',    // Tuesday
-  3: 'gta4',      // Wednesday
-  4: 'gta_vc',    // Thursday
-  5: 'gta3',      // Friday
-  6: 'gta5',      // Saturday (repeat)
-  0: 'gta_series', // Sunday
-};
+/** Every classic game, in the order the rotation walks them. */
+export const CLASSIC_CYCLE: GameKey[] = [
+  'gta5', 'gta_sa', 'gta4', 'gta_vc', 'gta3', 'gta_series',
+];
 
 export function getClassicGameForToday(): GameKey {
-  const day = new Date().getDay(); // 0=Sun, 1=Mon, ...
-  return CLASSIC_ROTATION[day] ?? 'gta5';
+  // Counted in whole days rather than read off the weekday.
+  //
+  // CLASSIC_ROTATION is a weekday table, which worked while this cron ran
+  // every day. It now runs three days a week, and a weekday table would pin
+  // it to those three weekdays' games forever — San Andreas, Vice City and
+  // the series retrospectives would never be written again. Counting days
+  // keeps all six in the cycle whichever days the cron happens to fire.
+  const days = Math.floor(Date.now() / 86_400_000);
+  return CLASSIC_CYCLE[days % CLASSIC_CYCLE.length];
 }
 
 export function getTopicForRun(config: GameConfig, runIndex: number): string {

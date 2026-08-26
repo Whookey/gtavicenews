@@ -1,7 +1,7 @@
 /**
  * Netlify Scheduled Function — Classic GTA rotation
- * Runs every day at 18:00 UTC. Day of week picks the game:
- * Mon=GTA5 Tue=SA Wed=GTA4 Thu=VC Fri=GTA3 Sat=GTA5 Sun=Series
+ * Runs Mon/Wed/Fri at 18:00 UTC. The game advances one step per day:
+ * GTA5 -> San Andreas -> GTA4 -> Vice City -> GTA3 -> Series, then repeats.
  * Dispatches to the background worker (15-min budget).
  */
 import type { Config } from '@netlify/functions';
@@ -26,5 +26,5 @@ export default async function handler() {
 }
 
 export const config: Config = {
-  schedule: '0 18 * * *',  // Every day at 18:00 UTC
+  schedule: '0 18 * * 1,3,5',  // Mon/Wed/Fri at 18:00 UTC
 };

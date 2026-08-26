@@ -1,6 +1,6 @@
 /**
  * Netlify Scheduled Function — GTA Online Pipeline
- * Runs every day at 12:00 UTC.
+ * Runs Tue/Thu/Sat at 12:00 UTC.
  * Dispatches to the background worker (15-min budget).
  */
 import type { Config } from '@netlify/functions';
@@ -23,5 +23,5 @@ export default async function handler() {
 }
 
 export const config: Config = {
-  schedule: '0 12 * * *',  // Every day at 12:00 UTC
+  schedule: '0 12 * * 2,4,6',  // Tue/Thu/Sat at 12:00 UTC
 };
