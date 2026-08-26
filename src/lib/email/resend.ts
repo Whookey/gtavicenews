@@ -33,7 +33,7 @@ function getClient(): Resend | null {
  * drift apart.
  */
 const FROM = process.env.EMAIL_FROM ?? 'GTAViceNews <noreply@gtavicenews.com>';
-const REPLY_TO = process.env.EMAIL_REPLY_TO ?? 'emirhantorlak811@gmail.com';
+const REPLY_TO = process.env.EMAIL_REPLY_TO ?? 'iletisim@emoftware.com';
 
 export interface SendResult {
   ok: boolean;

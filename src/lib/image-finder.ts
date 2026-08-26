@@ -146,7 +146,7 @@ export function getRandomPoolImage(category: string): string {
 async function fetchOgImage(pageUrl: string): Promise<FoundImage | null> {
   try {
     const response = await fetch(pageUrl, {
-      headers: { 'User-Agent': 'GTAViceNews/1.0 (contact@gtavicenews.com)' },
+      headers: { 'User-Agent': 'GTAViceNews/1.0 (iletisim@emoftware.com)' },
       signal: AbortSignal.timeout(6000),
     });
     if (!response.ok) return null;
@@ -230,7 +230,7 @@ async function fetchWikipediaImage(term: string): Promise<FoundImage | null> {
     const encoded  = encodeURIComponent(term);
     const url      = `https://en.wikipedia.org/api/rest_v1/page/summary/${encoded}`;
     const response = await fetch(url, {
-      headers: { 'User-Agent': 'GTAViceNews/1.0 (contact@gtavicenews.com)' },
+      headers: { 'User-Agent': 'GTAViceNews/1.0 (iletisim@emoftware.com)' },
       signal: AbortSignal.timeout(5000),
     });
 

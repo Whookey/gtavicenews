@@ -32,7 +32,7 @@ export default async function ContactPage({ params }: PageProps) {
   const t = await getTranslations({ locale, namespace: 'pages.contact' });
   const tSite = await getTranslations({ locale, namespace: 'site' });
 
-  const CONTACT_EMAIL = 'emirhantorlak811@gmail.com';
+  const CONTACT_EMAIL = 'iletisim@emoftware.com';
 
   const channels = [
     {
