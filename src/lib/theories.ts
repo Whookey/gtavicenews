@@ -80,6 +80,12 @@ export async function getTheory(id: string, userId?: string): Promise<Theory | n
   return theory;
 }
 
+/** Increments a theory's view count. Call once per real visit, from the page component. */
+export function incrementTheoryViews(id: string): void {
+  const sb = getClient();
+  sb.rpc('increment_theory_views', { theory_id: id }).then(undefined, () => {});
+}
+
 export async function getTopTheorists(limit = 5) {
   const sb = getClient();
   const { data } = await sb

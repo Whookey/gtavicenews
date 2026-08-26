@@ -2,8 +2,9 @@ import { notFound } from 'next/navigation';
 import { formatDistanceToNow } from 'date-fns';
 import type { Metadata } from 'next';
 import { routing } from '@/i18n/routing';
-import { getTheory } from '@/lib/theories';
+import { getTheory, incrementTheoryViews } from '@/lib/theories';
 import { getCurrentUser } from '@/lib/auth';
+import { isBotRequest } from '@/lib/bot-detection';
 import { SITE_URL } from '@/lib/seo';
 import CredibilityVoting from '@/components/theory/CredibilityVoting';
 import TheoryOwnerActions from '@/components/theory/TheoryOwnerActions';
@@ -41,6 +42,10 @@ export default async function TheoryDetailPage({ params }: Props) {
   const user = await getCurrentUser();
   const theory = await getTheory(id, user?.id);
   if (!theory) notFound();
+
+  if (!(await isBotRequest())) {
+    incrementTheoryViews(theory.id);
+  }
 
   const author = theory.author;
   const theoriesBase = loc === 'tr' ? 'teoriler' : loc === 'es' ? 'teorias' : loc === 'de' ? 'theorien' : 'theories';

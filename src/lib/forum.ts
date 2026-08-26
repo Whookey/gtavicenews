@@ -141,10 +141,17 @@ export async function getThread(threadId: string, userId?: string): Promise<Foru
     thread.user_vote = (vote as { value: number } | null)?.value ?? null;
   }
 
-  // Increment view count (best-effort, uses SECURITY DEFINER RPC to bypass RLS)
-  sb.rpc('increment_thread_views', { thread_id: threadId }).then(undefined, () => {});
-
   return thread;
+}
+
+/**
+ * Increments a thread's view count. Call this once, from the page component
+ * only (not generateMetadata, which also fetches the thread) — calling it in
+ * both would double-count every real visit.
+ */
+export function incrementThreadViews(threadId: string): void {
+  const sb = getClient();
+  sb.rpc('increment_thread_views', { thread_id: threadId }).then(undefined, () => {});
 }
 
 export async function getThreadReplies(

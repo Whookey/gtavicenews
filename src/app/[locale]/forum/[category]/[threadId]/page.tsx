@@ -2,7 +2,8 @@ import { notFound } from 'next/navigation';
 import { formatDistanceToNow } from 'date-fns';
 import type { Metadata } from 'next';
 import { routing } from '@/i18n/routing';
-import { getThread, getThreadReplies } from '@/lib/forum';
+import { getThread, getThreadReplies, incrementThreadViews } from '@/lib/forum';
+import { isBotRequest } from '@/lib/bot-detection';
 import { SITE_URL } from '@/lib/seo';
 import VoteButtons from '@/components/forum/VoteButtons';
 import ThreadRepliesSection from '@/components/forum/ThreadRepliesSection';
@@ -43,6 +44,10 @@ export default async function ThreadPage({ params }: Props) {
   ]);
 
   if (!thread) notFound();
+
+  if (!(await isBotRequest())) {
+    incrementThreadViews(thread.id);
+  }
 
   const forumBase = loc === 'es' ? 'foro' : 'forum';
   const author = thread.author;
