@@ -154,6 +154,44 @@ export async function reclaimStuckJobs(olderThanMinutes = 20): Promise<number> {
   return count;
 }
 
+/**
+ * Give permanently-failed jobs another chance, some time later.
+ *
+ * Necessary because `idempotency_key` is UNIQUE: once a story's write job is
+ * marked `failed`, `enqueue` can never create another one, so the story is
+ * stuck forever. That is correct behaviour for a job that failed on its own
+ * merits and wrong for one that failed on a provider outage — and the queue
+ * cannot tell the two apart at the time.
+ *
+ * A stale Gemini key made this concrete: eight jobs exhausted their attempts
+ * inside a few minutes, and clearing them by hand would have been the exact
+ * daily maintenance this system exists to avoid.
+ *
+ * So: after a cooling-off period, failed jobs go back to the queue — but only
+ * to a hard ceiling on total attempts, so a genuinely broken job retries a
+ * bounded number of times and then stays failed for a human to look at.
+ */
+export async function reviveFailedJobs(olderThanMinutes = 30, attemptCeiling = 9): Promise<number> {
+  const sb = createAdminClient();
+  const cutoff = new Date(Date.now() - olderThanMinutes * 60_000).toISOString();
+
+  const { data } = await sb
+    .from('jobs')
+    .update({ status: 'retrying', run_after: new Date().toISOString(), locked_at: null, locked_by: null })
+    .eq('status', 'failed')
+    .lt('finished_at', cutoff)
+    .lt('attempts', attemptCeiling)
+    .select('id, kind');
+
+  const count = data?.length ?? 0;
+  if (count > 0) {
+    await logInfo('jobs', `revived ${count} failed jobs for another attempt`, {
+      kinds: [...new Set((data ?? []).map(j => j.kind as string))],
+    });
+  }
+  return count;
+}
+
 export interface QueueHealth {
   queued: number; running: number; retrying: number; failed: number; completedLastHour: number;
 }

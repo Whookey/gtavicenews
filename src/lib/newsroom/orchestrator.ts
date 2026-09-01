@@ -26,7 +26,7 @@ import { translateArticle } from './translate';
 import { queueSocialForArticle, sendQueuedPosts } from './social';
 import { refreshArticle } from './refresh';
 import { linkEntitiesForArticle } from './entities';
-import { claimJobs, completeJob, failJob, enqueue, reclaimStuckJobs, type Job } from './jobs';
+import { claimJobs, completeJob, failJob, enqueue, reclaimStuckJobs, reviveFailedJobs, type Job } from './jobs';
 import { logInfo, logWarn, errMessage } from './log';
 
 // ─── Settings ──────────────────────────────────────────────────────────────
@@ -120,6 +120,7 @@ export async function runCycle(opts: { force?: boolean } = {}): Promise<CycleRes
   }
 
   await reclaimStuckJobs();
+  await reviveFailedJobs();
 
   await logInfo('monitor', 'cycle complete', { ...result });
   return result;
