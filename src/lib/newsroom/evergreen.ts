@@ -82,6 +82,21 @@ export async function writeEvergreenTopic(topicId: string): Promise<{ status: st
   const target = lengthTarget(topic.content_type as string);
   const gameName = await gameNameFor(topic.game_key as string | null);
 
+  // How long this page can honestly be, given what the archive actually holds
+  // on the subject.
+  //
+  // The type floors assume a reporter with a story in hand. A reference page
+  // is written from our own back catalogue, and some subjects have very
+  // little in it: Rockstar has not published GTA VI's system requirements, so
+  // the honest page about them is a few hundred words saying what is and is
+  // not known. Holding it to an explainer's 700 leaves two outcomes, and both
+  // are worse than a short correct page — a padded one, or none at all.
+  //
+  // A quarter of the source material is a deliberately conservative ratio.
+  // Writing more words than the material supports is where padding starts.
+  const materialWords = context.text.split(/\s+/).length;
+  const floor = Math.max(400, Math.min(target.min, Math.round(materialWords / 4)));
+
   const { data: draft, meta } = await completeJSON<EvergreenOutput>({
     task: 'write',
     system: `You write reference articles for GTAViceNews about the Grand Theft
@@ -104,21 +119,26 @@ outright and nothing is published. Reach it by covering more of the subject,
 never by saying the same thing at greater length.
 
 Someone searching this question wants the surrounding detail too. Work through
-the material and give each distinct part of the answer its own <h2> section
-with real content under it — what is established, what is still unconfirmed,
-what changed and when, how it compares to the previous game, what it means for
-the reader in practice. Four to six such sections is normal at this length.
+the material and give each distinct part of the answer its own <h2> section --
+what is established, what is still unconfirmed, what changed and when, how it
+compares to the previous game, what it means for the reader in practice.
 
-If, having done that, the reference material genuinely cannot support the
-floor, set insufficient_material: true and stop. Those are the only two
-acceptable outcomes. Do not submit a short draft: an honest "not enough
-material" is useful, and a padded article is worse than no article, but a
-draft that stops early because you ran out of momentum is neither.`,
+Every <h2> must be followed by at least two <p> paragraphs of prose. A page
+that is headings and bullet lists with no prose between them is rejected: it
+reads as notes rather than as writing, and it is the thing to avoid most when
+you are asked for more sections. Lists are for genuinely enumerable things,
+never as a substitute for explaining something.
+
+If the reference material genuinely cannot support the floor, set
+insufficient_material: true and stop. Those are the only two acceptable
+outcomes. Do not submit a short draft: an honest "not enough material" is
+useful, and a padded article is worse than no article, but a draft that stops
+early because you ran out of momentum is neither.`,
     prompt: `Topic: ${topic.title}
 Game: ${gameName}
 Search intent this page must satisfy: ${topic.intent ?? topic.title}
 Content type: ${topic.content_type}
-Length: aim for ${target.target} words. Hard floor ${target.min} words — below that it is rejected.
+Length: aim for ${Math.max(floor, Math.min(target.target, floor * 2))} words. Hard floor ${floor} words — below that it is rejected.
 
 REFERENCE MATERIAL — our own published articles on this subject:
 ${context.text}
@@ -127,7 +147,7 @@ Return JSON only.`,
     schema: EVERGREEN_SCHEMA as unknown as Record<string, unknown>,
     maxTokens: 10_000,
     temperature: 0.6,
-    promptVersion: 'evergreen-v2',
+    promptVersion: 'evergreen-v3',
     refId: topicId,
   });
 
@@ -144,6 +164,7 @@ Return JSON only.`,
     seoDescription: draft.seo_description,
     contentType: topic.content_type as string,
     confirmation: 'reported',
+    minWords: floor,
     // An evergreen piece inherits the source chain of everything it
     // synthesises, so the sourcing requirement is satisfied by its inputs.
     sourceUrls: context.sourceUrls,
@@ -196,7 +217,7 @@ Return JSON only.`,
       coverCredit: cover?.credit ?? null,
       provenance: {
         model: `${meta.provider}/${meta.model}`,
-        prompt_version: 'evergreen-v2',
+        prompt_version: 'evergreen-v3',
         topic_id: topicId,
         built_from: context.articles.map(a => a.id),
       },

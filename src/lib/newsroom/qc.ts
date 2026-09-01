@@ -28,6 +28,21 @@ export interface QCInput {
   sourceUrls: string[];
   /** Titles already live in this locale, for the near-duplicate check. */
   recentTitles?: string[];
+  /**
+   * Override the word floor for this piece.
+   *
+   * The type floors assume a reporter with a story in front of them. A
+   * reference page is written from whatever the archive holds on its subject,
+   * and some subjects have very little in it — Rockstar has not published GTA
+   * VI's system requirements, so the honest page about them is short. Holding
+   * that page to an explainer's 700 words does not make it better; it makes
+   * it padded, or unwritten.
+   *
+   * The caller computes this from the material it actually has. It can only
+   * lower the floor, never raise it above what the type demands, and
+   * `ABSOLUTE_FLOOR` is where lowering stops.
+   */
+  minWords?: number;
 }
 
 export interface QCResult {
@@ -130,14 +145,20 @@ export function runQC(input: QCInput): QCResult {
   const wordCount = countWords(cleanHtml);
   const target = lengthTarget(input.contentType);
 
+  // No page is worth publishing below this, whatever the caller says.
+  const ABSOLUTE_FLOOR = 400;
+  const floor = input.minWords === undefined
+    ? target.min
+    : Math.max(ABSOLUTE_FLOOR, Math.min(target.min, input.minWords));
+
   // ── Sources: the non-negotiable one ───────────────────────────────────
   if (input.sourceUrls.length === 0) {
     errors.push('no sources attached — an article without a source chain never publishes');
   }
 
   // ── Length, judged against this content type, not one global floor ────
-  if (wordCount < target.min) {
-    errors.push(`too short for ${input.contentType}: ${wordCount} words, floor ${target.min}`);
+  if (wordCount < floor) {
+    errors.push(`too short for ${input.contentType}: ${wordCount} words, floor ${floor}`);
   }
   if (wordCount > target.max * 1.35) {
     warnings.push(`long for ${input.contentType}: ${wordCount} words vs ceiling ${target.max}`);

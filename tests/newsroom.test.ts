@@ -406,3 +406,47 @@ describe('provider fallback', () => {
     }
   });
 });
+
+describe('reference page word floor', () => {
+  test('a caller may lower the floor but never below 400', () => {
+    // A reference page is written from whatever the archive holds. Some
+    // subjects have almost nothing in it, and an honest short page beats a
+    // padded long one — but not below the point where a page stops being
+    // worth publishing at all.
+    const body = '<p>' + 'word '.repeat(420) + '</p>';
+    const ok = runQC({
+      title: 'A reference page about something thinly covered',
+      standfirst: 'It answers the question with what is actually known.',
+      bodyHtml: body,
+      contentType: 'explainer',
+      confirmation: 'reported',
+      sourceUrls: ['https://www.eurogamer.net/example'],
+      minWords: 200,
+    });
+    assert.ok(!ok.errors.some(e => e.includes('too short')), ok.errors.join('; '));
+
+    const tooShort = runQC({
+      title: 'A reference page with almost nothing behind it',
+      standfirst: 'It answers the question with what is actually known.',
+      bodyHtml: '<p>' + 'word '.repeat(300) + '</p>',
+      contentType: 'explainer',
+      confirmation: 'reported',
+      sourceUrls: ['https://www.eurogamer.net/example'],
+      minWords: 100,
+    });
+    assert.ok(tooShort.errors.some(e => e.includes('too short')), 'floor of 400 was not enforced');
+  });
+
+  test('the override cannot raise the floor above what the type demands', () => {
+    const r = runQC({
+      title: 'A news item of ordinary length for its type',
+      standfirst: 'It reports the thing that happened.',
+      bodyHtml: '<p>' + 'word '.repeat(400) + '</p>',
+      contentType: 'news',
+      confirmation: 'reported',
+      sourceUrls: ['https://www.eurogamer.net/example'],
+      minWords: 9000,
+    });
+    assert.ok(!r.errors.some(e => e.includes('too short')), r.errors.join('; '));
+  });
+});
