@@ -55,8 +55,23 @@
 # Kept in netlify.toml rather than in middleware so they are answered at the
 # edge without invoking a function — these are dead URLs and should cost
 # nothing to serve.
+# Both the bare path and everything under it. Netlify's `/*` splat does not
+# match an empty remainder, so a rule for "/:locale/forum/*" alone leaves
+# "/en/forum" itself unhandled — which is the exact URL that is indexed.
+[[redirects]]
+  from   = "/:locale/forum"
+  to     = "/410.html"
+  status = 410
+  force  = true
+
 [[redirects]]
   from   = "/:locale/forum/*"
+  to     = "/410.html"
+  status = 410
+  force  = true
+
+[[redirects]]
+  from   = "/:locale/foro"
   to     = "/410.html"
   status = 410
   force  = true
@@ -68,13 +83,31 @@
   force  = true
 
 [[redirects]]
+  from   = "/:locale/profile"
+  to     = "/410.html"
+  status = 410
+  force  = true
+
+[[redirects]]
   from   = "/:locale/profile/*"
   to     = "/410.html"
   status = 410
   force  = true
 
 [[redirects]]
+  from   = "/:locale/profil"
+  to     = "/410.html"
+  status = 410
+  force  = true
+
+[[redirects]]
   from   = "/:locale/profil/*"
+  to     = "/410.html"
+  status = 410
+  force  = true
+
+[[redirects]]
+  from   = "/:locale/perfil"
   to     = "/410.html"
   status = 410
   force  = true
