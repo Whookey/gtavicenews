@@ -188,6 +188,64 @@ function assemble(text: string, hashtag: string, url: string): string | null {
 
 export interface SendResult { posted: number; failed: number; skipped: number }
 
+
+/**
+ * How many posts the account may still send this calendar month.
+ *
+ * X's free API tier allows 500 posts a month, and it does not degrade
+ * gracefully — it returns 402 and the queue simply stops. That is what
+ * happened on the first busy day: eight posts went out, then every subsequent
+ * attempt failed, retried three times and was marked permanently failed. The
+ * stories were fine; the account just went quiet, and nothing said why.
+ *
+ * A budget makes the limit ours rather than theirs. Posts that do not fit
+ * stay queued instead of burning their three attempts against a wall, and the
+ * reason is logged once per pass rather than as a stream of API errors.
+ *
+ * 450 rather than 500 leaves room for the retries and for the manual post
+ * that gets sent from the phone during a launch.
+ */
+const MONTHLY_POST_BUDGET = Number(process.env.X_MONTHLY_POST_BUDGET ?? 450);
+
+/**
+ * The daily cap is the one that actually bites. Observed live: eight posts
+ * went out, and everything after that returned 402 for the rest of the day.
+ * Well under the monthly allowance, so the free tier is metering per day too.
+ * Ten is set below what we saw accepted rather than at it.
+ */
+const DAILY_POST_BUDGET = Number(process.env.X_DAILY_POST_BUDGET ?? 10);
+
+async function postedSince(sb: ReturnType<typeof createAdminClient>, since: Date): Promise<number | null> {
+  const { count, error } = await sb
+    .from('social_posts')
+    .select('*', { count: 'exact', head: true })
+    .eq('status', 'posted')
+    .gte('posted_at', since.toISOString());
+  return error ? null : (count ?? 0);
+}
+
+async function budgetRemaining(sb: ReturnType<typeof createAdminClient>): Promise<number> {
+  const monthStart = new Date();
+  monthStart.setUTCDate(1);
+  monthStart.setUTCHours(0, 0, 0, 0);
+
+  const dayStart = new Date(Date.now() - 24 * 3600_000);
+
+  const [monthCount, dayCount] = await Promise.all([
+    postedSince(sb, monthStart),
+    postedSince(sb, dayStart),
+  ]);
+
+  // A failed count must not silently stop posting: assume there is room and
+  // let the API be the authority, which is the behaviour we had before.
+  if (monthCount === null || dayCount === null) return DAILY_POST_BUDGET;
+
+  return Math.max(0, Math.min(
+    MONTHLY_POST_BUDGET - monthCount,
+    DAILY_POST_BUDGET - dayCount,
+  ));
+}
+
 /**
  * Send everything due.
  *
@@ -204,13 +262,21 @@ export async function sendQueuedPosts(max = 4): Promise<SendResult> {
     return out;
   }
 
+  const remaining = await budgetRemaining(sb);
+  if (remaining <= 0) {
+    await logWarn('social', 'X post budget spent, holding the queue', {
+      daily: DAILY_POST_BUDGET, monthly: MONTHLY_POST_BUDGET,
+    });
+    return out;
+  }
+
   const { data: due } = await sb
     .from('social_posts')
     .select('id, body, media_url, article_id, attempts')
     .eq('status', 'queued')
     .lte('scheduled_for', new Date().toISOString())
     .order('scheduled_for')
-    .limit(max);
+    .limit(Math.min(max, remaining));
 
   for (const post of due ?? []) {
     // Claim first: a second worker that starts mid-send must not see this row
@@ -232,6 +298,23 @@ export async function sendQueuedPosts(max = 4): Promise<SendResult> {
       out.posted++;
     } catch (err) {
       const message = errMessage(err);
+
+      // 402 is the access tier saying "not this month", not this post saying
+      // anything. Retrying it three times over 45 minutes marks a perfectly
+      // good post permanently failed and loses it; hold it for six hours and
+      // give the attempt back instead.
+      const rateLimited = /(402|429)/.test(message);
+      if (rateLimited) {
+        await sb.from('social_posts').update({
+          status: 'queued',
+          attempts: post.attempts as number,
+          scheduled_for: new Date(Date.now() + 6 * 3600_000).toISOString(),
+          error: message.slice(0, 500),
+        }).eq('id', post.id);
+        out.skipped++;
+        continue;
+      }
+
       const exhausted = (post.attempts as number) + 1 >= 3;
       await sb.from('social_posts').update({
         status: exhausted ? 'failed' : 'queued',
