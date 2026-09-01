@@ -27,7 +27,9 @@ import { insertArticle, decayHorizon, type SourceRecord } from './publish';
 import { enqueue } from './jobs';
 import { revalidateForArticle } from './revalidate';
 import { logInfo, logWarn, logError, errMessage } from './log';
-import { isRenderableImage } from '../../config/images';
+import { isRenderableImage, normalizeImageUrl } from '../../config/images';
+import { officialArtFor } from '../../config/game-art';
+import { creditForUrl } from '../../config/credits';
 
 interface StoryRow {
   id: string;
@@ -226,7 +228,7 @@ async function writeStoryInner(story: StoryRow): Promise<WriteResult> {
 
   // ── Persist ─────────────────────────────────────────────────────────────
   const translationGroup = crypto.randomUUID();
-  const cover = pickCover(signals, retrieved);
+  const cover = pickCover(signals, retrieved, story.game_key, translationGroup);
 
   const provenance = {
     model: `${meta.provider}/${meta.model}`,
@@ -258,6 +260,7 @@ async function writeStoryInner(story: StoryRow): Promise<WriteResult> {
       faq: draft.faq ?? null,
       coverUrl: cover?.url ?? null,
       coverAlt: cover?.alt ?? null,
+      coverCredit: cover?.credit ?? null,
       provenance,
       status: 'published',
       decayDueAt: decayHorizon(story.content_type, `${draft.title} ${draft.standfirst}`),
@@ -432,22 +435,53 @@ async function recentEnglishHeadlines(gameKey: string | null): Promise<string[]>
 /**
  * Cover image.
  *
- * Only images the source itself published as its og:image or feed enclosure,
- * and only recorded with attribution — never a scrape of whatever picture
- * happened to be on the page. Where nothing suitable exists the article
- * publishes without one rather than borrowing (#44, #91).
+ * Ordered by how directly the picture depicts the story it sits above:
+ *
+ *   1. The image the outlet published with this exact report. Nothing beats
+ *      it — it was chosen by someone who read the story.
+ *   2. Official first-party art of the game being written about. Not the
+ *      specific event, but genuinely the subject, and labelled as what it is.
+ *   3. Nothing.
+ *
+ * What is deliberately absent is the fourth option V1 took: an image
+ * generated or bought to fill the space. Those produced a hundred articles
+ * illustrated with invented cityscapes and thirty-six with stock photographs,
+ * including one street corner shared by fourteen articles across five games.
+ * A picture that does not depict the subject is a claim the article did not
+ * make and cannot support, and the sourcing standard applied to sentences has
+ * to apply to it too (#44, #52, #91).
+ *
+ * `alt` describes the picture rather than restating the headline. Under an
+ * official screenshot, a caption repeating the headline would tell a reader
+ * the image shows something it does not.
  */
-function pickCover(signals: SignalRow[], retrieved: RetrievedSource[]): { url: string; alt: string } | null {
+function pickCover(
+  signals: SignalRow[],
+  retrieved: RetrievedSource[],
+  gameKey: string | null,
+  seed: string,
+): { url: string; alt: string; credit: string | null } | null {
   // isRenderableImage is the gate, not a nicety: next/image returns 400 for a
   // host that is not in the allowlist, so storing one produces a broken hero
   // on every copy of the article. Better no image than a broken one.
-  const fromFeed = signals.find(s => isRenderableImage(s.image_url));
-  if (fromFeed?.image_url) return { url: fromFeed.image_url, alt: fromFeed.title.slice(0, 200) };
+  for (const s of signals) {
+    const url = normalizeImageUrl(s.image_url);
+    if (url && isRenderableImage(url)) {
+      return { url, alt: s.title.slice(0, 200), credit: creditForUrl(url) };
+    }
+  }
 
-  const fromPage = retrieved.find(r => r.ok && isRenderableImage(r.imageUrl));
-  if (fromPage?.imageUrl) return { url: fromPage.imageUrl, alt: (fromPage.title ?? '').slice(0, 200) };
+  for (const r of retrieved) {
+    const url = r.ok ? normalizeImageUrl(r.imageUrl) : null;
+    if (url && isRenderableImage(url)) {
+      return { url, alt: (r.title ?? '').slice(0, 200), credit: creditForUrl(url) };
+    }
+  }
 
-  return null;
+  // Seeded on the translation group so every language edition of the story
+  // carries the same picture.
+  const art = officialArtFor(gameKey, seed);
+  return art ? { url: art.url, alt: art.description, credit: art.credit } : null;
 }
 
 /**

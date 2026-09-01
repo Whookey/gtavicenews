@@ -61,7 +61,9 @@ export function baseMetadata(opts: {
   noindex?: boolean;
 }): Metadata {
   const url = canonical(opts.path);
-  const image = opts.image ?? `${SITE_URL}/og/default.svg`;
+  // Not an SVG: no social platform renders one in a link preview, so the
+  // previous default made every non-article share appear as a bare link.
+  const image = opts.image ?? `${SITE_URL}/og-image`;
 
   return {
     title: opts.title,

@@ -47,6 +47,16 @@ export const metadata: Metadata = {
   },
   manifest: '/site.webmanifest',
   formatDetection: { telephone: false },
+  // Ownership verification for Search Console and Bing Webmaster Tools.
+  // Read from the environment because the tokens belong to an account rather
+  // than to the codebase, and because a wrong one silently un-verifies the
+  // property. Absent variables emit nothing at all.
+  verification: {
+    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined,
+    other: process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION
+      ? { 'msvalidate.01': process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION }
+      : undefined,
+  },
 };
 
 export const viewport: Viewport = {
@@ -72,6 +82,34 @@ export const viewport: Viewport = {
 const THEME_SCRIPT = `(function(){try{var t=localStorage.getItem('theme');if(!t){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.dataset.theme=t;}catch(e){}})();`;
 
 /**
+ * Google Consent Mode v2 defaults.
+ *
+ * Not optional and not a nicety: since March 2024 Google will not serve
+ * personalised ads to traffic from the EEA, the UK or Switzerland unless the
+ * page signals consent state through this API, and AdSense accounts serving
+ * European traffic without it have their European inventory restricted. This
+ * site publishes in German and Spanish, so European traffic is not an edge
+ * case — it is a large part of the audience.
+ *
+ * Everything defaults to `denied`, which is the only correct starting point:
+ * consent has not been given at the moment this script runs, so claiming it
+ * has would be false regardless of where the reader is. The CMP configured in
+ * the AdSense dashboard calls `consent update` once the reader answers, and
+ * `wait_for_update` holds tags for 500ms so nothing fires against the default
+ * in the gap.
+ *
+ * `ads_data_redaction` strips identifiers from ad requests made while consent
+ * is denied. `url_passthrough` keeps campaign attribution working without
+ * cookies, so declining does not silently break analytics for everyone.
+ *
+ * This must be inline and synchronous in <head> — the consent defaults have
+ * to be on the dataLayer before gtag.js or the AdSense loader run, and both
+ * of those load `afterInteractive` from ThirdParty. A deferred version of
+ * this script would set the default after the requests it is meant to govern.
+ */
+const CONSENT_SCRIPT = `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',functionality_storage:'granted',security_storage:'granted',wait_for_update:500});gtag('set','ads_data_redaction',true);gtag('set','url_passthrough',true);`;
+
+/**
  * `lang` and `dir` come from the header next-intl's middleware sets.
  *
  * The root layout sits above the [locale] segment, so it cannot read the route
@@ -88,6 +126,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang={locale} dir={dir} suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: CONSENT_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <meta name="google-adsense-account" content="ca-pub-6022163568235763" />

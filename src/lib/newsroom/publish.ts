@@ -30,6 +30,7 @@ export interface ArticleDraft {
   faq?: Array<{ q: string; a: string }> | null;
   coverUrl?: string | null;
   coverAlt?: string | null;
+  coverCredit?: string | null;
   provenance: Record<string, unknown>;
   /** Null publishes immediately; a status of 'draft' holds it for review. */
   status?: 'published' | 'draft';
@@ -99,6 +100,7 @@ export async function insertArticle(draft: ArticleDraft, sources: SourceRecord[]
       seo_description: draft.seoDescription ?? null,
       cover_url: draft.coverUrl ?? null,
       cover_alt: draft.coverAlt ?? null,
+      cover_credit: draft.coverCredit ?? null,
       category: draft.category,
       content_type: draft.contentType,
       confirmation: draft.confirmation,

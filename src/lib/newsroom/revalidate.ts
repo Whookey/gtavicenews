@@ -13,6 +13,8 @@
  */
 
 import { logWarn, errMessage } from './log';
+import { submitToIndexNow } from './indexnow';
+import { SITE_URL } from '../../config/site';
 
 function siteBase(): string {
   return (
@@ -42,10 +44,25 @@ export async function revalidate(opts: { tags?: string[]; paths?: string[] }): P
   }
 }
 
-/** Everything a newly published or revised article should expire. */
+/**
+ * Everything a newly published or revised article should expire.
+ *
+ * The IndexNow ping rides along here rather than in the publisher because
+ * this is the one function every path that makes an article publicly
+ * different already calls — first publish, revision, refresh. Announcing a
+ * URL before the cache holding it has been expired would invite a crawler to
+ * fetch the previous version, so the order matters: revalidate, then tell the
+ * engines.
+ */
 export async function revalidateForArticle(locale: string, slug: string): Promise<void> {
   await revalidate({
     tags: ['feed', 'article'],
     paths: [`/${locale}`, `/${locale}/news`, `/${locale}/news/${slug}`],
   });
+
+  await submitToIndexNow([
+    `${SITE_URL}/${locale}/news/${slug}`,
+    `${SITE_URL}/${locale}/news`,
+    `${SITE_URL}/${locale}`,
+  ]);
 }

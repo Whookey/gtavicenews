@@ -41,6 +41,7 @@ interface SourceArticle {
   game_key: string | null;
   cover_url: string | null;
   cover_alt: string | null;
+  cover_credit: string | null;
   faq: Array<{ q: string; a: string }> | null;
   provenance: Record<string, unknown>;
 }
@@ -66,7 +67,7 @@ export async function translateArticle(articleId: string): Promise<TranslateResu
 
   const { data, error } = await sb
     .from('articles')
-    .select('id, translation_group, story_id, locale, title, standfirst, summary, body_html, seo_title, seo_description, category, content_type, confirmation, tags, game_key, cover_url, cover_alt, faq, provenance')
+    .select('id, translation_group, story_id, locale, title, standfirst, summary, body_html, seo_title, seo_description, category, content_type, confirmation, tags, game_key, cover_url, cover_alt, cover_credit, faq, provenance')
     .eq('id', articleId)
     .single();
 
@@ -133,6 +134,7 @@ export async function translateArticle(articleId: string): Promise<TranslateResu
         seo_description: localized.seo_description,
         cover_url: source.cover_url,
         cover_alt: source.cover_alt,
+        cover_credit: source.cover_credit,
         category: source.category,
         content_type: source.content_type,
         confirmation: source.confirmation,

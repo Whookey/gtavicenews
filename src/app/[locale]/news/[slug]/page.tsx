@@ -179,8 +179,21 @@ export default async function ArticlePage({
                     className="h-full w-full object-cover"
                   />
                 </div>
-                {article.cover_alt && (
-                  <figcaption className="mt-2 text-step--1 text-ink-3">{article.cover_alt}</figcaption>
+                {/* Caption and credit, not caption alone. The caption says
+                    what the picture shows; the credit says whose it is. A
+                    reader looking at official Rockstar art above a story
+                    Rockstar did not publish needs both to read the page
+                    correctly. */}
+                {(article.cover_alt || article.cover_credit) && (
+                  <figcaption className="mt-2 text-step--1 text-ink-3">
+                    {article.cover_alt}
+                    {article.cover_credit && (
+                      <span className="opacity-80">
+                        {article.cover_alt ? ' · ' : ''}
+                        Image: {article.cover_credit}
+                      </span>
+                    )}
+                  </figcaption>
                 )}
               </figure>
             )}

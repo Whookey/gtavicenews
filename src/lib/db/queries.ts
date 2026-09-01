@@ -51,7 +51,7 @@ function sb() {
 /** Only what a card needs. Selecting body_html into a 30-item feed would move
  *  megabytes per request for text nobody renders. */
 export const CARD_FIELDS =
-  'id, slug, locale, title, standfirst, summary, cover_url, cover_alt, category, content_type, confirmation, game_key, tags, published_at, updated_at, word_count';
+  'id, slug, locale, title, standfirst, summary, cover_url, cover_alt, cover_credit, category, content_type, confirmation, game_key, tags, published_at, updated_at, word_count';
 
 export interface ArticleCard {
   id: string;
@@ -62,6 +62,7 @@ export interface ArticleCard {
   summary: string;
   cover_url: string | null;
   cover_alt: string | null;
+  cover_credit: string | null;
   category: string | null;
   content_type: string;
   confirmation: string;
