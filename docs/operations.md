@@ -85,6 +85,31 @@ migration.
 The V2 cutover backup is in `backups/2026-09-01T16-02-58-548Z` — 160 articles,
 436 sources, 120 forum threads, 2 profiles.
 
+## The binding constraint: model quota
+
+Verified live via `/api/health?probe=1` on 2026-09-01:
+
+| Provider | State |
+|---|---|
+| Gemini | Works, but **free tier: 20 requests per minute per model** |
+| OpenAI | Key is valid, **no credits remaining** |
+
+So there is currently no real cross-provider fallback, and throughput is
+capped by Gemini's per-minute limit. The newsroom paces itself to ~17rpm and
+waits out the 429s it still hits, so this degrades throughput rather than
+breaking anything — articles publish more slowly and some retries are wasted.
+
+It becomes a real problem on a launch day, when `extreme` mode wants four
+times the normal publishing rate and the quota will not supply it.
+
+**Fixing it is a billing decision, not a code change.** Either:
+
+* add credits at platform.openai.com (restores the fallback), or
+* enable billing on the Gemini API key (raises the rate limit substantially).
+
+Either one alone is enough. Both is better: two funded providers is the
+configuration the fallback chain was designed for.
+
 ## Cost control
 
 `ai_usage` records every model call with an estimated cost, queryable by task
