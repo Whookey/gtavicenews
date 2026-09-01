@@ -1,27 +1,30 @@
-import { useTranslations } from 'next-intl';
+import Link from 'next/link';
+import { getTranslations } from 'next-intl/server';
+import { EmptyState } from '@/components/ui/primitives';
 
-export default function LocaleNotFound() {
-  const t = useTranslations('misc');
+/**
+ * 404.
+ *
+ * Sends the reader somewhere useful rather than apologising. Most 404s here
+ * are a mistyped slug or a link to a story that moved, and in both cases the
+ * latest news is a better destination than a dead end.
+ */
+export default async function NotFound() {
+  const t = await getTranslations('error');
+  const tn = await getTranslations('nav');
 
   return (
-    <div className="min-h-[80vh] flex flex-col items-center justify-center text-center px-4">
-      <div className="mb-8 relative">
-        <h1 className="font-display text-8xl sm:text-9xl neon-text-pink animate-flicker">
-          WASTED
-        </h1>
-        <div className="absolute inset-0 bg-neon-pink/5 blur-3xl -z-10 rounded-full" />
-      </div>
-
-      <p className="font-display text-3xl tracking-widest uppercase text-ink mb-4">
-        {t('notFound')}
-      </p>
-      <p className="text-ink-muted mb-10 max-w-sm">
-        {t('notFoundText')}
-      </p>
-
-      <a href="/" className="btn-neon">
-        {t('notFoundCta')}
-      </a>
+    <div className="container-page">
+      <EmptyState
+        title={t('notFoundTitle')}
+        body={t('notFoundBody')}
+        action={
+          <div className="flex gap-3 justify-center flex-wrap">
+            <Link href="/en" className="btn btn-primary">{t('backHome')}</Link>
+            <Link href="/en/news" className="btn">{tn('news')}</Link>
+          </div>
+        }
+      />
     </div>
   );
 }

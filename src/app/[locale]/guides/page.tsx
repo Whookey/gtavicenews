@@ -1,63 +1,78 @@
-export const dynamic = 'force-dynamic';
-
-import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
-import { routing } from '@/i18n/routing';
-import { getArticlesByLocale } from '@/lib/content';
-import { SITE_URL } from '@/lib/seo';
-import { sectionRobots } from '@/lib/section-index';
-import { guidesPath } from '@/lib/paths';
-import GuidesLayout from '@/components/guides/GuidesLayout';
-import type { Locale } from '@/types';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { isLocale } from '@/config/locales';
+import { getGuides, getGames } from '@/lib/db/queries';
+import { baseMetadata, staticAlternates } from '@/lib/seo';
+import { StoryCard, Section, Breadcrumbs, EmptyState } from '@/components/ui/primitives';
+import AdSlot from '@/components/ads/AdSlot';
 
-interface GuidesPageProps {
-  params: Promise<{ locale: string }>;
-  searchParams: Promise<{ game?: string }>;
-}
+export const revalidate = 300;
 
-export async function generateStaticParams() {
-  return routing.locales.map(locale => ({ locale }));
-}
-
-export async function generateMetadata({ params }: GuidesPageProps): Promise<Metadata> {
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
-  const t = await getTranslations({ locale });
-  const gp = guidesPath(locale as Locale);
-  return {
-    title: t('nav.guides'),
-    description: t('site.description'),
-    alternates: {
-      canonical: `${SITE_URL}/${locale}/${gp}`,
-      languages: Object.fromEntries(
-        routing.locales.map(l => [l, `${SITE_URL}/${l}/${guidesPath(l as Locale)}`])
-      ),
-    },
-    // Deindexed while this section is empty in this locale. An empty listing
-    // page is thin content, and a nav leading to several of them is exactly
-    // what an ad-network reviewer reads as a low-value site.
-    robots: await sectionRobots('guides', locale as Locale),
-  };
+  const [t, th] = await Promise.all([
+    getTranslations({ locale, namespace: 'nav' }),
+    getTranslations({ locale, namespace: 'home' }),
+  ]);
+  return baseMetadata({
+    title: t('guides'),
+    description: th('guides'),
+    path: `/${locale}/guides`,
+    locale,
+    alternates: staticAlternates('/guides'),
+  });
 }
 
-export default async function GuidesPage({ params, searchParams }: GuidesPageProps) {
+export default async function GuidesIndex({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
-  const { game } = await searchParams;
+  if (!isLocale(locale)) notFound();
+  setRequestLocale(locale);
 
-  if (!routing.locales.includes(locale as Locale)) notFound();
-  const loc = locale as Locale;
-
-  const allGuides = await getArticlesByLocale('guides', loc);
-  const filtered = game
-    ? allGuides.filter(g => g.frontmatter.game_tag === game)
-    : allGuides;
+  const [guides, games, t, th] = await Promise.all([
+    getGuides(locale, 48),
+    getGames(),
+    getTranslations({ locale, namespace: 'nav' }),
+    getTranslations({ locale, namespace: 'home' }),
+  ]);
 
   return (
-    <GuidesLayout
-      locale={loc}
-      guides={filtered}
-      allGuides={allGuides}
-      activeGame={game ?? null}
-    />
+    <div className="container-page py-6 sm:py-8">
+      <Breadcrumbs items={[{ name: th('latest'), href: `/${locale}` }, { name: t('guides') }]} />
+
+      <Section title={t('guides')}>
+        {guides.length === 0 ? (
+          <EmptyState title={th('empty')} body={th('emptyBody')} />
+        ) : (
+          <>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-9">
+              {guides.slice(0, 9).map(a => (
+                <StoryCard
+                  key={a.id}
+                  article={a}
+                  locale={locale}
+                  gameName={games.find(g => g.key === a.game_key)?.short_name}
+                />
+              ))}
+            </div>
+            {guides.length > 9 && (
+              <>
+                <AdSlot placement="feed-inline" />
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-9">
+                  {guides.slice(9).map(a => (
+                    <StoryCard
+                      key={a.id}
+                      article={a}
+                      locale={locale}
+                      gameName={games.find(g => g.key === a.game_key)?.short_name}
+                    />
+                  ))}
+                </div>
+              </>
+            )}
+          </>
+        )}
+      </Section>
+    </div>
   );
 }

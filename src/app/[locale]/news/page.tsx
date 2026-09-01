@@ -1,89 +1,71 @@
-export const dynamic = 'force-dynamic';
-
-import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
-import { routing } from '@/i18n/routing';
-import { getArticlesByLocale } from '@/lib/content';
-import { SITE_URL } from '@/lib/seo';
-import { newsPath } from '@/lib/paths';
-import ArticleGrid from '@/components/article/ArticleGrid';
-import MiamiPageBanner from '@/components/ui/MiamiPageBanner';
-import type { Locale } from '@/types';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { isLocale } from '@/config/locales';
+import { getLatestArticles, getGames } from '@/lib/db/queries';
+import { baseMetadata, staticAlternates } from '@/lib/seo';
+import { StoryCard, Section, Breadcrumbs, EmptyState } from '@/components/ui/primitives';
+import AdSlot from '@/components/ads/AdSlot';
 
-interface NewsPageProps {
-  params: Promise<{ locale: string }>;
-  searchParams: Promise<{ tag?: string }>;
-}
+export const revalidate = 120;
 
-export async function generateStaticParams() {
-  return routing.locales.map(locale => ({ locale }));
-}
-
-export async function generateMetadata({ params }: NewsPageProps): Promise<Metadata> {
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
-  const t = await getTranslations({ locale });
-  const np = newsPath(locale as Locale);
-  return {
-    title: t('nav.news'),
-    description: t('site.description'),
-    alternates: {
-      canonical: `${SITE_URL}/${locale}/${np}`,
-      languages: Object.fromEntries(
-        routing.locales.map(l => [l, `${SITE_URL}/${l}/${newsPath(l as Locale)}`])
-      ),
-    },
-  };
+  const [t, ts] = await Promise.all([
+    getTranslations({ locale, namespace: 'nav' }),
+    getTranslations({ locale, namespace: 'site' }),
+  ]);
+  return baseMetadata({
+    title: t('news'),
+    description: ts('description'),
+    path: `/${locale}/news`,
+    locale,
+    alternates: staticAlternates('/news'),
+  });
 }
 
-export default async function NewsPage({ params, searchParams }: NewsPageProps) {
+export default async function NewsIndex({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
-  const { tag } = await searchParams;
-  if (!routing.locales.includes(locale as Locale)) notFound();
+  if (!isLocale(locale)) notFound();
+  setRequestLocale(locale);
 
-  const loc = locale as Locale;
-  const [t, allArticles] = await Promise.all([
-    getTranslations({ locale: loc }),
-    getArticlesByLocale('news', loc),
+  const [articles, games, t, th] = await Promise.all([
+    getLatestArticles(locale, 48),
+    getGames(),
+    getTranslations({ locale, namespace: 'nav' }),
+    getTranslations({ locale, namespace: 'home' }),
   ]);
 
-  const cleanTag = tag?.trim().toLowerCase();
-  const articles = cleanTag
-    ? allArticles.filter(a => a.frontmatter.tags?.some(tg => tg.trim().toLowerCase() === cleanTag))
-    : allArticles;
-
-  const articleCountLabel =
-    locale === 'tr' ? `${articles.length} haber`
-    : locale === 'es' ? `${articles.length} artículos`
-    : locale === 'de' ? `${articles.length} Artikel`
-    : `${articles.length} articles`;
+  const gameName = (key: string | null) => (key ? games.find(g => g.key === key)?.short_name : undefined);
 
   return (
-    <div className="pt-20 pb-20">
-      <MiamiPageBanner
-        eyebrow="GTAViceNews"
-        title={t('nav.news')}
-        subtitle={t('site.description')}
-        meta={articleCountLabel}
-        accent="#ff7d66"
-        accent2="#ffd37a"
-      />
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 mt-10">
-        {cleanTag && (
-          <div className="flex items-center gap-2 mb-6 text-sm">
-            <span className="text-ink-muted">
-              {locale === 'tr' ? 'Filtre:' : locale === 'es' ? 'Filtro:' : locale === 'de' ? 'Filter:' : 'Filtered by:'}
-            </span>
-            <span className="px-2.5 py-1 rounded-full bg-neon-cyan/10 border border-neon-cyan/30 text-neon-cyan font-mono text-xs">
-              #{cleanTag}
-            </span>
-            <a href={`/${loc}/${newsPath(loc)}`} className="text-xs text-ink-muted hover:text-neon-yellow transition-colors">
-              {locale === 'tr' ? 'Temizle ✕' : locale === 'es' ? 'Limpiar ✕' : locale === 'de' ? 'Entfernen ✕' : 'Clear ✕'}
-            </a>
-          </div>
+    <div className="container-page py-6 sm:py-8">
+      <Breadcrumbs items={[{ name: th('latest'), href: `/${locale}` }, { name: t('news') }]} />
+
+      <Section title={t('news')}>
+        {articles.length === 0 ? (
+          <EmptyState title={th('empty')} body={th('emptyBody')} />
+        ) : (
+          <>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-9">
+              {articles.slice(0, 9).map(a => (
+                <StoryCard key={a.id} article={a} locale={locale} gameName={gameName(a.game_key)} />
+              ))}
+            </div>
+
+            {articles.length > 9 && (
+              <>
+                <AdSlot placement="feed-inline" />
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-9">
+                  {articles.slice(9).map(a => (
+                    <StoryCard key={a.id} article={a} locale={locale} gameName={gameName(a.game_key)} />
+                  ))}
+                </div>
+              </>
+            )}
+          </>
         )}
-        <ArticleGrid articles={articles} locale={loc} />
-      </div>
+      </Section>
     </div>
   );
 }

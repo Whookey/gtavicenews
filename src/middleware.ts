@@ -1,80 +1,92 @@
 import createMiddleware from 'next-intl/middleware';
-import { createServerClient } from '@supabase/ssr';
 import { NextRequest, NextResponse } from 'next/server';
 import { routing } from '@/i18n/routing';
+import { LOCALE_CODES, DEFAULT_LOCALE } from '@/config/locales';
 
 const intlMiddleware = createMiddleware(routing);
 
-// Detect preferred locale from Accept-Language header
-function detectLocale(req: NextRequest): string {
-  const acceptLang = req.headers.get('accept-language') ?? '';
-  const supported = ['tr', 'es', 'de', 'en'];
+/**
+ * Legacy path map.
+ *
+ * V1 localised every route segment. V2 does not (see i18n/routing.ts), so
+ * every indexed URL under the old scheme needs a permanent redirect to its new
+ * equivalent — including the sections V2 removed entirely, which are handled
+ * at the edge in netlify.toml.
+ *
+ * Ordered longest-first at match time so `/haberler/slug` maps before
+ * `/haberler`.
+ */
+const LEGACY_SEGMENTS: Record<string, string> = {
+  haberler: 'news',
+  noticias: 'news',
+  nachrichten: 'news',
+  rehber: 'guides',
+  guia: 'guides',
+  leitfaden: 'guides',
+  teoriler: 'gta-6',
+  teorias: 'gta-6',
+  theorien: 'gta-6',
+};
 
-  // Parse Accept-Language header values like "tr-TR,tr;q=0.9,en;q=0.8"
-  const preferred = acceptLang
+/** Old top-level pages that now live under the GTA VI hub. */
+const LEGACY_PAGES: Record<string, string> = {
+  'release-date': 'games/gta-6',
+  characters: 'games/gta-6',
+  map: 'games/gta-6',
+  trailer: 'games/gta-6',
+  theories: 'games/gta-6',
+};
+
+function detectLocale(req: NextRequest): string {
+  const header = req.headers.get('accept-language') ?? '';
+  const ranked = header
     .split(',')
     .map(part => {
-      const [lang, q] = part.trim().split(';q=');
-      return { lang: lang.split('-')[0].toLowerCase(), q: q ? parseFloat(q) : 1.0 };
+      const [tag, q] = part.trim().split(';q=');
+      return { lang: tag.split('-')[0].toLowerCase(), q: q ? Number.parseFloat(q) : 1 };
     })
     .sort((a, b) => b.q - a.q);
 
-  for (const { lang } of preferred) {
-    if (supported.includes(lang)) return lang;
+  for (const { lang } of ranked) {
+    if (LOCALE_CODES.includes(lang)) return lang;
   }
-
-  return 'en';
+  return DEFAULT_LOCALE;
 }
 
 export default async function middleware(req: NextRequest) {
-  const pathname = req.nextUrl.pathname;
+  const { pathname } = req.nextUrl;
 
-  // ── Admin route protection ──────────────────────────────────────────────
-  if (pathname.startsWith('/admin')) {
-    if (pathname === '/admin/login') return NextResponse.next();
-
-    const res = NextResponse.next();
-    const supabase = createServerClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-      {
-        cookies: {
-          getAll: () => req.cookies.getAll(),
-          setAll: (cookiesToSet: Array<{ name: string; value: string; options?: Record<string, unknown> }>) => {
-            cookiesToSet.forEach(({ name, value, options }) => {
-              res.cookies.set(name, value, options as Parameters<typeof res.cookies.set>[2]);
-            });
-          },
-        },
-      }
-    );
-
-    const { data: { session } } = await supabase.auth.getSession();
-    if (!session) {
-      const loginUrl = new URL('/admin/login', req.url);
-      loginUrl.searchParams.set('redirectTo', pathname);
-      return NextResponse.redirect(loginUrl);
-    }
-    return res;
-  }
-
-  // ── API routes: skip ───────────────────────────────────────────────────
+  // Admin is authenticated inside the route group's own layout, which can read
+  // the session properly. Doing it here as well meant two sources of truth for
+  // one rule, and a middleware Supabase call on every admin navigation.
+  if (pathname.startsWith('/admin')) return NextResponse.next();
   if (pathname.startsWith('/api')) return NextResponse.next();
 
-  // ── Root "/" → detect language and redirect ────────────────────────────
   if (pathname === '/') {
-    const locale = detectLocale(req);
-    return NextResponse.redirect(new URL(`/${locale}`, req.url));
+    return NextResponse.redirect(new URL(`/${detectLocale(req)}`, req.url), 307);
   }
 
-  // ── All other routes: next-intl ────────────────────────────────────────
+  const segments = pathname.split('/').filter(Boolean);
+  const [maybeLocale, ...rest] = segments;
+
+  if (LOCALE_CODES.includes(maybeLocale) && rest.length > 0) {
+    // /tr/haberler/some-slug -> /tr/news/some-slug
+    const mapped = LEGACY_SEGMENTS[rest[0]];
+    if (mapped) {
+      const target = `/${maybeLocale}/${[mapped, ...rest.slice(1)].join('/')}`;
+      return NextResponse.redirect(new URL(target, req.url), 301);
+    }
+
+    // /en/release-date -> /en/games/gta-6
+    if (rest.length === 1 && LEGACY_PAGES[rest[0]]) {
+      return NextResponse.redirect(new URL(`/${maybeLocale}/${LEGACY_PAGES[rest[0]]}`, req.url), 301);
+    }
+  }
+
   return intlMiddleware(req);
 }
 
 export const config = {
-  matcher: [
-    '/admin/:path*',
-    '/api/:path*',
-    '/((?!_next|_vercel|.*\\..*).*)',
-  ],
+  // Everything except Next internals, API routes and files with an extension.
+  matcher: ['/((?!_next|_vercel|api|.*\\..*).*)'],
 };

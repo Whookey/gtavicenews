@@ -1,106 +1,33 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { createClient } from '@supabase/supabase-js';
-import { newsPath, guidesPath, theoriesPath, forumPath } from '@/lib/paths';
-import type { Locale } from '@/types';
+import { NextResponse } from 'next/server';
+import { searchArticles } from '@/lib/db/queries';
+import { DEFAULT_LOCALE, isLocale } from '@/config/locales';
+import { rateLimit, clientIp } from '@/lib/rate-limit';
 
-function getSB() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (!url || !key) return null;
-  return createClient(url, key, { auth: { persistSession: false } });
-}
+/** Typeahead endpoint. Returns only what a suggestion row renders. */
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
 
-export interface SearchResult {
-  type: 'news' | 'guide' | 'theory' | 'forum';
-  title: string;
-  summary: string;
-  url: string;
-  cover_url: string | null;
-  meta?: string;
-}
-
-const PER_TYPE_LIMIT = 5;
-
-export async function GET(req: NextRequest) {
+export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
-  const q = (searchParams.get('q') ?? '').trim();
-  const locale = (searchParams.get('locale') ?? 'en') as Locale;
+  const q = (searchParams.get('q') ?? '').trim().slice(0, 100);
+  const localeParam = searchParams.get('locale') ?? DEFAULT_LOCALE;
+  const locale = isLocale(localeParam) ? localeParam : DEFAULT_LOCALE;
+  const limit = Math.min(10, Math.max(1, Number(searchParams.get('limit') ?? 6)));
 
-  if (q.length < 2) {
-    return NextResponse.json({ results: [] satisfies SearchResult[] });
+  if (q.length < 2) return NextResponse.json({ results: [] });
+
+  // Typeahead fires per keystroke, so this is the easiest endpoint on the site
+  // to turn into a database load generator.
+  const { allowed } = rateLimit(`search:${clientIp(req)}`, 30, 60_000);
+  if (!allowed) return NextResponse.json({ results: [] }, { status: 429 });
+
+  try {
+    const results = await searchArticles(locale, q, limit);
+    return NextResponse.json(
+      { results: results.map(r => ({ slug: r.slug, title: r.title })) },
+      { headers: { 'cache-control': 'public, max-age=30, s-maxage=60' } },
+    );
+  } catch {
+    return NextResponse.json({ results: [] }, { status: 500 });
   }
-
-  const sb = getSB();
-  if (!sb) return NextResponse.json({ results: [] });
-
-  const pattern = `%${q.replace(/[%_]/g, '')}%`;
-  const nPath = newsPath(locale);
-  const gPath = guidesPath(locale);
-  const thPath = theoriesPath(locale);
-  const fPath = forumPath(locale);
-
-  const [articlesRes, guidesRes, theoriesRes, threadsRes] = await Promise.all([
-    sb.from('articles')
-      .select('slug, title, summary, cover_url')
-      .eq('locale', locale).eq('status', 'published')
-      .or(`title.ilike.${pattern},summary.ilike.${pattern}`)
-      .order('published_at', { ascending: false })
-      .limit(PER_TYPE_LIMIT),
-    sb.from('guides')
-      .select('slug, title, summary, cover_url')
-      .eq('locale', locale).eq('status', 'published')
-      .or(`title.ilike.${pattern},summary.ilike.${pattern}`)
-      .order('published_at', { ascending: false })
-      .limit(PER_TYPE_LIMIT),
-    sb.from('theories')
-      .select('id, title, summary, cover_url')
-      .eq('locale', locale).eq('status', 'published')
-      .or(`title.ilike.${pattern},summary.ilike.${pattern}`)
-      .order('created_at', { ascending: false })
-      .limit(PER_TYPE_LIMIT),
-    sb.from('forum_threads')
-      .select('id, title, body_html, category:forum_categories(slug)')
-      .eq('locale', locale).eq('status', 'published').eq('is_shadow_banned', false)
-      .ilike('title', pattern)
-      .order('created_at', { ascending: false })
-      .limit(PER_TYPE_LIMIT),
-  ]);
-
-  const results: SearchResult[] = [
-    ...(articlesRes.data ?? []).map((a: Record<string, string>): SearchResult => ({
-      type: 'news',
-      title: a.title,
-      summary: a.summary,
-      url: `/${locale}/${nPath}/${a.slug}`,
-      cover_url: a.cover_url ?? null,
-    })),
-    ...(guidesRes.data ?? []).map((g: Record<string, string>): SearchResult => ({
-      type: 'guide',
-      title: g.title,
-      summary: g.summary,
-      url: `/${locale}/${gPath}/${g.slug}`,
-      cover_url: g.cover_url ?? null,
-    })),
-    ...(theoriesRes.data ?? []).map((t: Record<string, string>): SearchResult => ({
-      type: 'theory',
-      title: t.title,
-      summary: t.summary,
-      url: `/${locale}/${thPath}/${t.id}`,
-      cover_url: t.cover_url ?? null,
-    })),
-    ...(threadsRes.data ?? []).map((th: Record<string, unknown>): SearchResult => {
-      const category = th.category as { slug: string } | null;
-      const catSlug = category?.slug ?? 'general';
-      const bodyText = String(th.body_html ?? '').replace(/<[^>]+>/g, ' ').trim();
-      return {
-        type: 'forum',
-        title: th.title as string,
-        summary: bodyText.slice(0, 140),
-        url: `/${locale}/${fPath}/${catSlug}/${th.id}`,
-        cover_url: null,
-      };
-    }),
-  ];
-
-  return NextResponse.json({ results });
 }

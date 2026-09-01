@@ -1,97 +1,27 @@
 import { defineRouting } from 'next-intl/routing';
+import { LOCALE_CODES, DEFAULT_LOCALE } from '@/config/locales';
 
+/**
+ * Routing.
+ *
+ * Path segments are uniform across languages (`/tr/news/...`, not
+ * `/tr/haberler/...`). V1 localised every segment, which meant a per-locale
+ * string for every route in four places — routing, the sitemap, the social
+ * pipeline, the redirect map — and adding a fifth language was a code change
+ * in all of them. Requirement is that a new locale must not be a code change,
+ * so the segments stay stable and the localisation lives where it earns its
+ * keep: in the slug, which is generated from the translated headline and
+ * carries the actual search terms.
+ *
+ * The old localised paths are 301'd in middleware so nothing indexed is lost.
+ */
 export const routing = defineRouting({
-  locales: ['en', 'tr', 'es', 'de'] as const,
-  defaultLocale: 'en',
+  locales: LOCALE_CODES,
+  defaultLocale: DEFAULT_LOCALE,
   localePrefix: 'always',
-  pathnames: {
-    '/': '/',
-    '/news': {
-      en: '/news',
-      tr: '/haberler',
-      es: '/noticias',
-      de: '/nachrichten',
-    },
-    '/news/[slug]': {
-      en: '/news/[slug]',
-      tr: '/haberler/[slug]',
-      es: '/noticias/[slug]',
-      de: '/nachrichten/[slug]',
-    },
-    '/guides': {
-      en: '/guides',
-      tr: '/rehber',
-      es: '/guia',
-      de: '/leitfaden',
-    },
-    '/guides/[slug]': {
-      en: '/guides/[slug]',
-      tr: '/rehber/[slug]',
-      es: '/guia/[slug]',
-      de: '/leitfaden/[slug]',
-    },
-    '/forum': {
-      en: '/forum',
-      tr: '/forum',
-      es: '/foro',
-      de: '/forum',
-    },
-    '/forum/[category]': {
-      en: '/forum/[category]',
-      tr: '/forum/[category]',
-      es: '/foro/[category]',
-      de: '/forum/[category]',
-    },
-    '/forum/[category]/[threadId]': {
-      en: '/forum/[category]/[threadId]',
-      tr: '/forum/[category]/[threadId]',
-      es: '/foro/[category]/[threadId]',
-      de: '/forum/[category]/[threadId]',
-    },
-    '/theories': {
-      en: '/theories',
-      tr: '/teoriler',
-      es: '/teorias',
-      de: '/theorien',
-    },
-    '/theories/[id]': {
-      en: '/theories/[id]',
-      tr: '/teoriler/[id]',
-      es: '/teorias/[id]',
-      de: '/theorien/[id]',
-    },
-    '/profile/[username]': {
-      en: '/profile/[username]',
-      tr: '/profil/[username]',
-      es: '/perfil/[username]',
-      de: '/profil/[username]',
-    },
-    '/leaderboard': {
-      en: '/leaderboard',
-      tr: '/liderlik',
-      es: '/clasificacion',
-      de: '/bestenliste',
-    },
-    '/crews': {
-      en: '/crews',
-      tr: '/ekipler',
-      es: '/equipos',
-      de: '/crews',
-    },
-    '/auth/login': {
-      en: '/auth/login',
-      tr: '/auth/giris',
-      es: '/auth/iniciar-sesion',
-      de: '/auth/anmelden',
-    },
-    '/auth/register': {
-      en: '/auth/register',
-      tr: '/auth/kayit',
-      es: '/auth/registrarse',
-      de: '/auth/registrieren',
-    },
-  },
+  // Detection is handled in middleware so the root redirect and the admin
+  // bypass stay in one readable place.
+  localeDetection: false,
 });
 
-export type Locale = (typeof routing.locales)[number];
-export type Pathname = keyof typeof routing.pathnames;
+export type Locale = string;

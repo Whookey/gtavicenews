@@ -1,359 +1,202 @@
 'use client';
 
-import { useState, useEffect, useCallback, useRef } from 'react';
-import { useTranslations } from 'next-intl';
+import { useState, useEffect } from 'react';
+import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { cn } from '@/lib/utils';
-import { createClient } from '@/lib/supabase/client';
-import { forumPath, theoriesPath, leaderboardPath, newsPath, guidesPath } from '@/lib/paths';
-import SearchOverlay from '@/components/common/SearchOverlay';
-import type { Locale, UserProfile } from '@/types';
+import { Menu, X, Search, Sun, Moon } from 'lucide-react';
+import { LOCALES } from '@/config/locales';
 
-interface HeaderProps {
-  locale: Locale;
-  user?: UserProfile | null;
-}
+/**
+ * The masthead.
+ *
+ * Seven links, a search box and a theme toggle. V1's header carried the eight
+ * forum categories, a leaderboard, theories, a profile menu and an auth state,
+ * which is a community platform's navigation on a publication — it pushed the
+ * actual journalism below the fold on every page and gave a first-time reader
+ * nothing to orient on.
+ *
+ * The nav is derived from the games and sections that carry content, not from
+ * everything that exists.
+ */
 
-const LOCALES: Locale[] = ['en', 'tr', 'es', 'de'];
-const FLAGS: Record<Locale, string> = { en: '🇺🇸', tr: '🇹🇷', es: '🇪🇸', de: '🇩🇪' };
-const LANG_NAMES: Record<Locale, string> = { en: 'English', tr: 'Türkçe', es: 'Español', de: 'Deutsch' };
+interface NavItem { label: string; href: string }
 
-export default function Header({ locale, user: initialUser }: HeaderProps) {
-  const t = useTranslations();
+export default function Header({
+  locale,
+  nav,
+  labels,
+}: {
+  locale: string;
+  nav: NavItem[];
+  labels: { search: string; menu: string; close: string; theme: string; language: string };
+}) {
+  const [open, setOpen] = useState(false);
   const pathname = usePathname();
-  const [scrolled, setScrolled] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [userMenuOpen, setUserMenuOpen] = useState(false);
-  const [langOpen, setLangOpen] = useState(false);
-  const [user, setUser] = useState<UserProfile | null>(initialUser ?? null);
-  const userMenuRef = useRef<HTMLDivElement>(null);
 
-  const forumBase = forumPath(locale);
-  const theoriesBase = theoriesPath(locale);
-  const leaderboardBase = leaderboardPath(locale);
-  const newsBase = newsPath(locale);
-  const guidesBase = guidesPath(locale);
+  // Route changes must close the drawer; leaving it open over the new page is
+  // the classic mobile-nav bug.
+  useEffect(() => { setOpen(false); }, [pathname]);
 
-  const navItems = [
-    { href: `/${locale}/${newsBase}`, label: t('nav.news'), key: 'news' },
-    { href: `/${locale}/${forumBase}`, label: t('nav.forum'), key: 'forum' },
-    { href: `/${locale}/${theoriesBase}`, label: t('nav.theories'), key: 'theories' },
-    { href: `/${locale}/${guidesBase}`, label: t('nav.guides'), key: 'guides' },
-    { href: `/${locale}/${leaderboardBase}`, label: t('nav.leaderboard'), key: 'leaderboard' },
-  ];
-
-  const onScroll = useCallback(() => setScrolled(window.scrollY > 24), []);
-
+  // A locked body behind an open drawer stops the page scrolling underneath.
   useEffect(() => {
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
-    return () => window.removeEventListener('scroll', onScroll);
-  }, [onScroll]);
-
-  useEffect(() => {
-    document.body.style.overflow = menuOpen ? 'hidden' : '';
+    document.body.style.overflow = open ? 'hidden' : '';
     return () => { document.body.style.overflow = ''; };
-  }, [menuOpen]);
+  }, [open]);
 
-  useEffect(() => { setMenuOpen(false); }, [pathname]);
-
-  // Click outside to close user menu
-  useEffect(() => {
-    function handleClick(e: MouseEvent) {
-      if (userMenuRef.current && !userMenuRef.current.contains(e.target as Node)) {
-        setUserMenuOpen(false);
-        setLangOpen(false);
-      }
-    }
-    document.addEventListener('mousedown', handleClick);
-    return () => document.removeEventListener('mousedown', handleClick);
-  }, []);
-
-  // Hydrate auth state from client — getSession() reads localStorage, no network cost
-  useEffect(() => {
-    const sb = createClient();
-
-    const syncUser = async (userId: string | null) => {
-      if (!userId) { setUser(null); return; }
-      const { data } = await sb.from('profiles').select('*').eq('id', userId).single();
-      if (data) setUser(data as UserProfile);
-    };
-
-    // Initial check
-    sb.auth.getSession().then(({ data: { session } }) => syncUser(session?.user?.id ?? null));
-
-    // Live updates (login/logout in other tabs)
-    const { data: { subscription } } = sb.auth.onAuthStateChange((_event, session) => {
-      syncUser(session?.user?.id ?? null);
-    });
-
-    return () => subscription.unsubscribe();
-  }, []);
-
-  async function handleSignOut() {
-    const sb = createClient();
-    await sb.auth.signOut();
-    setUser(null);
-    setUserMenuOpen(false);
-    window.location.href = `/${locale}`;
-  }
-
-  function isActive(href: string) {
-    return pathname.startsWith(href);
-  }
-
-  const homeHref = `/${locale}`;
+  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
   return (
-    <header
-      className={cn(
-        'fixed top-0 left-0 right-0 z-50 transition-all duration-300',
-        scrolled && 'is-scrolled',
-      )}
-    >
-      {/* Main nav shell */}
-      <div className={cn(
-        'transition-all duration-300',
-        scrolled
-          ? 'bg-bg-deep/94 backdrop-blur-[18px] border-b border-neon-cyan/16 shadow-[0_12px_28px_rgba(0,0,0,0.28)]'
-          : 'bg-gradient-to-b from-bg/72 to-bg/42 border-b border-white/5',
-      )}>
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className={cn(
-            'flex items-center justify-between transition-all duration-300',
-            scrolled ? 'py-2' : 'py-3.5',
-          )}>
-            {/* Logo */}
-            <a href={homeHref} className="group flex items-center gap-3 shrink-0" aria-label="GTAViceNews Home">
-              <span className="relative inline-flex items-center justify-center w-9 h-9 rounded-xl bg-vice-gradient border border-neon-cyan/30 shadow-neon-pink overflow-hidden">
-                <span className="absolute inset-0 opacity-35" style={{ backgroundImage: 'linear-gradient(rgba(93,242,255,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(255,125,102,0.06) 1px, transparent 1px)', backgroundSize: '8px 8px' }} />
-                <span className="font-display text-neon-yellow text-base leading-none relative z-10">V</span>
-              </span>
-              <span className="flex flex-col leading-none">
-                <span className="font-display text-lg tracking-[0.18em] text-ink group-hover:neon-text-yellow transition-all">GTAVICE</span>
-                <span className="font-mono text-[0.55rem] text-neon-cyan tracking-[0.32em]">NEWS</span>
-              </span>
-            </a>
+    <header className="sticky top-0 z-40 bg-bg/95 backdrop-blur-sm border-b border-border">
+      <div className="container-page">
+        <div className="flex items-center justify-between h-14 sm:h-16 gap-4">
+          <div className="flex items-center gap-6 min-w-0">
+            <Link href={`/${locale}`} className="shrink-0 font-extrabold tracking-tight text-step-1 leading-none">
+              GTA<span className="text-accent">Vice</span>News
+            </Link>
 
-            {/* Desktop nav */}
-            <nav className="hidden xl:flex items-center gap-5" aria-label="Main navigation">
-              {navItems.map(item => (
-                <a
-                  key={item.key}
+            <nav aria-label="Sections" className="hidden lg:flex items-center gap-5">
+              {nav.map(item => (
+                <Link
+                  key={item.href}
                   href={item.href}
                   aria-current={isActive(item.href) ? 'page' : undefined}
-                  className={cn('nav-link', isActive(item.href) && 'active')}
+                  className={`text-step--1 font-semibold transition-colors hover:text-accent ${
+                    isActive(item.href) ? 'text-accent' : 'text-ink-2'
+                  }`}
                 >
                   {item.label}
-                </a>
+                </Link>
               ))}
             </nav>
+          </div>
 
-            {/* Right side: search + lang + auth */}
-            <div className="flex items-center gap-2" ref={userMenuRef}>
-              {/* Search — icon-only on mobile, icon+label from lg up */}
-              <SearchOverlay locale={locale} />
+          <div className="flex items-center gap-1">
+            <Link
+              href={`/${locale}/search`}
+              aria-label={labels.search}
+              className="p-2 rounded text-ink-2 hover:text-accent hover:bg-bg-subtle"
+            >
+              <Search size={18} strokeWidth={2} />
+            </Link>
 
-              {/* Language dropdown */}
-              <div className="relative hidden lg:block">
-                <button
-                  onClick={() => setLangOpen(v => !v)}
-                  className="flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-mono tracking-wider text-ink hover:border-neon-cyan/40 transition-all"
-                >
-                  {FLAGS[locale]} {locale.toUpperCase()}
-                  <svg className={cn('w-3 h-3 transition-transform', langOpen && 'rotate-180')} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden>
-                    <path d="M6 9l6 6 6-6"/>
-                  </svg>
-                </button>
-                {langOpen && (
-                  <div className="absolute right-0 top-full mt-2 glass-strong rounded-xl border border-white/12 overflow-hidden shadow-[0_16px_40px_rgba(0,0,0,0.4)] z-50 w-44">
-                    {LOCALES.map(l => (
-                      <a
-                        key={l}
-                        href={`/${l}`}
-                        className={cn(
-                          'flex items-center gap-2.5 px-4 py-2.5 text-sm transition-colors',
-                          l === locale ? 'text-neon-cyan bg-neon-cyan/8' : 'text-ink hover:text-neon-yellow hover:bg-white/4',
-                        )}
-                      >
-                        <span>{FLAGS[l]}</span>
-                        <span>{LANG_NAMES[l]}</span>
-                        {l === locale && <span className="ml-auto text-xs">✓</span>}
-                      </a>
-                    ))}
-                  </div>
-                )}
-              </div>
+            <ThemeToggle label={labels.theme} />
 
-              {/* Auth state */}
-              {user ? (
-                <div className="relative">
-                  <button
-                    onClick={() => setUserMenuOpen(v => !v)}
-                    className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-2 py-1.5 hover:border-neon-cyan/40 transition-all"
-                    aria-expanded={userMenuOpen}
-                  >
-                    {user.avatar_url ? (
-                      <img src={user.avatar_url} alt={user.username} className="w-6 h-6 rounded-full object-cover" />
-                    ) : (
-                      <span className="w-6 h-6 rounded-full bg-neon-gradient flex items-center justify-center text-[0.6rem] font-bold text-bg">
-                        {(user.display_name ?? user.username)[0].toUpperCase()}
-                      </span>
-                    )}
-                    <span className="hidden sm:block text-xs font-medium text-ink max-w-[80px] truncate">
-                      {user.display_name ?? user.username}
-                    </span>
-                    <span className="hidden sm:block text-[0.55rem] font-mono text-neon-cyan bg-neon-cyan/10 px-1.5 py-0.5 rounded">
-                      Lv.{user.level}
-                    </span>
-                    <svg className={cn('w-3 h-3 text-ink-muted transition-transform', userMenuOpen && 'rotate-180')} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden>
-                      <path d="M6 9l6 6 6-6"/>
-                    </svg>
-                  </button>
+            <LocaleSwitcher locale={locale} label={labels.language} />
 
-                  {userMenuOpen && (
-                    <div className="absolute right-0 top-full mt-2 glass-strong rounded-xl border border-white/12 overflow-hidden shadow-[0_16px_40px_rgba(0,0,0,0.4)] z-50 w-52">
-                      <div className="px-4 py-3 border-b border-white/8">
-                        <div className="text-sm font-medium text-ink">{user.display_name ?? user.username}</div>
-                        <div className="text-xs text-neon-cyan">@{user.username}</div>
-                        <div className="text-xs text-ink-muted mt-0.5">{user.xp.toLocaleString()} XP</div>
-                      </div>
-                      {[
-                        { href: `/${locale}/profile/${user.username}`, label: `👤 ${t('auth.myProfile')}` },
-                        { href: `/${locale}/profile/${user.username}/edit`, label: `⚙️ ${t('auth.settings')}` },
-                        { href: `/${locale}/${forumBase}/create`, label: `✍️ ${t('forum.newThread')}` },
-                        { href: `/${locale}/${theoriesBase}/create`, label: `🔍 ${t('theories.newTheory')}` },
-                        { href: `/${locale}/${leaderboardBase}`, label: `🏆 ${t('nav.leaderboard')}` },
-                      ].map(link => (
-                        <a key={link.href} href={link.href} className="block px-4 py-2.5 text-sm text-ink hover:text-neon-yellow hover:bg-white/4 transition-colors">
-                          {link.label}
-                        </a>
-                      ))}
-                      <div className="border-t border-white/8">
-                        <button onClick={handleSignOut} className="w-full text-left px-4 py-2.5 text-sm text-ink-muted hover:text-red-400 hover:bg-red-500/5 transition-colors">
-                          🚪 {t('auth.signOut')}
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <div className="hidden sm:flex items-center gap-2">
-                  <a href={`/${locale}/auth/login`} className="text-sm font-mono tracking-wider text-ink hover:text-neon-yellow transition-colors px-3 py-1.5">
-                    {t('nav.signIn')}
-                  </a>
-                  <a href={`/${locale}/auth/register`} className="btn-neon text-sm px-4 py-2">
-                    {t('nav.signUp')}
-                  </a>
-                </div>
-              )}
-
-              {/* Hamburger */}
-              <button
-                type="button"
-                onClick={() => setMenuOpen(v => !v)}
-                aria-label="Menu"
-                aria-expanded={menuOpen}
-                aria-controls="mobile-menu"
-                className="xl:hidden inline-flex items-center justify-center w-9 h-9 rounded-xl border border-white/10 text-ink hover:text-neon-yellow hover:border-neon-cyan/60 transition-colors"
-              >
-                {menuOpen ? (
-                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden>
-                    <path d="M1 1l12 12M13 1L1 13" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>
-                  </svg>
-                ) : (
-                  <svg width="18" height="14" viewBox="0 0 18 14" fill="none" aria-hidden>
-                    <path d="M1 1h16M1 7h16M1 13h16" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>
-                  </svg>
-                )}
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => setOpen(v => !v)}
+              aria-expanded={open}
+              aria-controls="mobile-nav"
+              aria-label={open ? labels.close : labels.menu}
+              className="lg:hidden p-2 rounded text-ink-2 hover:text-accent hover:bg-bg-subtle"
+            >
+              {open ? <X size={20} /> : <Menu size={20} />}
+            </button>
           </div>
         </div>
       </div>
 
-      {/* Mobile menu */}
-      <div
-        id="mobile-menu"
-        role="dialog"
-        aria-modal="true"
-        aria-label="Navigation menu"
-        className={cn(
-          'xl:hidden fixed inset-0 top-0 bg-bg-deep/96 backdrop-blur-xl z-40 transition-all duration-300 overflow-y-auto',
-          menuOpen ? 'opacity-100 visible' : 'opacity-0 invisible pointer-events-none',
-        )}
-      >
-        <div className="min-h-full flex flex-col pt-28 px-6 pb-10">
-          {/* Language */}
-          <div className="mb-6">
-            <div className="font-mono text-[0.65rem] uppercase tracking-[0.3em] text-ink-muted mb-3">{t('nav.language')}</div>
-            <div className="flex flex-wrap gap-2">
-              {LOCALES.map(l => (
-                <a
-                  key={l}
-                  href={`/${l}`}
-                  className={cn(
-                    'px-3 py-1.5 rounded-full font-mono tracking-widest text-xs border transition-all',
-                    l === locale
-                      ? 'border-neon-cyan/70 text-neon-cyan shadow-neon-yellow bg-neon-cyan/8'
-                      : 'border-white/10 text-ink hover:border-neon-yellow/60 hover:text-neon-yellow',
-                  )}
-                >
-                  {FLAGS[l]} {LANG_NAMES[l]}
-                </a>
-              ))}
-            </div>
-          </div>
-
-          {/* Nav */}
-          <nav className="flex flex-col gap-1 mb-6" aria-label="Mobile navigation">
-            {[
-              { href: homeHref, label: t('nav.home'), key: 'home' },
-              ...navItems,
-            ].map((item, idx) => (
-              <a
-                key={item.key}
+      {open && (
+        <nav id="mobile-nav" aria-label="Sections" className="lg:hidden border-t border-border bg-bg">
+          <div className="container-page py-2">
+            {nav.map(item => (
+              <Link
+                key={item.href}
                 href={item.href}
-                aria-current={isActive(item.href) ? 'page' : undefined}
-                onClick={() => setMenuOpen(false)}
-                className={cn(
-                  'font-display text-3xl sm:text-4xl tracking-widest uppercase border-b border-white/8 py-3 transition-colors',
-                  isActive(item.href) ? 'text-neon-yellow' : 'text-ink hover:text-neon-yellow',
-                )}
-                style={menuOpen ? { animation: `mobileItemIn 0.45s cubic-bezier(0.22,1,0.36,1) backwards`, animationDelay: `${idx * 0.05}s` } : {}}
+                className={`block py-3 text-step-1 font-semibold border-b border-border last:border-0 ${
+                  isActive(item.href) ? 'text-accent' : 'text-ink'
+                }`}
               >
                 {item.label}
-              </a>
+              </Link>
             ))}
-          </nav>
-
-          {/* Auth */}
-          {user ? (
-            <div className="mt-auto space-y-3">
-              <a href={`/${locale}/profile/${user.username}`} className="flex items-center gap-3 glass rounded-xl border border-white/8 p-4">
-                {user.avatar_url ? (
-                  <img src={user.avatar_url} alt={user.username} className="w-10 h-10 rounded-full object-cover" />
-                ) : (
-                  <span className="w-10 h-10 rounded-full bg-neon-gradient flex items-center justify-center text-sm font-bold text-bg">
-                    {(user.display_name ?? user.username)[0].toUpperCase()}
-                  </span>
-                )}
-                <div>
-                  <div className="text-sm font-medium text-ink">{user.display_name ?? user.username}</div>
-                  <div className="text-xs text-neon-cyan">Lv.{user.level} · {user.xp.toLocaleString()} XP</div>
-                </div>
-              </a>
-              <button onClick={handleSignOut} className="btn-ghost w-full text-sm py-2">{t('auth.signOut')}</button>
-            </div>
-          ) : (
-            <div className="mt-auto flex flex-col gap-2">
-              <a href={`/${locale}/auth/register`} className="btn-neon text-center">{t('auth.createAccount')}</a>
-              <a href={`/${locale}/auth/login`} className="btn-ghost text-center">{t('auth.signIn')}</a>
-            </div>
-          )}
-        </div>
-      </div>
-
+          </div>
+        </nav>
+      )}
     </header>
+  );
+}
+
+/**
+ * Theme toggle.
+ *
+ * Writes `data-theme` on <html> and remembers the choice. The inline script in
+ * the root layout applies the stored value before first paint; without that
+ * pairing a dark-mode reader gets a white flash on every navigation.
+ */
+function ThemeToggle({ label }: { label: string }) {
+  const [dark, setDark] = useState(false);
+
+  useEffect(() => {
+    setDark(document.documentElement.dataset.theme === 'dark');
+  }, []);
+
+  function toggle() {
+    const next = dark ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem('theme', next); } catch { /* private mode */ }
+    setDark(!dark);
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={toggle}
+      aria-label={label}
+      className="p-2 rounded text-ink-2 hover:text-accent hover:bg-bg-subtle"
+    >
+      {dark ? <Sun size={18} /> : <Moon size={18} />}
+    </button>
+  );
+}
+
+/**
+ * Language switcher.
+ *
+ * Swaps the locale segment and keeps the rest of the path. That is only
+ * correct because V2 uses uniform path segments; under V1's localised routes
+ * this would have needed a per-locale lookup table.
+ *
+ * Note it preserves the current slug, which will not exist in the target
+ * language — the article route falls back to the section index rather than
+ * 404ing, handled server-side.
+ */
+function LocaleSwitcher({ locale, label }: { locale: string; label: string }) {
+  const pathname = usePathname();
+
+  function hrefFor(code: string): string {
+    const parts = pathname.split('/');
+    parts[1] = code;
+    return parts.join('/') || `/${code}`;
+  }
+
+  return (
+    <div className="relative group">
+      <button
+        type="button"
+        aria-label={label}
+        className="px-2 py-2 rounded text-step--1 font-semibold uppercase text-ink-2 hover:text-accent hover:bg-bg-subtle"
+      >
+        {locale}
+      </button>
+      <div className="absolute right-0 top-full hidden group-hover:block group-focus-within:block pt-1 z-50">
+        <ul className="bg-surface border border-border rounded shadow-lg py-1 min-w-[9rem]">
+          {LOCALES.map(l => (
+            <li key={l.code}>
+              <Link
+                href={hrefFor(l.code)}
+                hrefLang={l.hreflang}
+                className={`block px-3 py-1.5 text-step--1 hover:bg-bg-subtle ${
+                  l.code === locale ? 'text-accent font-semibold' : 'text-ink-2'
+                }`}
+              >
+                {l.name}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
   );
 }

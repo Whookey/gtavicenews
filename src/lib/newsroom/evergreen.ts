@@ -1,0 +1,322 @@
+/**
+ * The evergreen and content-gap engine.
+ *
+ * News decays; guides do not. "How big is the GTA 6 map" will be searched
+ * every day for years, and nothing in a news pipeline will ever write it,
+ * because no feed will ever announce it. This is the half of the site that
+ * grows search traffic between events (#16, #17, #140).
+ *
+ * Two inputs feed the same backlog:
+ *   * a seeded topical map, so the GTA VI launch cluster exists before launch
+ *     day rather than being started on it (#80)
+ *   * a gap analysis over what the site already has, so coverage holes and
+ *     weak clusters surface on their own (#17)
+ *
+ * Unlike the news path there is no external event to source from, so these are
+ * written from the site's own body of reporting plus whatever the monitor has
+ * collected on the subject. A topic with nothing behind it is not written.
+ */
+
+import { createAdminClient } from '../supabase/admin';
+import { completeJSON } from '../ai/provider';
+import { runQC } from './qc';
+import { insertArticle, decayHorizon } from './publish';
+import { enqueue } from './jobs';
+import { logInfo, logWarn } from './log';
+import { lengthTarget } from '../../config/site';
+
+const EVERGREEN_SCHEMA = {
+  type: 'object',
+  required: ['title', 'standfirst', 'body_html', 'seo_title', 'seo_description', 'tags'],
+  properties: {
+    title: { type: 'string' },
+    standfirst: { type: 'string' },
+    body_html: { type: 'string' },
+    seo_title: { type: 'string' },
+    seo_description: { type: 'string' },
+    tags: { type: 'array', items: { type: 'string' } },
+    faq: {
+      type: 'array',
+      items: { type: 'object', required: ['q', 'a'], properties: { q: { type: 'string' }, a: { type: 'string' } } },
+    },
+    insufficient_material: { type: 'boolean' },
+  },
+} as const;
+
+interface EvergreenOutput {
+  title: string;
+  standfirst: string;
+  body_html: string;
+  seo_title: string;
+  seo_description: string;
+  tags: string[];
+  faq?: Array<{ q: string; a: string }>;
+  insufficient_material?: boolean;
+}
+
+export async function writeEvergreenTopic(topicId: string): Promise<{ status: string; articleId?: string; reason?: string }> {
+  const sb = createAdminClient();
+
+  const { data: topic, error } = await sb
+    .from('editorial_topics')
+    .select('id, slug_key, title, game_key, content_type, intent, cluster, status')
+    .eq('id', topicId)
+    .single();
+
+  if (error || !topic) return { status: 'skipped', reason: 'topic not found' };
+  if (topic.status === 'published') return { status: 'skipped', reason: 'already written' };
+
+  await sb.from('editorial_topics').update({ status: 'claimed' }).eq('id', topicId);
+
+  // Everything the site already knows about this subject. An evergreen piece
+  // is a synthesis of our own sourced reporting, not a fresh act of recall.
+  const context = await gatherContext(topic.game_key as string | null, topic.title as string);
+
+  if (context.articles.length === 0) {
+    await sb.from('editorial_topics').update({ status: 'open' }).eq('id', topicId);
+    return { status: 'skipped', reason: 'no existing coverage to build on' };
+  }
+
+  const target = lengthTarget(topic.content_type as string);
+  const gameName = await gameNameFor(topic.game_key as string | null);
+
+  const { data: draft, meta } = await completeJSON<EvergreenOutput>({
+    task: 'write',
+    system: `You write reference articles for GTAViceNews about the Grand Theft
+Auto series. These are pages people find by searching a question, so they must
+answer that question directly and completely.
+
+- Answer the question in the first two sentences. Do not build up to it.
+- Everything factual must come from the REFERENCE MATERIAL below. It is our own
+  published, sourced reporting. You have no independent knowledge of this
+  subject and must not add anything the material does not support.
+- Where the material is uncertain or reports something unconfirmed, say so
+  plainly rather than resolving it.
+- If the reference material does not actually cover the topic well enough to
+  write a useful article, set insufficient_material: true and stop. An
+  incomplete honest answer is better than a padded invented one.
+- Structure with <h2> where the subject genuinely has parts.
+- No filler, no "in conclusion", no restating the question back at the reader.
+- Never invent dates, prices, statistics or quotes.`,
+    prompt: `Topic: ${topic.title}
+Game: ${gameName}
+Search intent this page must satisfy: ${topic.intent ?? topic.title}
+Content type: ${topic.content_type}
+Length target: about ${target.target} words (floor ${target.min}).
+
+REFERENCE MATERIAL — our own published articles on this subject:
+${context.text}
+
+Return JSON only.`,
+    schema: EVERGREEN_SCHEMA as unknown as Record<string, unknown>,
+    maxTokens: 10_000,
+    temperature: 0.6,
+    promptVersion: 'evergreen-v1',
+    refId: topicId,
+  });
+
+  if (draft.insufficient_material) {
+    await sb.from('editorial_topics').update({ status: 'open' }).eq('id', topicId);
+    return { status: 'skipped', reason: 'model reported insufficient material' };
+  }
+
+  const qc = runQC({
+    title: draft.title,
+    standfirst: draft.standfirst,
+    bodyHtml: draft.body_html,
+    seoTitle: draft.seo_title,
+    seoDescription: draft.seo_description,
+    contentType: topic.content_type as string,
+    confirmation: 'reported',
+    // An evergreen piece inherits the source chain of everything it
+    // synthesises, so the sourcing requirement is satisfied by its inputs.
+    sourceUrls: context.sourceUrls,
+  });
+
+  if (!qc.ok) {
+    await sb.from('editorial_topics').update({ status: 'open' }).eq('id', topicId);
+    await logWarn('write', 'evergreen rejected by QC', { errors: qc.errors, topic: topic.title }, topicId);
+    return { status: 'held', reason: qc.errors.join('; ') };
+  }
+
+  const translationGroup = crypto.randomUUID();
+  const articleId = await insertArticle(
+    {
+      locale: 'en',
+      translationGroup,
+      gameKey: (topic.game_key as string) ?? 'gta_series',
+      contentType: topic.content_type as string,
+      confirmation: 'reported',
+      category: 'guides',
+      title: draft.title,
+      standfirst: draft.standfirst,
+      summary: draft.standfirst,
+      bodyHtml: qc.cleanHtml,
+      seoTitle: draft.seo_title,
+      seoDescription: draft.seo_description,
+      tags: (draft.tags ?? []).slice(0, 8).map(t => t.toLowerCase()),
+      faq: draft.faq ?? null,
+      coverUrl: context.coverUrl,
+      coverAlt: context.coverAlt,
+      provenance: {
+        model: `${meta.provider}/${meta.model}`,
+        prompt_version: 'evergreen-v1',
+        topic_id: topicId,
+        built_from: context.articles.map(a => a.id),
+      },
+      status: 'published',
+      decayDueAt: decayHorizon(topic.content_type as string, draft.title),
+    },
+    context.sources,
+  );
+
+  await sb.from('editorial_topics').update({
+    status: 'published', article_id: articleId, updated_at: new Date().toISOString(),
+  }).eq('id', topicId);
+
+  await enqueue('translate_article', { articleId }, { idempotencyKey: `translate:${articleId}`, priority: 45 });
+  await enqueue('link_entities', { articleId }, { idempotencyKey: `entities:${articleId}`, priority: 25 });
+
+  await logInfo('write', `published evergreen "${draft.title}"`, { words: qc.wordCount }, articleId);
+  return { status: 'published', articleId };
+}
+
+async function gatherContext(gameKey: string | null, topicTitle: string) {
+  const sb = createAdminClient();
+
+  // Full-text search over our own archive for the topic's terms.
+  const terms = topicTitle.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/)
+    .filter(w => w.length > 3).slice(0, 6).join(' | ');
+
+  let query = sb
+    .from('articles')
+    .select('id, title, standfirst, summary, body_html, published_at')
+    .eq('locale', 'en')
+    .eq('status', 'published')
+    .is('deleted_at', null)
+    .limit(8);
+
+  if (terms) query = query.textSearch('search_vector', terms, { config: 'simple' });
+  if (gameKey) query = query.eq('game_key', gameKey);
+
+  const { data } = await query;
+  const articles = (data ?? []) as Array<{ id: string; title: string; standfirst: string | null; summary: string; body_html: string; published_at: string }>;
+
+  const text = articles
+    .map(a => `--- OUR ARTICLE: ${a.title} (${a.published_at?.slice(0, 10)}) ---\n${a.body_html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 3000)}`)
+    .join('\n\n');
+
+  const { data: srcRows } = articles.length
+    ? await sb.from('article_sources')
+        .select('source_name, source_url, publisher, source_type')
+        .in('article_id', articles.map(a => a.id))
+        .limit(12)
+    : { data: [] };
+
+  const seen = new Set<string>();
+  const sources = (srcRows ?? []).filter(r => {
+    const u = r.source_url as string;
+    if (seen.has(u)) return false;
+    seen.add(u);
+    return true;
+  }).map(r => ({
+    name: r.source_name as string,
+    url: r.source_url as string,
+    publisher: (r.publisher as string) ?? undefined,
+    sourceType: (r.source_type as string) ?? undefined,
+  }));
+
+  const withCover = articles.find(a => (a as unknown as { cover_url?: string }).cover_url);
+
+  return {
+    articles,
+    text,
+    sources,
+    sourceUrls: sources.map(s => s.url),
+    coverUrl: (withCover as unknown as { cover_url?: string })?.cover_url ?? null,
+    coverAlt: null as string | null,
+  };
+}
+
+async function gameNameFor(gameKey: string | null): Promise<string> {
+  if (!gameKey) return 'Grand Theft Auto';
+  const { data } = await createAdminClient().from('games').select('name').eq('key', gameKey).single();
+  return (data?.name as string) ?? 'Grand Theft Auto';
+}
+
+// ─── Gap analysis ──────────────────────────────────────────────────────────
+
+/**
+ * Look at what the site has and score what it is missing.
+ *
+ * Answers "what does this site need?" rather than "what shall we write
+ * today?" — the distinction the old pipeline never made, and the reason it
+ * produced San Andreas retrospectives on a rotation while GTA VI questions
+ * went unanswered.
+ */
+export async function analyzeGaps(): Promise<{ opened: number; rescored: number }> {
+  const sb = createAdminClient();
+
+  const { data: games } = await sb.from('games').select('key, name, priority').eq('hub_enabled', true);
+  const { data: counts } = await sb
+    .from('articles')
+    .select('game_key')
+    .eq('locale', 'en')
+    .eq('status', 'published')
+    .is('deleted_at', null);
+
+  const coverage = new Map<string, number>();
+  for (const row of counts ?? []) {
+    const k = (row.game_key as string) ?? 'unknown';
+    coverage.set(k, (coverage.get(k) ?? 0) + 1);
+  }
+
+  let rescored = 0;
+  const { data: open } = await sb
+    .from('editorial_topics')
+    .select('id, game_key, score, content_type')
+    .eq('status', 'open')
+    .limit(200);
+
+  for (const topic of open ?? []) {
+    const game = (games ?? []).find(g => g.key === topic.game_key);
+    const have = coverage.get((topic.game_key as string) ?? '') ?? 0;
+    // Priority of the game, minus how well we already cover it. A game with
+    // 60 articles needs the next one less than a game with three.
+    const score = Math.max(
+      5,
+      Math.min(100, ((game?.priority as number) ?? 40) - Math.min(45, have * 1.5)),
+    );
+    if (Math.abs(score - Number(topic.score)) > 3) {
+      await sb.from('editorial_topics').update({ score, updated_at: new Date().toISOString() }).eq('id', topic.id);
+      rescored++;
+    }
+  }
+
+  await logInfo('gaps', 'gap analysis complete', {
+    rescored, coverage: Object.fromEntries(coverage),
+  });
+  return { opened: 0, rescored };
+}
+
+/** Queue the highest-value backlog items for writing. */
+export async function queueEvergreenWork(limit = 2): Promise<number> {
+  const sb = createAdminClient();
+  const { data } = await sb
+    .from('editorial_topics')
+    .select('id, title, score')
+    .eq('status', 'open')
+    .order('score', { ascending: false })
+    .limit(limit);
+
+  let queued = 0;
+  for (const topic of data ?? []) {
+    const id = await enqueue('evergreen_topic', { topicId: topic.id }, {
+      idempotencyKey: `evergreen:${topic.id}`,
+      priority: 20,
+      maxAttempts: 2,
+    });
+    if (id) queued++;
+  }
+  return queued;
+}

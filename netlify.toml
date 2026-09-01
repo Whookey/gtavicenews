@@ -1,4 +1,7 @@
-# ─── Next.js on Netlify ────────────────────────────────────────────────────
+####################################################################
+# GTAViceNews — Netlify configuration
+####################################################################
+
 [build]
   command = "npm run build"
   publish = ".next"
@@ -6,43 +9,107 @@
 [build.environment]
   # Node 22, not 20, on purpose: @supabase/supabase-js constructs a Realtime
   # client that needs a global WebSocket, which Node only ships natively from
-  # 22 onward. Under Node 20 the scheduled pipeline worker threw
-  # "Node.js 20 detected without native WebSocket support" the moment it
-  # imported the pipeline — and because a background function has already
-  # returned 202 by then, that failure was invisible and the site published
-  # nothing for 17 days.
+  # 22 onward. Under Node 20 the worker threw "Node.js 20 detected without
+  # native WebSocket support" the moment it imported the newsroom — and
+  # because a background function has already returned 202 by then, that
+  # failure was invisible and the site published nothing for 17 days.
   NODE_VERSION = "22"
-  NPM_FLAGS   = "--no-audit --no-fund"
+  NPM_FLAGS    = "--no-audit --no-fund"
 
-# ─── Scheduled pipeline function directory ────────────────────────────────
 [functions]
   directory = "netlify/functions"
 
-# ─── Cron schedules ────────────────────────────────────────────────────────
-[functions."cron-gta6"]
-  schedule = "0 9 * * *"       # Every day 09:00 UTC — GTA VI (1 topic)
+# ─── Newsroom schedule ─────────────────────────────────────────────────────
+#
+# Two schedules, no per-game crons. The old configuration had four — one per
+# game, each writing a fixed number of articles at a fixed hour — which is a
+# publishing rota rather than a newsroom: it could not notice an announcement
+# made at 14:07, and it wrote two pieces on a day with no news.
+#
+# `newsroom-cycle` polls sources every five minutes and queues whatever
+# clears the bar. `newsroom-maintenance` does the daily upkeep. Both are thin
+# triggers; the work happens in newsroom-tick-background, which gets Netlify's
+# 15-minute background budget instead of the 30-second scheduled limit.
+#
+# The schedules are declared in the functions themselves (export const config)
+# so they travel with the code that implements them.
 
-[functions."cron-gtaonline"]
-  schedule = "0 12 * * 2,4,6"  # Tue/Thu/Sat 12:00 UTC — GTA Online (1 topic)
-
-[functions."cron-classic"]
-  schedule = "0 18 * * 1,3,5"  # Mon/Wed/Fri 18:00 UTC — Classic GTA rotation (1 topic)
-
-[functions."cron-strategy"]
-  schedule = "0 8 * * 1"       # Every Monday 08:00 UTC — Weekly strategy + GTA Series
-
-# ─── Netlify Next.js Runtime (SSR, API routes, ISR) ──────────────────────
+# ─── Next.js runtime (SSR, route handlers, ISR) ────────────────────────────
 [[plugins]]
   package = "@netlify/plugin-nextjs"
 
-# ─── Redirects ─────────────────────────────────────────────────────────────
+# ─── Canonical host ────────────────────────────────────────────────────────
 [[redirects]]
   from   = "https://www.gtavicenews.com/*"
   to     = "https://gtavicenews.com/:splat"
   status = 301
   force  = true
 
-# ─── Security & cache headers ──────────────────────────────────────────────
+# ─── Removed sections ──────────────────────────────────────────────────────
+# The forum, theories, leaderboard and profile areas are gone in V2. They are
+# served 410 rather than redirected to the homepage: a 301 that lands every
+# removed URL on an unrelated page is a soft 404, which Google treats as a
+# quality signal against the whole site. 410 says "deliberately removed" and
+# drops them from the index quickly.
+#
+# Kept in netlify.toml rather than in middleware so they are answered at the
+# edge without invoking a function — these are dead URLs and should cost
+# nothing to serve.
+[[redirects]]
+  from   = "/:locale/forum/*"
+  to     = "/410.html"
+  status = 410
+  force  = true
+
+[[redirects]]
+  from   = "/:locale/foro/*"
+  to     = "/410.html"
+  status = 410
+  force  = true
+
+[[redirects]]
+  from   = "/:locale/profile/*"
+  to     = "/410.html"
+  status = 410
+  force  = true
+
+[[redirects]]
+  from   = "/:locale/profil/*"
+  to     = "/410.html"
+  status = 410
+  force  = true
+
+[[redirects]]
+  from   = "/:locale/perfil/*"
+  to     = "/410.html"
+  status = 410
+  force  = true
+
+[[redirects]]
+  from   = "/:locale/leaderboard"
+  to     = "/410.html"
+  status = 410
+  force  = true
+
+[[redirects]]
+  from   = "/:locale/liderlik"
+  to     = "/410.html"
+  status = 410
+  force  = true
+
+[[redirects]]
+  from   = "/:locale/bestenliste"
+  to     = "/410.html"
+  status = 410
+  force  = true
+
+[[redirects]]
+  from   = "/:locale/clasificacion"
+  to     = "/410.html"
+  status = 410
+  force  = true
+
+# ─── Caching ───────────────────────────────────────────────────────────────
 [[headers]]
   for = "/_next/static/*"
   [headers.values]
@@ -69,10 +136,18 @@
   [headers.values]
     Cache-Control = "public, max-age=2592000"
 
+# ─── Security ──────────────────────────────────────────────────────────────
+# No Content-Security-Policy header here on purpose: AdSense injects inline
+# script and frames from a wide and changing set of Google origins, and a CSP
+# strict enough to be worth having would break ad serving in ways that are
+# invisible until revenue drops. The XSS surface it would otherwise cover is
+# closed at the source instead — article HTML is sanitised against a tag
+# allowlist before it is ever stored (see src/lib/newsroom/qc.ts).
 [[headers]]
   for = "/*"
   [headers.values]
-    X-Content-Type-Options = "nosniff"
-    X-Frame-Options        = "DENY"
-    Referrer-Policy        = "strict-origin-when-cross-origin"
-    Permissions-Policy     = "geolocation=(), camera=(), microphone=()"
+    X-Content-Type-Options  = "nosniff"
+    X-Frame-Options         = "DENY"
+    Referrer-Policy         = "strict-origin-when-cross-origin"
+    Permissions-Policy      = "geolocation=(), camera=(), microphone=(), interest-cohort=()"
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains"

@@ -25,5 +25,5 @@ GRANT EXECUTE ON FUNCTION increment_theory_views(UUID) TO anon, authenticated;
 
 -- Reset existing counts, which were inflated by double-counting (threads) or
 -- otherwise inaccurate/never-populated (theories).
-UPDATE forum_threads SET view_count = 0;
-UPDATE theories SET view_count = 0;
+                              UPDATE forum_threads SET view_count = 0;
+                              UPDATE theories SET view_count = 0;

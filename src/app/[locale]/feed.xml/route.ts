@@ -1,16 +1,49 @@
-import { createClient } from '@supabase/supabase-js';
-import { routing } from '@/i18n/routing';
-import { SITE_URL, SITE_NAME } from '@/lib/seo';
-import { newsPath } from '@/lib/paths';
-import type { Locale } from '@/types';
+import { SITE_URL, SITE_NAME, SITE_TAGLINE } from '@/config/site';
+import { isLocale, getLocale } from '@/config/locales';
+import { getLatestArticles } from '@/lib/db/queries';
 
-export const revalidate = 900; // 15 min
+/** Per-locale RSS. Still a real referral source for a news site, and free. */
+export const revalidate = 600;
 
-function getSB() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (!url || !key) return null;
-  return createClient(url, key, { auth: { persistSession: false } });
+export async function GET(_req: Request, { params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  if (!isLocale(locale)) return new Response('Not found', { status: 404 });
+
+  const articles = await getLatestArticles(locale, 30);
+  const self = `${SITE_URL}/${locale}/feed.xml`;
+  const built = new Date().toUTCString();
+
+  const items = articles.map(a => {
+    const link = `${SITE_URL}/${locale}/news/${a.slug}`;
+    const date = a.published_at ? new Date(a.published_at).toUTCString() : built;
+    return `    <item>
+      <title>${escapeXml(a.title)}</title>
+      <link>${escapeXml(link)}</link>
+      <guid isPermaLink="true">${escapeXml(link)}</guid>
+      <pubDate>${date}</pubDate>
+      <description>${escapeXml(a.standfirst ?? a.summary)}</description>
+${a.cover_url ? `      <enclosure url="${escapeXml(a.cover_url)}" type="image/jpeg" />\n` : ''}    </item>`;
+  }).join('\n');
+
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>${escapeXml(SITE_NAME)}</title>
+    <link>${SITE_URL}/${locale}</link>
+    <description>${escapeXml(SITE_TAGLINE)}</description>
+    <language>${getLocale(locale).hreflang}</language>
+    <lastBuildDate>${built}</lastBuildDate>
+    <atom:link href="${escapeXml(self)}" rel="self" type="application/rss+xml" />
+${items}
+  </channel>
+</rss>`;
+
+  return new Response(xml, {
+    headers: {
+      'content-type': 'application/rss+xml; charset=utf-8',
+      'cache-control': 'public, max-age=600, s-maxage=600',
+    },
+  });
 }
 
 function escapeXml(s: string): string {
@@ -20,77 +53,4 @@ function escapeXml(s: string): string {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&apos;');
-}
-
-function stripHtml(html: string): string {
-  return html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-}
-
-interface FeedRow {
-  slug: string;
-  title: string;
-  summary: string;
-  body_html?: string;
-  cover_url?: string;
-  published_at?: string;
-  created_at: string;
-  author_name?: string;
-}
-
-export async function GET(_req: Request, { params }: { params: Promise<{ locale: string }> }) {
-  const { locale } = await params;
-  if (!routing.locales.includes(locale as Locale)) {
-    return new Response('Not found', { status: 404 });
-  }
-
-  const sb = getSB();
-  const base = `${SITE_URL}/${locale}`;
-  const newsBase = newsPath(locale as Locale);
-
-  let rows: FeedRow[] = [];
-  if (sb) {
-    const { data } = await sb
-      .from('articles')
-      .select('slug, title, summary, body_html, cover_url, published_at, created_at, author_name')
-      .eq('locale', locale)
-      .eq('status', 'published')
-      .order('published_at', { ascending: false })
-      .limit(50);
-    rows = (data ?? []) as FeedRow[];
-  }
-
-  const items = rows.map(a => {
-    const url = `${base}/${newsBase}/${a.slug}`;
-    const pubDate = new Date(a.published_at ?? a.created_at).toUTCString();
-    const description = escapeXml(stripHtml(a.summary || a.body_html || '').slice(0, 400));
-    return `  <item>
-    <title>${escapeXml(a.title)}</title>
-    <link>${url}</link>
-    <guid isPermaLink="true">${url}</guid>
-    <pubDate>${pubDate}</pubDate>
-    <description>${description}</description>
-    ${a.cover_url ? `<enclosure url="${escapeXml(a.cover_url)}" type="image/jpeg" />` : ''}
-    ${a.author_name ? `<dc:creator>${escapeXml(a.author_name)}</dc:creator>` : ''}
-  </item>`;
-  }).join('\n');
-
-  const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/">
-<channel>
-  <title>${escapeXml(SITE_NAME)} — ${locale.toUpperCase()}</title>
-  <link>${base}</link>
-  <atom:link href="${base}/feed.xml" rel="self" type="application/rss+xml" />
-  <description>Latest GTA VI news, leaks, and analysis</description>
-  <language>${locale}</language>
-  <ttl>15</ttl>
-${items}
-</channel>
-</rss>`;
-
-  return new Response(xml, {
-    headers: {
-      'Content-Type': 'application/xml; charset=utf-8',
-      'Cache-Control': 'public, max-age=900, stale-while-revalidate=1800',
-    },
-  });
 }
