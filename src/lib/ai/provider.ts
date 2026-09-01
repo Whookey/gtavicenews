@@ -124,8 +124,26 @@ export class AIError extends Error {
  * correct response. A 400 means the request itself is wrong, and retrying it
  * on four more models just burns quota to collect the same error four times.
  */
-function isRetryable(status: number): boolean {
+export function isRetryableStatus(status: number): boolean {
   return status === 408 || status === 409 || status === 429 || status >= 500;
+}
+
+/**
+ * Whether an error is about the *provider* rather than the request.
+ *
+ * 401/403 mean this provider's credentials are bad — which says nothing about
+ * the other one. Treating that as fatal to the whole chain is what a stale
+ * Gemini key on Netlify actually did to production: every write, translate and
+ * refresh job failed with "invalid authentication credentials" while a working
+ * OpenAI key sat unused at the end of the chain, because the loop aborted
+ * before reaching it.
+ *
+ * So an auth failure skips the rest of *that provider* and continues with the
+ * next one, rather than giving up. A misconfigured provider should degrade the
+ * newsroom, not stop it.
+ */
+export function isProviderCredentialError(status: number): boolean {
+  return status === 401 || status === 403;
 }
 
 const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
@@ -160,7 +178,7 @@ async function callGemini(model: string, opts: CompleteOptions): Promise<RawResu
 
   if (!res.ok) {
     const msg = json?.error?.message ?? `HTTP ${res.status}`;
-    throw new AIError(`gemini/${model}: ${msg}`, res.status, isRetryable(res.status));
+    throw new AIError(`gemini/${model}: ${msg}`, res.status, isRetryableStatus(res.status));
   }
 
   const cand = json.candidates?.[0];
@@ -251,7 +269,7 @@ async function callOpenAI(model: string, opts: CompleteOptions): Promise<RawResu
   const json = await res.json().catch(() => ({})) as OpenAIResponse;
   if (!res.ok) {
     const msg = json?.error?.message ?? `HTTP ${res.status}`;
-    throw new AIError(`openai/${model}: ${msg}`, res.status, isRetryable(res.status));
+    throw new AIError(`openai/${model}: ${msg}`, res.status, isRetryableStatus(res.status));
   }
 
   const text = (json.choices?.[0]?.message?.content ?? '').trim();
@@ -304,11 +322,15 @@ export async function complete(opts: CompleteOptions): Promise<CompleteResult> {
   }
 
   const errors: string[] = [];
+  // Providers whose credentials have already been rejected this call. Once
+  // Gemini answers 401 there is no point asking it four more times.
+  const deadProviders = new Set<string>();
 
   for (let pass = 0; pass < 2; pass++) {
     if (pass > 0) await sleep(2000 + Math.random() * 3000);
 
     for (const ref of available) {
+      if (deadProviders.has(ref.provider)) continue;
       try {
         const raw = ref.provider === 'gemini'
           ? await callGemini(ref.model, opts)
@@ -336,15 +358,25 @@ export async function complete(opts: CompleteOptions): Promise<CompleteResult> {
       } catch (err) {
         const e = err as AIError;
         errors.push(e.message);
-        // A non-retryable error is the same on every model in the chain —
-        // a malformed schema, a missing key, a safety block. Stop.
-        if (e instanceof AIError && !e.retryable) {
+
+        if (e instanceof AIError) {
           void recordUsage({
             provider: ref.provider, model: ref.model, task: opts.task,
             promptVersion: opts.promptVersion, inputTokens: 0, outputTokens: 0,
             costUsd: 0, refId: opts.refId, ok: false,
           });
-          throw e;
+
+          // Bad credentials condemn this provider, not the request. Skip its
+          // remaining models and try the other provider.
+          if (isProviderCredentialError(e.status)) {
+            deadProviders.add(ref.provider);
+            continue;
+          }
+
+          // Anything else non-retryable is a property of the request itself —
+          // a malformed schema, a safety block — and will fail identically on
+          // every model. Stop rather than collecting the same error five times.
+          if (!e.retryable) throw e;
         }
       }
     }

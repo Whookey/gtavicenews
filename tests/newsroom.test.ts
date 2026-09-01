@@ -19,6 +19,7 @@ import { runQC, slugify, sanitizeHtml, countWords } from '../src/lib/newsroom/qc
 import { extractText } from '../src/lib/newsroom/retrieve';
 import { languageAlternates, faqSchema, articleSchema } from '../src/lib/seo';
 import { decayHorizon } from '../src/lib/newsroom/publish';
+import { chainFor, isProviderCredentialError, isRetryableStatus } from '../src/lib/ai/provider';
 
 // ─── Feed parsing ──────────────────────────────────────────────────────────
 
@@ -370,5 +371,38 @@ describe('content decay', () => {
     const volatile = Date.parse(decayHorizon('news', 'GTA 6 release date confirmed')!);
     const evergreen = Date.parse(decayHorizon('guide', 'San Andreas easter eggs')!);
     assert.ok(volatile < evergreen);
+  });
+});
+
+// ─── Provider fallback ─────────────────────────────────────────────────────
+
+describe('provider fallback', () => {
+  /**
+   * Regression. A stale Gemini key on Netlify made every write, translate and
+   * refresh job fail with "invalid authentication credentials" while a working
+   * OpenAI key sat unused at the end of the chain — the loop treated 401 as
+   * fatal to the whole request instead of fatal to one provider.
+   */
+  test('an auth failure is scoped to the provider, not the request', () => {
+    assert.equal(isProviderCredentialError(401), true);
+    assert.equal(isProviderCredentialError(403), true);
+    assert.equal(isProviderCredentialError(400), false);
+    assert.equal(isProviderCredentialError(429), false);
+  });
+
+  test('overload and rate limits stay retryable, bad requests do not', () => {
+    assert.equal(isRetryableStatus(503), true);
+    assert.equal(isRetryableStatus(429), true);
+    assert.equal(isRetryableStatus(400), false);
+    assert.equal(isRetryableStatus(422), false);
+  });
+
+  test('every task has a chain that ends on a different provider', () => {
+    for (const task of ['write', 'translate', 'classify', 'factcheck'] as const) {
+      const chain = chainFor(task);
+      assert.ok(chain.length >= 2, `${task} has no fallback`);
+      const providers = new Set(chain.map(c => c.split('/')[0]));
+      assert.ok(providers.size >= 2, `${task} never leaves one provider`);
+    }
   });
 });
