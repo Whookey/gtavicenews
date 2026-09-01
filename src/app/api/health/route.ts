@@ -22,7 +22,7 @@ function present(name: string): boolean {
   return Boolean(process.env[name]);
 }
 
-export async function GET() {
+export async function GET(req: Request) {
   const env = {
     supabase_url: present('NEXT_PUBLIC_SUPABASE_URL'),
     supabase_anon: present('NEXT_PUBLIC_SUPABASE_ANON_KEY'),
@@ -61,10 +61,55 @@ export async function GET() {
     db = { ok: false, error: err instanceof Error ? err.message : 'unknown' };
   }
 
+  // A live probe of each provider, only when explicitly asked for. A key can
+  // be present and still be rejected — which is exactly what happened here,
+  // and "present" alone would have reported healthy throughout.
+  let providers: Record<string, unknown> | undefined;
+  if (new URL(req.url).searchParams.get('probe') === '1') {
+    providers = await probeProviders();
+  }
+
   const healthy = env.supabase_service_role && (env.gemini || env.openai) && db.ok;
 
   return NextResponse.json(
-    { healthy, env, db, write_chain: chainFor('write'), at: new Date().toISOString() },
+    { healthy, env, db, providers, write_chain: chainFor('write'), at: new Date().toISOString() },
     { status: healthy ? 200 : 503, headers: { 'cache-control': 'no-store' } },
   );
+}
+
+async function probeProviders(): Promise<Record<string, unknown>> {
+  const out: Record<string, unknown> = {};
+
+  if (process.env.GEMINI_API_KEY) {
+    out.gemini = await probe(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent?key=${process.env.GEMINI_API_KEY}`,
+      { 'content-type': 'application/json' },
+      { contents: [{ parts: [{ text: 'ok' }] }], generationConfig: { maxOutputTokens: 5 } },
+    );
+  }
+
+  if (process.env.OPENAI_API_KEY) {
+    out.openai = await probe(
+      'https://api.openai.com/v1/chat/completions',
+      { 'content-type': 'application/json', authorization: `Bearer ${process.env.OPENAI_API_KEY}` },
+      { model: 'gpt-4.1-mini', messages: [{ role: 'user', content: 'ok' }], max_tokens: 5 },
+    );
+  }
+
+  return out;
+}
+
+async function probe(url: string, headers: Record<string, string>, body: unknown) {
+  try {
+    const res = await fetch(url, {
+      method: 'POST', headers, body: JSON.stringify(body),
+      signal: AbortSignal.timeout(20_000),
+    });
+    if (res.ok) return { ok: true, status: 200 };
+    const text = await res.text();
+    // The first line of the error is the useful part; the rest is a doc link.
+    return { ok: false, status: res.status, error: text.slice(0, 180) };
+  } catch (err) {
+    return { ok: false, status: 0, error: err instanceof Error ? err.message : 'unknown' };
+  }
 }

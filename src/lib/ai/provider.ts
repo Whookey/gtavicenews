@@ -148,6 +148,62 @@ export function isProviderCredentialError(status: number): boolean {
 
 const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
 
+// ─── Pacing ────────────────────────────────────────────────────────────────
+
+/**
+ * Minimum gap between requests to one provider.
+ *
+ * Gemini's free tier allows 20 requests per minute per model, and a worker
+ * pass blows straight through that: four stories, each costing a write, a
+ * fact-check and three translations, is twenty-plus calls in a few seconds.
+ * Production showed it plainly — 99 of 131 calls in one hour returned
+ * "Quota exceeded ... limit: 20 ... Please retry in 42.7s".
+ *
+ * Those were not outages. They were us, going too fast, and burning the
+ * fallback chain on a limit that a three-second pause avoids entirely.
+ *
+ * The limiter is per-process, which is the right scope: a burst happens
+ * *inside* a single worker invocation, and that is exactly what one process
+ * can see. Netlify may run two workers concurrently, so this is a large
+ * reduction rather than a guarantee — the retry-after handling below covers
+ * the remainder.
+ */
+const PROVIDER_MIN_INTERVAL_MS: Record<string, number> = {
+  gemini: 3500,  // ~17 rpm, comfortably under the 20 rpm free-tier ceiling
+  openai: 250,
+};
+
+const lastCallAt: Record<string, number> = {};
+const providerQueue: Record<string, Promise<void>> = {};
+
+/** Serialises calls per provider and spaces them out. */
+async function pace(provider: string): Promise<void> {
+  const interval = PROVIDER_MIN_INTERVAL_MS[provider] ?? 0;
+  if (interval === 0) return;
+
+  // Chain onto the provider's queue so concurrent callers within this process
+  // take their turn instead of all measuring the same "last call" timestamp.
+  const previous = providerQueue[provider] ?? Promise.resolve();
+  let release: () => void = () => {};
+  providerQueue[provider] = new Promise<void>(r => { release = r; });
+
+  await previous;
+  const waitFor = (lastCallAt[provider] ?? 0) + interval - Date.now();
+  if (waitFor > 0) await sleep(waitFor);
+  lastCallAt[provider] = Date.now();
+  release();
+}
+
+/**
+ * Google tells us exactly how long to wait; obeying it beats guessing.
+ * Capped so a long server-side backoff cannot stall the whole invocation.
+ */
+function retryAfterMs(message: string): number {
+  const m = message.match(/retry in ([\d.]+)s/i);
+  if (!m) return 0;
+  return Math.min(45_000, Math.ceil(Number(m[1]) * 1000));
+}
+
 // ─── Gemini ────────────────────────────────────────────────────────────────
 
 interface RawResult { text: string; inputTokens: number; outputTokens: number }
@@ -168,6 +224,7 @@ async function callGemini(model: string, opts: CompleteOptions): Promise<RawResu
   };
   if (opts.system) body.systemInstruction = { parts: [{ text: opts.system }] };
 
+  await pace('gemini');
   const res = await fetchWithTimeout(
     `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`,
     { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) },
@@ -256,6 +313,7 @@ async function callOpenAI(model: string, opts: CompleteOptions): Promise<RawResu
     };
   }
 
+  await pace('openai');
   const res = await fetchWithTimeout(
     'https://api.openai.com/v1/chat/completions',
     {
@@ -371,6 +429,14 @@ export async function complete(opts: CompleteOptions): Promise<CompleteResult> {
           if (isProviderCredentialError(e.status)) {
             deadProviders.add(ref.provider);
             continue;
+          }
+
+          // A rate limit is a instruction to wait, not a reason to burn the
+          // rest of the chain: every sibling model shares the same per-minute
+          // budget, so racing to the next one just collects the same 429.
+          if (e.status === 429) {
+            const waitMs = retryAfterMs(e.message);
+            if (waitMs > 0) await sleep(waitMs);
           }
 
           // Anything else non-retryable is a property of the request itself —
