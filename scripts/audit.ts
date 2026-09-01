@@ -92,8 +92,24 @@ async function main() {
   pass('published articles', String(rows.length));
 
   // Sourcing: the invariant the whole system rests on.
-  const { data: withSources } = await sb.from('article_sources').select('article_id').limit(10000);
-  const sourced = new Set((withSources ?? []).map(r => r.article_id as string));
+  //
+  // Paginated, because `.limit(10000)` does not do what it looks like it does.
+  // PostgREST caps a response at its own max-rows setting regardless of the
+  // limit asked for, so this quietly returned the first 1,000 of 1,195 source
+  // rows and reported 21 perfectly well-sourced articles as having no sources
+  // at all. An audit that cries wolf about its own most important invariant is
+  // worse than one that does not check it, because you learn to scroll past
+  // the failure.
+  const sourced = new Set<string>();
+  for (let from = 0; ; from += 1000) {
+    const { data: page } = await sb
+      .from('article_sources')
+      .select('article_id')
+      .range(from, from + 999);
+    if (!page?.length) break;
+    for (const r of page) sourced.add(r.article_id as string);
+    if (page.length < 1000) break;
+  }
   const unsourced = rows.filter(a => !sourced.has(a.id as string));
   if (unsourced.length > 0) fail('articles with no sources', `${unsourced.length} rows`);
   else pass('every article has a source chain');
