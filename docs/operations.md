@@ -85,30 +85,42 @@ migration.
 The V2 cutover backup is in `backups/2026-09-01T16-02-58-548Z` — 160 articles,
 436 sources, 120 forum threads, 2 profiles.
 
-## The binding constraint: model quota
+## Model providers
 
-Verified live via `/api/health?probe=1` on 2026-09-01:
+Verified live via `/api/health?probe=1`:
 
 | Provider | State |
 |---|---|
-| Gemini | Works, but **free tier: 20 requests per minute per model** |
-| OpenAI | Key is valid, **no credits remaining** |
+| Gemini | Works. Free tier: 20 requests per minute per model |
+| OpenAI | Works, funded |
 
-So there is currently no real cross-provider fallback, and throughput is
-capped by Gemini's per-minute limit. The newsroom paces itself to ~17rpm and
-waits out the 429s it still hits, so this degrades throughput rather than
-breaking anything — articles publish more slowly and some retries are wasted.
+Both respond, so the cross-provider fallback in `lib/ai/provider.ts` is real
+rather than nominal — a chain that runs out of Gemini models now lands on
+`gpt-4.1` instead of failing the job. Gemini stays first because it is
+cheaper; OpenAI is what makes an outage survivable.
 
-It becomes a real problem on a launch day, when `extreme` mode wants four
-times the normal publishing rate and the quota will not supply it.
+The pacing in `provider.ts` (~17rpm per provider) still applies, because
+Gemini's free tier is per model per minute and a worker pass fires twenty
+calls in seconds without it.
 
-**Fixing it is a billing decision, not a code change.** Either:
+Re-check with the probe endpoint rather than assuming a key works. Presence of
+an environment variable says nothing about whether it is funded — that
+distinction cost this project a week.
 
-* add credits at platform.openai.com (restores the fallback), or
-* enable billing on the Gemini API key (raises the rate limit substantially).
+## The binding constraint: the X API
 
-Either one alone is enough. Both is better: two funded providers is the
-configuration the fallback chain was designed for.
+X is now the tier that bites. Observed live: eight posts, then 402 for the
+rest of the day, well under the 500-a-month free allowance. The free tier
+meters per day as well, and it does not degrade — it refuses.
+
+`sendQueuedPosts` therefore holds its own budget (`X_DAILY_POST_BUDGET`,
+default 10; `X_MONTHLY_POST_BUDGET`, default 450) and checks it before reading
+the queue, so posts that will not fit stay queued rather than burning their
+three attempts against a wall. A 402 or 429 no longer counts as an attempt.
+
+Raising it means paying for X API Basic. Whether that is worth it is a
+judgement about how much traffic the account actually returns; nothing else
+in the newsroom depends on it.
 
 ## Cost control
 
@@ -134,6 +146,10 @@ Required in Netlify:
 | `CRON_SECRET` | Guards the background worker and revalidation |
 | `ADMIN_PASSWORD` / `ADMIN_SECRET` | Dashboard access |
 | `X_API_KEY` / `_SECRET` / `X_ACCESS_TOKEN` / `_SECRET` | Posting to X |
+| `X_DAILY_POST_BUDGET` / `X_MONTHLY_POST_BUDGET` | Optional; default 10 / 450 |
+| `INDEXNOW_KEY` | Push new URLs to Bing, Yandex, Seznam, Naver. Public by design |
+| `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` | Optional; Search Console ownership |
+| `NEXT_PUBLIC_BING_SITE_VERIFICATION` | Optional; Bing Webmaster ownership |
 | `NEXT_PUBLIC_ADSENSE_*` | Ad client and slot ids (build-time) |
 
 `NEXT_PUBLIC_*` variables are baked in at build time — setting them in Netlify

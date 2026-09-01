@@ -157,15 +157,23 @@ Return JSON only.`,
 
   const translationGroup = crypto.randomUUID();
 
-  // Reuse the image from the reporting this page was built out of, since it
-  // already depicts the subject; otherwise official art of the game. An
-  // evergreen page is the kind readers arrive at from search and share, so
-  // going out without an image costs more here than on a news item.
-  const inherited = context.coverUrl && isRenderableImage(context.coverUrl)
-    ? { url: context.coverUrl, alt: context.coverAlt ?? '', credit: context.coverCredit }
-    : null;
+  // Official game art first here, which is the opposite of the news path, and
+  // deliberately so. A news photograph carries the caption of the event it was
+  // taken for. Inheriting one put "Rockstar confirms GTA 6 won't have
+  // microtransactions" under a page titled "GTA 6 vs GTA 5: What Has Actually
+  // Changed" — a caption describing a different story entirely. An evergreen
+  // page is not about one event, so it wants an image that is not either.
+  //
+  // A borrowed news image is still better than none, so it remains the
+  // fallback, but its caption is replaced with something true of the picture
+  // rather than of the article it came from.
   const art = officialArtFor((topic.game_key as string) ?? null, translationGroup);
-  const cover = inherited ?? (art ? { url: art.url, alt: art.description, credit: art.credit } : null);
+  const borrowed = context.coverUrl && isRenderableImage(context.coverUrl)
+    ? { url: context.coverUrl, alt: `${gameName} artwork`, credit: context.coverCredit }
+    : null;
+  const cover = art
+    ? { url: art.url, alt: art.description, credit: art.credit as string | null }
+    : borrowed;
 
   const articleId = await insertArticle(
     {

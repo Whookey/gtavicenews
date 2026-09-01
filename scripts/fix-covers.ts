@@ -67,6 +67,7 @@ interface Row {
   locale: string;
   title: string;
   game_key: string | null;
+  category: string | null;
   cover_url: string | null;
   cover_alt: string | null;
   cover_credit: string | null;
@@ -78,7 +79,7 @@ async function main() {
   for (let from = 0; ; from += PAGE) {
     const { data, error } = await sb
       .from('articles')
-      .select('id, translation_group, slug, locale, title, game_key, cover_url, cover_alt, cover_credit')
+      .select('id, translation_group, slug, locale, title, game_key, category, cover_url, cover_alt, cover_credit')
       .is('deleted_at', null)
       .range(from, from + PAGE - 1);
     if (error) throw error;
@@ -93,7 +94,13 @@ async function main() {
   const updates: Array<{ id: string; cover_url: string; cover_alt: string; cover_credit: string }> = [];
 
   for (const r of rows) {
-    if (isTruthfulCover(r.cover_url)) {
+    // A reference page inherited a news photograph along with the headline of
+    // the event it was taken for, so "Rockstar confirms GTA 6 won't have
+    // microtransactions" ended up captioning "GTA 6 vs GTA 5: What Has
+    // Actually Changed". Reference pages take official art instead.
+    const isReference = r.category === 'guides';
+
+    if (!isReference && isTruthfulCover(r.cover_url)) {
       // Keep the publisher's own image — it illustrates this exact story and
       // nothing we could substitute would be better — but repair the URL and
       // fill in the credit that V1 never recorded.
