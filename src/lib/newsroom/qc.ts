@@ -29,7 +29,7 @@ export interface QCInput {
   /** Titles already live in this locale, for the near-duplicate check. */
   recentTitles?: string[];
   /**
-   * Override the word floor for this piece.
+   * Override the word floor for an original piece.
    *
    * The type floors assume a reporter with a story in front of them. A
    * reference page is written from whatever the archive holds on its subject,
@@ -43,6 +43,21 @@ export interface QCInput {
    * `ABSOLUTE_FLOOR` is where lowering stops.
    */
   minWords?: number;
+  /**
+   * Word count of the article this one is a translation of.
+   *
+   * A translation is judged against its original and against nothing else,
+   * because the original already cleared the type floor — re-applying it here
+   * asks the translation to pass a test its own source defined.
+   *
+   * It also has to escape `ABSOLUTE_FLOOR`, which `minWords` cannot. A
+   * faithful Turkish rendering of a 470-word news item lands near 330, and
+   * clamping that to 400 rejected it for the same reason the type floor did:
+   * Turkish is agglutinative and says the same thing in fewer words. Nothing
+   * was missing. The only thing worth checking is whether the translation
+   * dropped content, which is a ratio.
+   */
+  translationOfWords?: number;
 }
 
 export interface QCResult {
@@ -145,11 +160,16 @@ export function runQC(input: QCInput): QCResult {
   const wordCount = countWords(cleanHtml);
   const target = lengthTarget(input.contentType);
 
-  // No page is worth publishing below this, whatever the caller says.
+  // No original page is worth publishing below this, whatever the caller says.
+  // A translation is exempt: its length is the source's decision, not ours.
   const ABSOLUTE_FLOOR = 400;
-  const floor = input.minWords === undefined
-    ? target.min
-    : Math.max(ABSOLUTE_FLOOR, Math.min(target.min, input.minWords));
+  const TRANSLATION_RATIO = 0.7;
+
+  const floor = input.translationOfWords !== undefined
+    ? Math.round(input.translationOfWords * TRANSLATION_RATIO)
+    : input.minWords === undefined
+      ? target.min
+      : Math.max(ABSOLUTE_FLOOR, Math.min(target.min, input.minWords));
 
   // ── Sources: the non-negotiable one ───────────────────────────────────
   if (input.sourceUrls.length === 0) {

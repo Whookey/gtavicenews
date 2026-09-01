@@ -472,7 +472,6 @@ describe('translation length', () => {
     // translation of a 720-word guide landing at 615 was being rejected as
     // too short, with nothing actually missing from it.
     const source = '<p>' + 'word '.repeat(720) + '</p>';
-    const floor = Math.round(countWords(source) * 0.7);
     const r = runQC({
       title: 'Ceviri baslik metni yeterince uzun',
       standfirst: 'Bu cevirinin ozet metni burada yer aliyor.',
@@ -480,14 +479,31 @@ describe('translation length', () => {
       contentType: 'guide',
       confirmation: 'reported',
       sourceUrls: ['https://www.eurogamer.net/example'],
-      minWords: floor,
+      translationOfWords: countWords(source),
+    });
+    assert.ok(!r.errors.some(e => e.includes('too short')), r.errors.join('; '));
+  });
+
+  test('a short news item translates to something shorter still, and that is fine', () => {
+    // The case that was failing live: a 470-word news item rendered into 330
+    // Turkish words, rejected against an absolute 400-word floor meant for
+    // original pages. The source already cleared the type floor; asking the
+    // translation to clear it again tests the language, not the work.
+    const source = '<p>' + 'word '.repeat(470) + '</p>';
+    const r = runQC({
+      title: 'Kisa bir haberin Turkce cevirisi burada',
+      standfirst: 'Bu cevirinin ozet metni burada yer aliyor.',
+      bodyHtml: '<p>' + 'kelime '.repeat(330) + '</p>',
+      contentType: 'news',
+      confirmation: 'reported',
+      sourceUrls: ['https://www.eurogamer.net/example'],
+      translationOfWords: countWords(source),
     });
     assert.ok(!r.errors.some(e => e.includes('too short')), r.errors.join('; '));
   });
 
   test('a translation that dropped half the article is still caught', () => {
     const source = '<p>' + 'word '.repeat(1000) + '</p>';
-    const floor = Math.round(countWords(source) * 0.7);
     const r = runQC({
       title: 'Yarim kalmis bir ceviri baslgi burada',
       standfirst: 'Bu cevirinin ozet metni burada yer aliyor.',
@@ -495,7 +511,7 @@ describe('translation length', () => {
       contentType: 'guide',
       confirmation: 'reported',
       sourceUrls: ['https://www.eurogamer.net/example'],
-      minWords: floor,
+      translationOfWords: countWords(source),
     });
     assert.ok(r.errors.some(e => e.includes('too short')), 'a halved translation should be caught');
   });
