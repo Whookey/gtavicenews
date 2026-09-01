@@ -91,11 +91,26 @@ export async function translateArticle(articleId: string): Promise<TranslateResu
     .eq('article_id', source.id)
     .order('sort_order');
 
+  // What the original ran to, so a translation is judged against the article
+  // it is a translation OF.
+  //
+  // A fixed English word floor punishes the language rather than the work.
+  // Turkish is agglutinative: "evimde" carries what English needs three words
+  // for, so a faithful Turkish rendering of a 720-word guide lands near 615
+  // and was being rejected as "too short" for saying the same thing more
+  // economically. Nothing was missing from it.
+  //
+  // 70% is wide enough for that compression and still narrow enough to catch
+  // a translation that genuinely dropped a section.
+  const sourceWords = countWords(source.body_html);
+  const translationFloor = Math.round(sourceWords * 0.7);
+
   for (const target of targets) {
     try {
       const localized = await translateOne(source, target.code, target.englishName);
 
       const qc = runQC({
+        minWords: translationFloor,
         title: localized.title,
         standfirst: localized.standfirst,
         bodyHtml: localized.body_html,
