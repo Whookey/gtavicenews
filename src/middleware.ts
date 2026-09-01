@@ -88,5 +88,9 @@ export default async function middleware(req: NextRequest) {
 
 export const config = {
   // Everything except Next internals, API routes and files with an extension.
-  matcher: ['/((?!_next|_vercel|api|.*\\..*).*)'],
+  // og-image is named explicitly because it has no file extension and is not
+  // under /api, so the locale middleware claimed it and answered a social
+  // crawler's request for the card with a 307 to /en/og-image. Crawlers do
+  // not follow that: the preview simply comes back empty.
+  matcher: ['/((?!_next|_vercel|api|og-image|.*\\..*).*)'],
 };

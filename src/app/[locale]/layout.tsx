@@ -2,6 +2,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { isLocale, LOCALE_CODES } from '@/config/locales';
+import { SITE_NAME } from '@/config/site';
 import { getGames } from '@/lib/db/queries';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
@@ -9,6 +10,27 @@ import ThirdParty from '@/components/common/ThirdParty';
 
 export function generateStaticParams() {
   return LOCALE_CODES.map(locale => ({ locale }));
+}
+
+/**
+ * Feed autodiscovery.
+ *
+ * The RSS feed has existed since the rebuild and nothing pointed at it. A
+ * feed nobody can find is a feed nobody reads: reader apps, aggregators and
+ * Google's own tooling all look for this <link>, not for a guessed path. One
+ * tag per locale, because the German feed is a different feed.
+ */
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  return {
+    alternates: {
+      types: {
+        'application/rss+xml': [
+          { url: `/${locale}/feed.xml`, title: `${SITE_NAME} — ${locale.toUpperCase()}` },
+        ],
+      },
+    },
+  };
 }
 
 export default async function LocaleLayout({
