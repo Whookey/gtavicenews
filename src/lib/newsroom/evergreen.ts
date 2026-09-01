@@ -24,6 +24,8 @@ import { insertArticle, decayHorizon } from './publish';
 import { enqueue } from './jobs';
 import { logInfo, logWarn } from './log';
 import { lengthTarget } from '../../config/site';
+import { isRenderableImage } from '../../config/images';
+import { officialArtFor } from '../../config/game-art';
 
 const EVERGREEN_SCHEMA = {
   type: 'object',
@@ -92,17 +94,31 @@ answer that question directly and completely.
   subject and must not add anything the material does not support.
 - Where the material is uncertain or reports something unconfirmed, say so
   plainly rather than resolving it.
-- If the reference material does not actually cover the topic well enough to
-  write a useful article, set insufficient_material: true and stop. An
-  incomplete honest answer is better than a padded invented one.
 - Structure with <h2> where the subject genuinely has parts.
 - No filler, no "in conclusion", no restating the question back at the reader.
-- Never invent dates, prices, statistics or quotes.`,
+- Never invent dates, prices, statistics or quotes.
+
+LENGTH IS A REQUIREMENT, AND SO IS NOT PADDING
+The floor you are given is a hard minimum: a draft below it is rejected
+outright and nothing is published. Reach it by covering more of the subject,
+never by saying the same thing at greater length.
+
+Someone searching this question wants the surrounding detail too. Work through
+the material and give each distinct part of the answer its own <h2> section
+with real content under it — what is established, what is still unconfirmed,
+what changed and when, how it compares to the previous game, what it means for
+the reader in practice. Four to six such sections is normal at this length.
+
+If, having done that, the reference material genuinely cannot support the
+floor, set insufficient_material: true and stop. Those are the only two
+acceptable outcomes. Do not submit a short draft: an honest "not enough
+material" is useful, and a padded article is worse than no article, but a
+draft that stops early because you ran out of momentum is neither.`,
     prompt: `Topic: ${topic.title}
 Game: ${gameName}
 Search intent this page must satisfy: ${topic.intent ?? topic.title}
 Content type: ${topic.content_type}
-Length target: about ${target.target} words (floor ${target.min}).
+Length: aim for ${target.target} words. Hard floor ${target.min} words — below that it is rejected.
 
 REFERENCE MATERIAL — our own published articles on this subject:
 ${context.text}
@@ -111,7 +127,7 @@ Return JSON only.`,
     schema: EVERGREEN_SCHEMA as unknown as Record<string, unknown>,
     maxTokens: 10_000,
     temperature: 0.6,
-    promptVersion: 'evergreen-v1',
+    promptVersion: 'evergreen-v2',
     refId: topicId,
   });
 
@@ -140,6 +156,17 @@ Return JSON only.`,
   }
 
   const translationGroup = crypto.randomUUID();
+
+  // Reuse the image from the reporting this page was built out of, since it
+  // already depicts the subject; otherwise official art of the game. An
+  // evergreen page is the kind readers arrive at from search and share, so
+  // going out without an image costs more here than on a news item.
+  const inherited = context.coverUrl && isRenderableImage(context.coverUrl)
+    ? { url: context.coverUrl, alt: context.coverAlt ?? '', credit: context.coverCredit }
+    : null;
+  const art = officialArtFor((topic.game_key as string) ?? null, translationGroup);
+  const cover = inherited ?? (art ? { url: art.url, alt: art.description, credit: art.credit } : null);
+
   const articleId = await insertArticle(
     {
       locale: 'en',
@@ -156,11 +183,12 @@ Return JSON only.`,
       seoDescription: draft.seo_description,
       tags: (draft.tags ?? []).slice(0, 8).map(t => t.toLowerCase()),
       faq: draft.faq ?? null,
-      coverUrl: context.coverUrl,
-      coverAlt: context.coverAlt,
+      coverUrl: cover?.url ?? null,
+      coverAlt: cover?.alt ?? null,
+      coverCredit: cover?.credit ?? null,
       provenance: {
         model: `${meta.provider}/${meta.model}`,
-        prompt_version: 'evergreen-v1',
+        prompt_version: 'evergreen-v2',
         topic_id: topicId,
         built_from: context.articles.map(a => a.id),
       },
@@ -190,7 +218,7 @@ async function gatherContext(gameKey: string | null, topicTitle: string) {
 
   let query = sb
     .from('articles')
-    .select('id, title, standfirst, summary, body_html, published_at')
+    .select('id, title, standfirst, summary, body_html, published_at, cover_url, cover_alt, cover_credit')
     .eq('locale', 'en')
     .eq('status', 'published')
     .is('deleted_at', null)
@@ -200,7 +228,11 @@ async function gatherContext(gameKey: string | null, topicTitle: string) {
   if (gameKey) query = query.eq('game_key', gameKey);
 
   const { data } = await query;
-  const articles = (data ?? []) as Array<{ id: string; title: string; standfirst: string | null; summary: string; body_html: string; published_at: string }>;
+  const articles = (data ?? []) as Array<{
+    id: string; title: string; standfirst: string | null; summary: string;
+    body_html: string; published_at: string;
+    cover_url: string | null; cover_alt: string | null; cover_credit: string | null;
+  }>;
 
   const text = articles
     .map(a => `--- OUR ARTICLE: ${a.title} (${a.published_at?.slice(0, 10)}) ---\n${a.body_html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 3000)}`)
@@ -226,15 +258,19 @@ async function gatherContext(gameKey: string | null, topicTitle: string) {
     sourceType: (r.source_type as string) ?? undefined,
   }));
 
-  const withCover = articles.find(a => (a as unknown as { cover_url?: string }).cover_url);
+  // cover_url was missing from the select above, so this find could never
+  // match and every evergreen page shipped with no image — invisible, because
+  // the article itself looked fine.
+  const withCover = articles.find(a => a.cover_url);
 
   return {
     articles,
     text,
     sources,
     sourceUrls: sources.map(s => s.url),
-    coverUrl: (withCover as unknown as { cover_url?: string })?.cover_url ?? null,
-    coverAlt: null as string | null,
+    coverUrl: withCover?.cover_url ?? null,
+    coverAlt: withCover?.cover_alt ?? null,
+    coverCredit: withCover?.cover_credit ?? null,
   };
 }
 

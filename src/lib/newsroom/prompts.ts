@@ -16,7 +16,7 @@ export const PROMPT_VERSIONS = {
   translate: 'translate-v1',
   social: 'social-v1',
   refresh: 'refresh-v1',
-  evergreen: 'evergreen-v1',
+  evergreen: 'evergreen-v2',
 } as const;
 
 // ─── The house style ───────────────────────────────────────────────────────
