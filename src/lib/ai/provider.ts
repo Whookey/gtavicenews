@@ -198,7 +198,7 @@ async function pace(provider: string): Promise<void> {
  * Google tells us exactly how long to wait; obeying it beats guessing.
  * Capped so a long server-side backoff cannot stall the whole invocation.
  */
-function retryAfterMs(message: string): number {
+export function retryAfterMs(message: string): number {
   const m = message.match(/retry in ([\d.]+)s/i);
   if (!m) return 0;
   return Math.min(45_000, Math.ceil(Number(m[1]) * 1000));
@@ -362,6 +362,79 @@ async function fetchWithTimeout(url: string, init: RequestInit, timeoutMs: numbe
 
 // ─── Public entry point ────────────────────────────────────────────────────
 
+
+/**
+ * Models known to be out of quota, and when to ask them again.
+ *
+ * A 429 comes in two shapes that need opposite responses, and treating them
+ * the same is expensive. "Retry in 4.2s" is a per-minute limit: wait, then
+ * carry on. "You exceeded your current quota, please check your plan and
+ * billing details" is a daily allowance that is gone, and no amount of waiting
+ * inside this request brings it back.
+ *
+ * Measured on a live day: three of the four models in the write chain were
+ * daily-exhausted, so every single write walked into 134, 94 and 15 failures
+ * respectively before reaching one that answered. 249 of 350 calls in two
+ * hours were dead on arrival — each one a round trip, a pacing slot and a
+ * retry budget spent on a model that could not have succeeded.
+ *
+ * Parking is per model rather than per provider, because the sibling models
+ * do not share an allowance: gemini-3.1-flash-lite kept answering all day
+ * while the three above it were finished.
+ *
+ * Process-scoped and deliberately not persisted. A Netlify function lives for
+ * one pass, which is exactly the window where the waste compounds; the local
+ * worker holds it for hours. Losing it on restart costs one wasted call.
+ */
+const parkedModels = new Map<string, number>();
+
+/** How long a daily-quota model is left alone. Long enough to matter, short
+ *  enough that a reset or a billing change is picked up the same hour. */
+const QUOTA_PARK_MS = 20 * 60_000;
+
+function modelKey(provider: string, model: string): string {
+  return `${provider}/${model}`;
+}
+
+function isParked(provider: string, model: string): boolean {
+  const until = parkedModels.get(modelKey(provider, model));
+  if (until === undefined) return false;
+  if (Date.now() >= until) {
+    parkedModels.delete(modelKey(provider, model));
+    return false;
+  }
+  return true;
+}
+
+/**
+ * Decide what a 429 actually meant, and how long to stand down.
+ *
+ * @returns milliseconds to wait now, having parked the model for longer if the
+ *          limit looks like an exhausted allowance rather than a busy minute.
+ */
+function handleRateLimit(provider: string, model: string, message: string): number {
+  const hintMs = retryAfterMs(message);
+
+  // A short, explicit hint is a per-minute limit. Honour it and keep the model.
+  if (hintMs > 0 && hintMs <= 60_000) {
+    parkedModels.set(modelKey(provider, model), Date.now() + hintMs);
+    return hintMs;
+  }
+
+  // Everything else — a quota message, or a 429 with no usable hint — is
+  // treated as an allowance that will not return within this request.
+  parkedModels.set(modelKey(provider, model), Date.now() + QUOTA_PARK_MS);
+  return 0;
+}
+
+/** For diagnostics: which models are currently stood down, and for how long. */
+export function parkedModelReport(): Array<{ model: string; secondsLeft: number }> {
+  const now = Date.now();
+  return [...parkedModels.entries()]
+    .filter(([, until]) => until > now)
+    .map(([model, until]) => ({ model, secondsLeft: Math.round((until - now) / 1000) }));
+}
+
 /**
  * Run a task, walking the model chain until one answers.
  *
@@ -389,6 +462,12 @@ export async function complete(opts: CompleteOptions): Promise<CompleteResult> {
 
     for (const ref of available) {
       if (deadProviders.has(ref.provider)) continue;
+
+      // A model that told us minutes ago it was out of quota has not
+      // refilled. On the second pass we ask anyway: by then the request has
+      // nowhere else to go, and being wrong about a park is cheaper than
+      // failing a story over one.
+      if (pass === 0 && isParked(ref.provider, ref.model)) continue;
       try {
         const raw = ref.provider === 'gemini'
           ? await callGemini(ref.model, opts)
@@ -435,7 +514,7 @@ export async function complete(opts: CompleteOptions): Promise<CompleteResult> {
           // rest of the chain: every sibling model shares the same per-minute
           // budget, so racing to the next one just collects the same 429.
           if (e.status === 429) {
-            const waitMs = retryAfterMs(e.message);
+            const waitMs = handleRateLimit(ref.provider, ref.model, e.message);
             if (waitMs > 0) await sleep(waitMs);
           }
 

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { chainFor } from '@/lib/ai/provider';
+import { chainFor, parkedModelReport } from '@/lib/ai/provider';
 
 /**
  * Health and configuration check.
@@ -72,7 +72,18 @@ export async function GET(req: Request) {
   const healthy = env.supabase_service_role && (env.gemini || env.openai) && db.ok;
 
   return NextResponse.json(
-    { healthy, env, db, providers, write_chain: chainFor('write'), at: new Date().toISOString() },
+    {
+      healthy,
+      env,
+      db,
+      providers,
+      write_chain: chainFor('write'),
+      // Which models are currently stood down for quota. Empty is normal;
+      // a chain that is entirely parked explains a slow newsroom without
+      // needing to read logs.
+      parked_models: parkedModelReport(),
+      at: new Date().toISOString(),
+    },
     { status: healthy ? 200 : 503, headers: { 'cache-control': 'no-store' } },
   );
 }

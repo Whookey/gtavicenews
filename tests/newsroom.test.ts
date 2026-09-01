@@ -19,7 +19,7 @@ import { runQC, slugify, sanitizeHtml, countWords } from '../src/lib/newsroom/qc
 import { extractText } from '../src/lib/newsroom/retrieve';
 import { languageAlternates, faqSchema, articleSchema } from '../src/lib/seo';
 import { decayHorizon } from '../src/lib/newsroom/publish';
-import { chainFor, isProviderCredentialError, isRetryableStatus } from '../src/lib/ai/provider';
+import { chainFor, isProviderCredentialError, isRetryableStatus, retryAfterMs } from '../src/lib/ai/provider';
 
 // ─── Feed parsing ──────────────────────────────────────────────────────────
 
@@ -448,5 +448,19 @@ describe('reference page word floor', () => {
       minWords: 9000,
     });
     assert.ok(!r.errors.some(e => e.includes('too short')), r.errors.join('; '));
+  });
+});
+
+describe('model quota parking', () => {
+  test('a short retry hint is honoured, a quota message is not waited on', () => {
+    // Two shapes of 429 that need opposite responses. "Retry in 4.2s" is a
+    // busy minute; "exceeded your current quota ... billing details" is a
+    // daily allowance that no wait inside this request will restore.
+    assert.equal(retryAfterMs('rate limited, please retry in 4.2s'), 4200);
+    assert.equal(retryAfterMs('You exceeded your current quota, please check your plan and billing details'), 0);
+  });
+
+  test('a retry hint is capped so one model cannot stall the whole chain', () => {
+    assert.ok(retryAfterMs('retry in 600s') <= 45_000);
   });
 });
