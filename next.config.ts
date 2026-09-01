@@ -1,79 +1,51 @@
 import type { NextConfig } from 'next';
 import createNextIntlPlugin from 'next-intl/plugin';
+import { REMOTE_PATTERNS } from './src/config/images';
 
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 
 const config: NextConfig = {
-  // ── Images ──────────────────────────────────────────────────────────
   images: {
     formats: ['image/avif', 'image/webp'],
-    deviceSizes: [390, 640, 750, 828, 1080, 1200, 1920],
-    imageSizes: [16, 32, 48, 64, 96, 128, 256],
-    minimumCacheTTL: 86400,
-    remotePatterns: [
-      { protocol: 'https', hostname: '**.supabase.co' },
-      { protocol: 'https', hostname: 'static0.srcdn.com' },
-      { protocol: 'https', hostname: '**.srcdn.com' },
-      { protocol: 'https', hostname: '**.nme.com' },
-      { protocol: 'https', hostname: '**.pcgamesn.com' },
-      { protocol: 'https', hostname: '**.rockstarintel.com' },
-      { protocol: 'https', hostname: '**.rockstargames.com' },
-      { protocol: 'https', hostname: '**.gamespot.com' },
-      { protocol: 'https', hostname: '**.ign.com' },
-      { protocol: 'https', hostname: '**.gamerant.com' },
-      { protocol: 'https', hostname: '**.gamesradar.com' },
-      { protocol: 'https', hostname: 'images.unsplash.com' },
-      { protocol: 'https', hostname: '**.eurogamer.net' },
-      { protocol: 'https', hostname: '**.kotaku.com' },
-      { protocol: 'https', hostname: '**.gamestar.de' },
-    ],
+    // Sized to the layout's actual breakpoints rather than Next's defaults, so
+    // a phone is never served a 1920px hero it will downscale.
+    deviceSizes: [390, 640, 828, 1080, 1200, 1920],
+    imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
+    minimumCacheTTL: 604800,
+    // Shared with the newsroom, which refuses to store a cover from a host
+    // that is not here — see src/config/images.ts.
+    remotePatterns: REMOTE_PATTERNS,
   },
 
-  // ── HTTP Headers ─────────────────────────────────────────────────────
   async headers() {
     return [
       {
-        // Static assets — long cache
         source: '/(.*\\.(?:js|css|woff2?|ttf|otf|eot|ico|svg|png|jpg|jpeg|gif|webp|avif))',
-        headers: [
-          { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
-        ],
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
       },
       {
-        // HTML pages — revalidate every 60s
         source: '/(.*)',
         headers: [
           { key: 'X-Content-Type-Options', value: 'nosniff' },
-          { key: 'X-Frame-Options', value: 'DENY' },
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-          { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
         ],
       },
     ];
   },
 
-  // ── Compiler / experimental ──────────────────────────────────────────
   compiler: {
+    // Keep error and warn: they are what the admin dashboard's log panel reads
+    // back from a production incident.
     removeConsole: process.env.NODE_ENV === 'production' ? { exclude: ['error', 'warn'] } : false,
   },
 
   experimental: {
-    // Only import the parts of these packages that are actually used
-    optimizePackageImports: [
-      'lucide-react',
-      'framer-motion',
-      'date-fns',
-      '@supabase/supabase-js',
-    ],
-    // Partial prerendering — incrementally static where possible
-    ppr: false,
+    optimizePackageImports: ['lucide-react', '@supabase/supabase-js'],
   },
 
-  // ── Compression ──────────────────────────────────────────────────────
   compress: true,
-
-  // ── Powered-by header removal ────────────────────────────────────────
   poweredByHeader: false,
+  reactStrictMode: true,
 };
 
 export default withNextIntl(config);

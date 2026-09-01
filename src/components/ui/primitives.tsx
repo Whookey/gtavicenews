@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { getLocale } from '@/config/locales';
+import { isRenderableImage } from '@/config/images';
 
 /**
  * The primitive set.
@@ -95,10 +96,10 @@ export function LeadStory({ article, locale, gameName }: { article: CardArticle;
   return (
     <article>
       <Link href={articleHref(locale, article.slug)} className="card-link group block">
-        {article.cover_url && (
+        {isRenderableImage(article.cover_url) && (
           <div className="thumb mb-4 sm:mb-5">
             <Image
-              src={article.cover_url}
+              src={article.cover_url!}
               alt={article.cover_alt ?? ''}
               width={1200}
               height={675}
@@ -135,10 +136,10 @@ export function StoryCard({
   return (
     <article>
       <Link href={articleHref(locale, article.slug)} className="card-link group block">
-        {showImage && article.cover_url && (
+        {showImage && isRenderableImage(article.cover_url) && (
           <div className="thumb mb-3">
             <Image
-              src={article.cover_url}
+              src={article.cover_url!}
               alt={article.cover_alt ?? ''}
               width={600}
               height={338}

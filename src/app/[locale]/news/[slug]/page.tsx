@@ -4,6 +4,7 @@ import Image from 'next/image';
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { isLocale } from '@/config/locales';
+import { isRenderableImage } from '@/config/images';
 import { getArticle, getRelatedArticles, getGames } from '@/lib/db/queries';
 import {
   baseMetadata, canonical, languageAlternates,
@@ -47,7 +48,7 @@ export async function generateMetadata({
     path: articlePath(locale, slug),
     locale,
     alternates: languageAlternates(alternates, articlePath),
-    image: article.cover_url,
+    image: isRenderableImage(article.cover_url) ? article.cover_url : null,
     type: 'article',
     publishedTime: article.published_at ?? undefined,
     modifiedTime: article.updated_at,
@@ -165,11 +166,11 @@ export default async function ArticlePage({
               </div>
             </header>
 
-            {article.cover_url && (
+            {isRenderableImage(article.cover_url) && (
               <figure className="mb-8">
                 <div className="thumb">
                   <Image
-                    src={article.cover_url}
+                    src={article.cover_url!}
                     alt={article.cover_alt ?? ''}
                     width={1200}
                     height={675}

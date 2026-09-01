@@ -27,6 +27,7 @@ import { insertArticle, decayHorizon, type SourceRecord } from './publish';
 import { enqueue } from './jobs';
 import { revalidateForArticle } from './revalidate';
 import { logInfo, logWarn, logError, errMessage } from './log';
+import { isRenderableImage } from '../../config/images';
 
 interface StoryRow {
   id: string;
@@ -437,10 +438,13 @@ async function recentEnglishHeadlines(gameKey: string | null): Promise<string[]>
  * publishes without one rather than borrowing (#44, #91).
  */
 function pickCover(signals: SignalRow[], retrieved: RetrievedSource[]): { url: string; alt: string } | null {
-  const fromFeed = signals.find(s => s.image_url && /^https:\/\//.test(s.image_url));
+  // isRenderableImage is the gate, not a nicety: next/image returns 400 for a
+  // host that is not in the allowlist, so storing one produces a broken hero
+  // on every copy of the article. Better no image than a broken one.
+  const fromFeed = signals.find(s => isRenderableImage(s.image_url));
   if (fromFeed?.image_url) return { url: fromFeed.image_url, alt: fromFeed.title.slice(0, 200) };
 
-  const fromPage = retrieved.find(r => r.ok && r.imageUrl && /^https:\/\//.test(r.imageUrl));
+  const fromPage = retrieved.find(r => r.ok && isRenderableImage(r.imageUrl));
   if (fromPage?.imageUrl) return { url: fromPage.imageUrl, alt: (fromPage.title ?? '').slice(0, 200) };
 
   return null;
