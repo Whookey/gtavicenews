@@ -50,15 +50,41 @@ async function main() {
     .from('news_sources').select('key, name, is_active, fail_streak, last_ok_at, last_error');
 
   const active = (sources ?? []).filter(s => s.is_active);
-  const broken = active.filter(s => (s.fail_streak as number) >= 3);
+
+  // Judged on how long since the source last worked, not on the streak.
+  //
+  // The streak is a poor clock. The poller backs off geometrically, so four
+  // consecutive failures can mean anything from twenty minutes to half a day
+  // depending on where in the backoff it is — and a four-failure streak was
+  // reported as a hard FAIL. That fired the first time YouTube's feed
+  // endpoint had a bad hour, which is a third-party outage the backoff exists
+  // to absorb, not a fault on this side.
+  //
+  // What actually matters is whether a source has stopped delivering. Under
+  // an hour is noise. A day is a feed that has moved or been withdrawn, and
+  // somebody has to go and look.
+  const hoursSince = (iso: string | null) =>
+    iso ? (Date.now() - Date.parse(iso)) / 3_600_000 : Infinity;
+
+  const dead = active.filter(s => s.last_ok_at && hoursSince(s.last_ok_at as string) >= 24);
+  const struggling = active.filter(
+    s => (s.fail_streak as number) >= 3 && !dead.includes(s),
+  );
   const neverOk = active.filter(s => !s.last_ok_at);
 
   if (active.length === 0) fail('no active sources');
   else pass('active sources', String(active.length));
 
-  for (const s of broken) fail(`source ${s.key}`, `${s.fail_streak} failures — ${(s.last_error ?? '').slice(0, 60)}`);
+  for (const s of dead) {
+    fail(`source ${s.key}`, `nothing for ${Math.round(hoursSince(s.last_ok_at as string))}h — ${(s.last_error ?? '').slice(0, 60)}`);
+  }
+  for (const s of struggling) {
+    warn(`source ${s.key}`, `${s.fail_streak} failures, last ok ${Math.round(hoursSince(s.last_ok_at as string))}h ago — ${(s.last_error ?? '').slice(0, 50)}`);
+  }
   for (const s of neverOk) warn(`source ${s.key}`, 'never succeeded');
-  if (broken.length === 0 && neverOk.length === 0) pass('all sources healthy');
+  if (dead.length === 0 && struggling.length === 0 && neverOk.length === 0) {
+    pass('all sources healthy');
+  }
 
   // ─── Pipeline throughput ───────────────────────────────────────────────
   section('Pipeline');
