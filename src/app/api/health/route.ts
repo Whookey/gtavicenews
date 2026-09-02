@@ -92,11 +92,27 @@ async function probeProviders(): Promise<Record<string, unknown>> {
   const out: Record<string, unknown> = {};
 
   if (process.env.GEMINI_API_KEY) {
+    // Probe the model the newsroom actually writes with, not a cheap one.
+    //
+    // This used to hardcode gemini-3.1-flash-lite, which is the most
+    // generously quota'd model in the chain and was the last one still
+    // answering when the other three were exhausted for the day. So the probe
+    // reported gemini healthy through the exact outage it existed to catch,
+    // while every article walked into three 429s before reaching anything
+    // that worked.
+    //
+    // The first model in the write chain is the one whose failure costs
+    // something, so that is what gets asked.
+    const writeModel = chainFor('write')
+      .find(ref => ref.startsWith('gemini/'))
+      ?.split('/')[1] ?? 'gemini-3.1-flash-lite';
+
     out.gemini = await probe(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent?key=${process.env.GEMINI_API_KEY}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/${writeModel}:generateContent?key=${process.env.GEMINI_API_KEY}`,
       { 'content-type': 'application/json' },
       { contents: [{ parts: [{ text: 'ok' }] }], generationConfig: { maxOutputTokens: 5 } },
     );
+    (out.gemini as Record<string, unknown>).model = writeModel;
   }
 
   if (process.env.OPENAI_API_KEY) {
@@ -106,6 +122,9 @@ async function probeProviders(): Promise<Record<string, unknown>> {
       { model: 'gpt-4.1-mini', messages: [{ role: 'user', content: 'ok' }], max_tokens: 5 },
     );
   }
+
+  // A provider that answers on its cheapest model but not on the one the
+  // newsroom uses is not "up", so say which model was asked.
 
   return out;
 }
