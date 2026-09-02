@@ -496,14 +496,14 @@ export const getLaunchState = unstable_cache(
 );
 
 /** Every published slug, for the sitemap. */
-export async function getAllPublishedSlugs(): Promise<Array<{ locale: string; slug: string; updated_at: string; published_at: string | null; content_type: string }>> {
+export async function getAllPublishedSlugs(): Promise<Array<{ locale: string; slug: string; updated_at: string; published_at: string | null; content_type: string; translation_group: string | null }>> {
   const { data } = await sb()
     .from('articles')
-    .select('locale, slug, updated_at, published_at, content_type')
+    .select('locale, slug, updated_at, published_at, content_type, translation_group')
     .eq('status', 'published')
     .is('deleted_at', null)
     .eq('noindex', false)
     .order('published_at', { ascending: false })
     .limit(5000);
-  return (data ?? []) as Array<{ locale: string; slug: string; updated_at: string; published_at: string | null; content_type: string }>;
+  return (data ?? []) as Array<{ locale: string; slug: string; updated_at: string; published_at: string | null; content_type: string; translation_group: string | null }>;
 }
