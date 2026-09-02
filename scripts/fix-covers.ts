@@ -125,6 +125,16 @@ async function main() {
       unchanged++;
       continue;
     }
+    // Reference pages always resolve to official art, so without this check
+    // every run rewrote all 80 of them with the values they already had.
+    // Harmless to the data, not harmless to updated_at: that column feeds
+    // <lastmod> in the sitemap, and telling crawlers 80 pages changed when
+    // nothing did is a freshness signal we have not earned.
+    if (r.cover_url === art.url && r.cover_alt === art.description && r.cover_credit === art.credit) {
+      unchanged++;
+      continue;
+    }
+
     updates.push({ id: r.id, cover_url: art.url, cover_alt: art.description, cover_credit: art.credit });
     replaced++;
   }

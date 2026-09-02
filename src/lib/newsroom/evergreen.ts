@@ -75,8 +75,42 @@ export async function writeEvergreenTopic(topicId: string): Promise<{ status: st
   const context = await gatherContext(topic.game_key as string | null, topic.title as string);
 
   if (context.articles.length === 0) {
-    await sb.from('editorial_topics').update({ status: 'open' }).eq('id', topicId);
-    return { status: 'skipped', reason: 'no existing coverage to build on' };
+    // Blocked, not open.
+    //
+    // "GTA 4 Story Explained" cannot be written, because this site has never
+    // published anything about GTA IV and an evergreen page is synthesised
+    // from our own reporting. Returning it to `open` looked harmless and was
+    // not: the nightly pass takes the two highest-scoring open topics, this
+    // one sorts high, and it would have consumed one of those two slots every
+    // night forever while writing nothing. Half the evergreen throughput,
+    // spent on a query that always bails.
+    //
+    // It also failed silently. Neither skip path logged anything, so a topic
+    // that could never be written was indistinguishable from one that had not
+    // come up yet.
+    //
+    // `analyzeGaps` reopens a blocked topic once the archive covers its
+    // subject, which is the right trigger: the thing that changes is coverage,
+    // not time.
+    // The error is checked because the first version of this was not, and it
+    // failed: 'blocked' was not in the status check constraint, so the UPDATE
+    // was rejected, supabase-js returned the error instead of throwing it,
+    // and the topic stayed `claimed` — worse than where it started, since
+    // claimed rows are invisible to both the open query and the blocked one.
+    // On a write whose only job is to record why something stopped, not
+    // reading the result defeats the purpose.
+    const { error: blockErr } = await sb.from('editorial_topics').update({
+      status: 'blocked',
+      notes: { blocked_reason: 'no coverage in the archive to build on', at: new Date().toISOString() },
+      updated_at: new Date().toISOString(),
+    }).eq('id', topicId);
+
+    if (blockErr) {
+      await logWarn('write', 'could not mark topic blocked', { topic: topic.title, error: blockErr.message }, topicId);
+    } else {
+      await logWarn('write', 'evergreen topic has nothing to build on', { topic: topic.title }, topicId);
+    }
+    return { status: 'blocked', reason: 'no existing coverage to build on' };
   }
 
   const target = lengthTarget(topic.content_type as string);
@@ -152,7 +186,14 @@ Return JSON only.`,
   });
 
   if (draft.insufficient_material) {
+    // Left open rather than blocked: the writer judged this particular
+    // material thin, which a few more published articles on the subject can
+    // change. Unlike the case above there IS material, so tomorrow's attempt
+    // is not guaranteed to reach the same conclusion.
     await sb.from('editorial_topics').update({ status: 'open' }).eq('id', topicId);
+    await logWarn('write', 'writer reported insufficient material for topic', {
+      topic: topic.title, sources: context.articles.length,
+    }, topicId);
     return { status: 'skipped', reason: 'model reported insufficient material' };
   }
 
@@ -358,10 +399,59 @@ export async function analyzeGaps(): Promise<{ opened: number; rescored: number 
     }
   }
 
+  // Release topics stranded mid-write.
+  //
+  // writeEvergreenTopic marks a topic `claimed` before it starts. If the
+  // process dies after that — a function timeout, a crash, or the constraint
+  // violation that put one there while this was being built — the row is
+  // invisible to every query: not open, not blocked, not published. It simply
+  // stops existing as far as the newsroom is concerned. This is the same
+  // reclaim reclaimStuckJobs does for the queue, applied to the one other
+  // place that claims work.
+  const staleClaim = new Date(Date.now() - 60 * 60_000).toISOString();
+  const { data: stranded } = await sb
+    .from('editorial_topics')
+    .update({ status: 'open', updated_at: new Date().toISOString() })
+    .eq('status', 'claimed')
+    .lt('updated_at', staleClaim)
+    .select('id, title');
+
+  for (const t of stranded ?? []) {
+    await logWarn('gaps', `released "${t.title}" from a claim that never finished`, {}, t.id as string);
+  }
+
+  // Reopen anything that was blocked for want of material, once the archive
+  // has some.
+  //
+  // A topic is blocked when nothing in our own reporting covers its subject —
+  // "GTA 4 Story Explained" against an archive with no GTA IV in it. What
+  // changes that is coverage, not time, so this is the right place to notice:
+  // the coverage map is already built two lines up. Without it a blocked
+  // topic would stay blocked after the gap closed, which is the same silent
+  // dead end in a different costume.
+  let reopened = 0;
+  const { data: blocked } = await sb
+    .from('editorial_topics')
+    .select('id, game_key, title')
+    .eq('status', 'blocked')
+    .limit(100);
+
+  for (const topic of blocked ?? []) {
+    // Three articles is enough to synthesise from; one is not.
+    if ((coverage.get((topic.game_key as string) ?? '') ?? 0) < 3) continue;
+    await sb.from('editorial_topics').update({
+      status: 'open',
+      notes: {},
+      updated_at: new Date().toISOString(),
+    }).eq('id', topic.id);
+    reopened++;
+    await logInfo('gaps', `reopened "${topic.title}" — the archive now covers it`, {}, topic.id as string);
+  }
+
   await logInfo('gaps', 'gap analysis complete', {
-    rescored, coverage: Object.fromEntries(coverage),
+    rescored, reopened, released: (stranded ?? []).length, coverage: Object.fromEntries(coverage),
   });
-  return { opened: 0, rescored };
+  return { opened: reopened, rescored };
 }
 
 /** Queue the highest-value backlog items for writing. */
