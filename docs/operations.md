@@ -91,8 +91,19 @@ Verified live via `/api/health?probe=1`:
 
 | Provider | State |
 |---|---|
-| Gemini | Works. Free tier: 20 requests per minute per model |
+| Gemini | Works on every model in the write chain (key replaced 2026-09-02) |
 | OpenAI | Works, funded |
+
+A Gemini key can be valid and still be out of its **daily** allowance on the
+better models while the lite one keeps answering — which is what happened on
+2026-09-01, and what `parkedModels` in `provider.ts` exists to handle. A
+model that returns 429 with a quota message rather than a short retry hint is
+stood down for twenty minutes instead of being asked again on every request;
+`/api/health` lists what is currently parked.
+
+The probe asks the first model in the write chain, not the cheapest one. It
+used to ask `gemini-3.1-flash-lite` and therefore reported healthy right
+through an outage of the three models above it.
 
 Both respond, so the cross-provider fallback in `lib/ai/provider.ts` is real
 rather than nominal — a chain that runs out of Gemini models now lands on
@@ -107,20 +118,28 @@ Re-check with the probe endpoint rather than assuming a key works. Presence of
 an environment variable says nothing about whether it is funded — that
 distinction cost this project a week.
 
-## The binding constraint: the X API
+## The binding constraint: the X API, by choice
 
-X is now the tier that bites. Observed live: eight posts, then 402 for the
-rest of the day, well under the 500-a-month free allowance. The free tier
-meters per day as well, and it does not degrade — it refuses.
+X is the tier that bites. Observed live: eight posts, then 402 for the rest of
+the day, well under the 500-a-month free allowance. The free tier meters per
+day as well, and it does not degrade — it refuses.
 
-`sendQueuedPosts` therefore holds its own budget (`X_DAILY_POST_BUDGET`,
-default 10; `X_MONTHLY_POST_BUDGET`, default 450) and checks it before reading
-the queue, so posts that will not fit stay queued rather than burning their
-three attempts against a wall. A 402 or 429 no longer counts as an attempt.
+**Staying on the free tier is a decision, not an oversight.** Raising it means
+X API Basic at $200/month, and the account does not return enough traffic to
+justify that. So the cap is ours instead of theirs: `sendQueuedPosts` checks
+its own budget before reading the queue, and posts that will not fit stay
+queued rather than burning their three attempts against a wall.
 
-Raising it means paying for X API Basic. Whether that is worth it is a
-judgement about how much traffic the account actually returns; nothing else
-in the newsroom depends on it.
+| Variable | Default |
+|---|---|
+| `X_DAILY_POST_BUDGET` | 10 |
+| `X_MONTHLY_POST_BUDGET` | 450 |
+
+A 402 or 429 does not count as an attempt — it is the tier saying "not today",
+not the post saying anything about itself, so it is held six hours with its
+attempt given back.
+
+Do not remove this budget as a workaround. It is the intended behaviour.
 
 ## Cost control
 
