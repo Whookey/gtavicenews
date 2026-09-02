@@ -31,7 +31,9 @@ async function main() {
   let queued = 0;
   for (const topic of data ?? []) {
     const id = await enqueue('evergreen_topic', { topicId: topic.id }, {
-      idempotencyKey: `evergreen:${topic.id}`,
+      // Same daily key as the scheduled pass, so a manual run and the
+      // nightly one cannot queue the same topic twice.
+      idempotencyKey: `evergreen:${topic.id}:${new Date().toISOString().slice(0, 10)}`,
       priority: 20,
       maxAttempts: 3,
     });

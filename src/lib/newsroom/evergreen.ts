@@ -377,11 +377,33 @@ export async function queueEvergreenWork(limit = 2): Promise<number> {
   let queued = 0;
   for (const topic of data ?? []) {
     const id = await enqueue('evergreen_topic', { topicId: topic.id }, {
-      idempotencyKey: `evergreen:${topic.id}`,
+      idempotencyKey: evergreenKey(topic.id as string),
       priority: 20,
       maxAttempts: 2,
     });
     if (id) queued++;
   }
   return queued;
+}
+
+/**
+ * One attempt per topic per day.
+ *
+ * A topic whose draft is rejected by QC goes back to `open`, but the job that
+ * produced it completes — it did its work and reported a hold. With a key of
+ * just `evergreen:<id>` that completed row then blocks the topic from ever
+ * being queued again: enqueue refuses the duplicate, the topic sits open
+ * forever, and the daily pass walks past it every night without noticing.
+ *
+ * Fourteen of the twenty seeded launch topics were in exactly that state, and
+ * the only reason they were written is that the job rows were deleted by hand
+ * three times. Nothing in the system would have recovered them.
+ *
+ * Dating the key gives the topic a fresh attempt each day, which matches the
+ * cadence of the pass that queues it, while still refusing to queue the same
+ * topic twice in one run. A prompt fix or a model coming back into quota is
+ * picked up on its own, the next night.
+ */
+function evergreenKey(topicId: string): string {
+  return `evergreen:${topicId}:${new Date().toISOString().slice(0, 10)}`;
 }
